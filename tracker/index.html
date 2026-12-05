@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شغلي على الـAI</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--tx:#1d2433;--mu:#6b7385;--ac:#4f46e5;--ok:#16a34a;--wa:#d97706;--bad:#dc2626;--ln:#e4e7ee}
+body.dark{--bg:#12151c;--card:#1b2030;--tx:#eef0f6;--mu:#9aa3b8;--ln:#2a3146}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;padding-bottom:90px}
+header{padding:18px 16px 6px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0}
+.sub{color:var(--mu);font-size:14px;padding:0 16px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}
+.sum div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px;text-align:center}
+.sum b{font-size:26px;display:block}
+.sum span{font-size:12px;color:var(--mu)}
+.att{margin:4px 16px 8px;background:#fff7ed;color:#7c3a0a;border:1px solid #fdba74;border-radius:14px;padding:10px 14px;font-size:15px}
+body.dark .att{background:#3a2a14;color:#fcd9a8;border-color:#7a5320}
+.att.good{background:#ecfdf5;color:#065f46;border-color:#6ee7b7}
+body.dark .att.good{background:#10301f;color:#a7f3d0;border-color:#1f6b4a}
+.att ul{margin:6px 0 0;padding:0 18px}
+.list{padding:0 16px;display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;border-right:6px solid var(--mu)}
+.card.s-run{border-right-color:var(--ok)}.card.s-test{border-right-color:var(--ac)}.card.s-need{border-right-color:var(--wa)}.card.s-stop{border-right-color:var(--bad)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.nm{font-size:18px;font-weight:700}
+.badge{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--ln);white-space:nowrap}
+.row{font-size:14px;color:var(--mu);margin-top:4px}
+.row b{color:var(--tx);font-weight:600}
+.warn{color:var(--wa);font-weight:700}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.fab{position:fixed;bottom:16px;left:16px;right:16px;max-width:520px;margin:auto;font-size:17px;padding:14px;border-radius:16px;box-shadow:0 6px 20px #0004}
+.filters{display:flex;gap:6px;padding:4px 16px 10px;overflow-x:auto}
+.filters button{white-space:nowrap}.filters button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+dialog{border:none;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--tx)}
+dialog::backdrop{background:#0008}
+form{padding:16px;display:grid;gap:10px}
+label{font-size:13px;color:var(--mu);display:grid;gap:3px}
+input,select,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);width:100%}
+.empty{text-align:center;color:var(--mu);padding:30px 10px}
+.foot{padding:20px 16px;color:var(--mu);font-size:12px;text-align:center}
+details{margin:14px 16px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;font-size:14px}
+summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>🧭 شغلي على الـAI</h1><button id="theme">🌓</button></header>
+<div class="sub">كل أنظمتك وتطبيقاتك في مكان واحد. افتح الملف وشوف فين وصلت كل حاجة.</div>
+<div class="sum" id="sum"></div>
+<div id="att"></div>
+<div class="filters" id="filters"></div>
+<div class="list" id="list"></div>
+
+<details>
+<summary>إزاي أستخدمه؟ (30 ثانية)</summary>
+<ol>
+<li>كل كارت هو نظام أو تطبيق عندك. اللون على جنبه بيقولك حالته.</li>
+<li>الصندوق البرتقالي فوق بيقولك إيه اللي محتاج انتباهك دلوقتي، لوحده.</li>
+<li>دوس «حدّثت» لما تتأكد إن النظام شغال، عشان يسجل تاريخ آخر مرة بصيت عليه.</li>
+<li>دوس «تعديل» تغيّر الحالة أو الحد المجاني أو موعد التجديد أو تكتب ملاحظة.</li>
+<li>زرار «+ إضافة» تحت لأي نظام جديد. مفيش حد أقصى.</li>
+<li>مرة في الأسبوع دوس «نسخة احتياطية» واحفظ الملف. بياناتك محفوظة على الجهاز ده بس.</li>
+</ol>
+<p>ماتكتبش هنا مفاتيح أو كلمات سر. الملف مش مكان آمن ليهم.</p>
+</details>
+<details>
+<summary>النسخة الاحتياطية والنقل</summary>
+<p>بياناتك بتتحفظ في المتصفح على الجهاز ده. لو مسحت بيانات المتصفح هتضيع، فاحفظ نسخة. تقدر تنقلها لجهاز تاني بـ«استرجاع».</p>
+<div class="btns"><button id="exp">⬇️ نسخة احتياطية</button><button id="imp">⬆️ استرجاع</button><button id="reset">إعادة للبداية</button></div>
+<input type="file" id="file" accept=".json" hidden>
+</details>
+<div class="foot">ملفك أنت. يشتغل من غير نت، من غير حساب، ومن غير أي سيرفر.</div>
+
+<button class="fab p" id="add">+ إضافة نظام أو تطبيق</button>
+
+<dialog id="dlg"><form id="f" method="dialog">
+<b id="dt" style="font-size:18px">نظام</b>
+<label>الاسم<input name="name" required maxlength="60"></label>
+<label>النوع<select name="type"><option>تطبيق</option><option>نظام</option><option>مشروع</option><option>أداة</option><option>فكرة</option></select></label>
+<label>الحالة<select name="status">
+<option value="run">✅ شغال</option><option value="test">🧪 لسه بتجرّبه</option><option value="need">⚠️ محتاج انتباه</option><option value="stop">⛔ واقف</option><option value="idea">💡 فكرة</option></select></label>
+<label>اللينك (اختياري)<input name="url" type="url" inputmode="url" placeholder="https://..."></label>
+<label>الحد المجاني (مثلا: كام طلب في اليوم)<input name="limit" maxlength="80"></label>
+<label>موعد التجديد أو آخر ميعاد (اختياري)<input name="renew" type="date"></label>
+<label>ملاحظات<textarea name="note" rows="3" maxlength="400"></textarea></label>
+<div class="btns"><button class="p" value="save">حفظ</button><button type="button" id="cancel">إلغاء</button><button type="button" id="del" style="color:var(--bad)">مسح</button></div>
+</form></dialog>
+
+<script>
+(function(){
+var KEY='ai_tracker_v1';
+var ST={run:['✅ شغال','s-run'],test:['🧪 بتجرّب','s-test'],need:['⚠️ محتاج انتباه','s-need'],stop:['⛔ واقف','s-stop'],idea:['💡 فكرة','']};
+var today=new Date();today.setHours(0,0,0,0);
+function iso(d){return d.toISOString().slice(0,10)}
+function seed(){var t=iso(new Date());return [
+{id:'s1',name:'تطبيق Sesame',type:'تطبيق',status:'test',url:'https://s74711543-oss.github.io/sesame/',limit:'محتاج مفتاح جيميني مجاني',renew:'',note:'محتاج تجيب مفتاح من aistudio.google.com وتحطه مرة واحدة. لسه ماتجرّبش بمفتاح حقيقي.',checked:''},
+{id:'s2',name:'نظام القناة',type:'نظام',status:'test',url:'',limit:'',renew:'',note:'اتسلّم الأول. اكتب هنا اللينك وإيه اللي فاضل.',checked:''},
+{id:'s3',name:'نظام الصفحات (Pagemaker)',type:'أداة',status:'test',url:'https://s74711543-oss.github.io/sesame/pagemaker.html',limit:'نفس مفتاح جيميني',renew:'',note:'لسه ماتجرّبش بمفتاح حقيقي. الدليل: pagemaker-guide.html',checked:''},
+{id:'s4',name:'نظام بناء التطبيقات (Factory)',type:'أداة',status:'test',url:'https://s74711543-oss.github.io/sesame/factory/',limit:'من غير حد. زرار جيميني اختياري',renew:'',note:'لسه ماتجرّبش على موبايل حقيقي ولا النشر على نيتليفاي.',checked:''},
+{id:'s5',name:'متابعة شغلي على الـAI',type:'مشروع',status:'run',url:'',limit:'',renew:'',note:'بدأ. اكتب هنا آخر تطوّر.',checked:''},
+{id:'s6',name:'مبيعات أمازون',type:'مشروع',status:'run',url:'',limit:'',renew:'',note:'بدأ. اكتب هنا آخر تطوّر.',checked:''}
+]}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))return d}catch(e){}return seed()}
+var items=load(),filter='all',editing=null,warned=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){if(!warned){warned=true;alert('المتصفح مش سامح يحفظ هنا. افتح الملف من متصفح عادي، أو استخدم النسخة الاحتياطية.')}}}
+function days(s){if(!s)return null;var p=s.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);return Math.round((d-today)/864e5)}
+function age(s){if(!s)return null;var p=s.split('-');return Math.round((today-new Date(+p[0],+p[1]-1,+p[2]))/864e5)}
+function reasons(x){var r=[];if(x.status==='need')r.push('حالته: محتاج انتباه');if(x.status==='stop')r.push('واقف');
+var d=days(x.renew);if(d!==null){if(d<0)r.push('الميعاد عدّى من '+(-d)+' يوم');else if(d<=3)r.push(d===0?'الميعاد النهارده':'باقي '+d+' يوم على الميعاد')}
+if(x.status==='run'||x.status==='test'){var a=age(x.checked);if(x.checked&&a>=14)r.push('ماراجعتوش من '+a+' يوم');}
+return r}
+function e(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML}
+function render(){
+var n=items.length,run=items.filter(function(x){return x.status==='run'}).length;
+var need=items.filter(function(x){return reasons(x).length});
+document.getElementById('sum').innerHTML='<div><b>'+n+'</b><span>إجمالي</span></div><div><b style="color:var(--ok)">'+run+'</b><span>شغّالة</span></div><div><b style="color:var(--wa)">'+need.length+'</b><span>محتاجة انتباه</span></div>';
+var a=document.getElementById('att');
+if(!n)a.innerHTML='';
+else if(!need.length)a.innerHTML='<div class="att good">✅ مفيش حاجة محتاجة انتباهك دلوقتي.</div>';
+else a.innerHTML='<div class="att"><b>⚠️ محتاج انتباهك:</b><ul>'+need.map(function(x){return '<li><b>'+e(x.name)+'</b>: '+reasons(x).map(e).join('، ')+'</li>'}).join('')+'</ul></div>';
+var fs=[['all','الكل'],['need','محتاج انتباه'],['run','شغّال'],['test','بتجرّب'],['idea','أفكار']];
+var fe=document.getElementById('filters');fe.innerHTML='';
+fs.forEach(function(f){var b=document.createElement('button');b.textContent=f[1];if(filter===f[0])b.className='on';b.onclick=function(){filter=f[0];render()};fe.appendChild(b)});
+var L=document.getElementById('list');L.innerHTML='';
+var shown=items.filter(function(x){return filter==='all'||(filter==='need'?reasons(x).length>0:x.status===filter)});
+if(!shown.length){L.innerHTML='<div class="empty">'+(n?'مفيش حاجة هنا.':'لسه مفيش حاجة. دوس «+ إضافة» تحت.')+'</div>';return}
+shown.forEach(function(x){
+var s=ST[x.status]||ST.idea,c=document.createElement('div');c.className='card '+s[1];
+var d=days(x.renew),h='<div class="top"><div class="nm">'+e(x.name)+'</div><span class="badge">'+s[0]+'</span></div><div class="row">'+e(x.type)+'</div>';
+if(x.limit)h+='<div class="row">الحد المجاني: <b>'+e(x.limit)+'</b></div>';
+if(x.renew)h+='<div class="row">التجديد: <b>'+e(x.renew)+'</b>'+(d===null?'':d<0?' <span class="warn">(عدّى)</span>':d<=3?' <span class="warn">(باقي '+d+' يوم)</span>':' (باقي '+d+' يوم)')+'</div>';
+if(x.note)h+='<div class="row">'+e(x.note)+'</div>';
+h+='<div class="row">آخر مراجعة: <b>'+(x.checked?(age(x.checked)===0?'النهارده':'من '+age(x.checked)+' يوم'):'لسه')+'</b></div><div class="btns"></div>';
+c.innerHTML=h;var B=c.querySelector('.btns');
+if(/^https?:\/\//.test(x.url)){var o=document.createElement('a');o.className='btn';o.href=x.url;o.target='_blank';o.rel='noopener';o.textContent='🔗 افتح';B.appendChild(o)}
+var u=document.createElement('button');u.className='p';u.textContent='✔ حدّثت';u.onclick=function(){x.checked=iso(new Date());save();render()};B.appendChild(u);
+var ed=document.createElement('button');ed.textContent='✏️ تعديل';ed.onclick=function(){openDlg(x)};B.appendChild(ed);
+L.appendChild(c)})}
+var dlg=document.getElementById('dlg'),f=document.getElementById('f');
+function openDlg(x){editing=x||null;document.getElementById('dt').textContent=x?'تعديل':'إضافة جديد';
+['name','type','status','url','limit','renew','note'].forEach(function(k){f.elements[k].value=x?(x[k]||''):(k==='status'?'test':k==='type'?'تطبيق':'')});
+document.getElementById('del').style.display=x?'':'none';
+if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
+function closeDlg(){if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
+f.onsubmit=function(ev){ev.preventDefault();var v={};['name','type','status','url','limit','renew','note'].forEach(function(k){v[k]=f.elements[k].value.trim()});
+if(!v.name)return;
+if(v.url&&!/^https?:\/\//.test(v.url))v.url='https://'+v.url;
+if(editing){for(var k in v)editing[k]=v[k]}else{v.id='i'+Date.now();v.checked='';items.unshift(v)}
+save();closeDlg();render()};
+document.getElementById('cancel').onclick=closeDlg;
+document.getElementById('del').onclick=function(){if(editing&&confirm('تمسح «'+editing.name+'»؟')){items=items.filter(function(i){return i!==editing});save();closeDlg();render()}};
+document.getElementById('add').onclick=function(){openDlg(null)};
+document.getElementById('theme').onclick=function(){document.body.classList.toggle('dark');try{localStorage.setItem(KEY+'_t',document.body.classList.contains('dark')?'1':'0')}catch(e){}};
+try{if(localStorage.getItem(KEY+'_t')==='1')document.body.classList.add('dark')}catch(e){}
+document.getElementById('exp').onclick=function(){var b=new Blob([JSON.stringify(items,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ai-tracker-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove()};
+document.getElementById('imp').onclick=function(){document.getElementById('file').click()};
+document.getElementById('file').onchange=function(ev){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;if(confirm('هيستبدل اللي عندك بالنسخة دي. متأكد؟')){items=d.map(function(x){return {id:String(x.id||Math.random()),name:String(x.name||'بدون اسم'),type:String(x.type||''),status:ST[x.status]?x.status:'idea',url:String(x.url||''),limit:String(x.limit||''),renew:String(x.renew||''),note:String(x.note||''),checked:String(x.checked||'')}});save();render()}}catch(e){alert('الملف ده مش نسخة صالحة.')}};if(ev.target.files[0])r.readAsText(ev.target.files[0]);ev.target.value=''};
+document.getElementById('reset').onclick=function(){if(confirm('هيرجّع القائمة الأولى ويمسح تعديلاتك. متأكد؟')){items=seed();save();render()}};
+render();
+})();
+</script>
+</body>
+</html>

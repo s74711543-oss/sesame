@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>معركة الفرق — حرب أوفلاين ضد الكمبيوتر</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1c1a16;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#f5efe4}
+#setup{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 25%,#3d372b,#1c1a16);z-index:5}
+#setup h1{font-size:34px;color:#ffd479;text-shadow:0 2px 0 #000}
+#setup p{line-height:1.9;color:#e8dfc9;max-width:340px;font-size:15px}
+.selrow{display:flex;align-items:center;gap:18px}
+.selrow button{width:56px;height:56px;font-size:30px;border-radius:14px;border:2px solid #8a7b52;background:#2b271e;color:#ffd479;cursor:pointer}
+.selrow button:active{transform:scale(.93)}
+#count{font-size:46px;min-width:70px;color:#fff;font-weight:bold}
+.vs{font-size:15px;color:#c9bd9e}
+#start{font-size:22px;padding:16px 46px;border-radius:16px;border:none;background:#57b15e;color:#0e2a10;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #2f6b35}
+#start:active{transform:translateY(3px);box-shadow:none}
+.help{background:#262219;border:1px solid #4a4231;border-radius:14px;padding:12px 16px;font-size:13px;line-height:2;color:#cfc4a8;max-width:340px}
+.help b{color:#ffd479}
+#game{position:fixed;inset:0;display:none;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;display:none;z-index:4;pointer-events:none;padding:8px 10px}
+#hudTop{display:flex;justify-content:space-between;gap:8px}
+.chip{background:rgba(0,0,0,.55);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:bold}
+#hAlly{color:#7ee787}#hEnemy{color:#ff8a80}#hKill{color:#ffd479}
+#hpWrap{margin-top:6px;height:10px;background:rgba(0,0,0,.55);border-radius:6px;overflow:hidden}
+#hpBar{height:100%;width:100%;background:#57b15e;border-radius:6px;transition:width .15s}
+#quit{position:fixed;top:56px;left:10px;z-index:6;display:none;width:40px;height:40px;border-radius:10px;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:20px;pointer-events:auto}
+#banner{position:fixed;top:64px;left:50%;transform:translateX(-50%);display:none;z-index:4;background:rgba(0,0,0,.65);color:#ffd479;padding:8px 18px;border-radius:12px;font-size:15px;font-weight:bold;pointer-events:none}
+#over{position:fixed;inset:0;display:none;z-index:7;background:rgba(12,10,8,.88);flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+#overTitle{font-size:44px}
+#overSub{font-size:17px;color:#e8dfc9;line-height:2}
+#again{font-size:20px;padding:14px 40px;border-radius:14px;border:none;background:#57b15e;color:#0e2a10;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #2f6b35}
+#again:active{transform:translateY(3px);box-shadow:none}
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <h1>⚔️ معركة الفرق</h1>
+  <p>حرب أوفلاين ضد الكمبيوتر. اختار عدد فريقك بأي رقم، والعدو هينزل بنفس العدد. آخر فريق عايش هو الكسبان.</p>
+  <div class="selrow">
+    <button id="plus">+</button>
+    <div id="count">3</div>
+    <button id="minus">−</button>
+  </div>
+  <div class="vs">أنت + <span id="mates">2</span> من فريقك &nbsp;ضد&nbsp; <span id="foes">3</span> من العدو</div>
+  <button id="start">ابدأ المعركة 🔥</button>
+  <div class="help">
+    <b>على الموبايل:</b> شمال الشاشة عصاية تحريك (دوس واسحب)، ويمين الشاشة دوس وشاور عشان تضرب نار.<br>
+    <b>على الكمبيوتر:</b> الحركة بالأسهم أو WASD، التصويب بالماوس، ودوس كليك عشان تضرب.<br>
+    خد بالك من الساتر! الطلقات بتخبط في الحيطان.
+  </div>
+</div>
+
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="hudTop">
+    <span class="chip" id="hAlly"></span>
+    <span class="chip" id="hKill"></span>
+    <span class="chip" id="hEnemy"></span>
+  </div>
+  <div id="hpWrap"><div id="hpBar"></div></div>
+</div>
+<button id="quit">↺</button>
+<div id="banner">وقعت! فريقك لسه بيحارب… اتفرج</div>
+
+<div id="over">
+  <div id="overTitle"></div>
+  <div id="overSub"></div>
+  <button id="again">العب تاني ↺</button>
+</div>
+
+<script>
+'use strict';
+// ================= helpers =================
+const $=id=>document.getElementById(id);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+
+// ================= dom =================
+const cvs=$('game'),ctx=cvs.getContext('2d');
+const setupEl=$('setup'),hudEl=$('hud'),overEl=$('over'),bannerEl=$('banner'),quitBtn=$('quit');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;
+cvs.width=Math.round(W*DPR);cvs.height=Math.round(H*DPR);cvs.style.width=W+'px';cvs.style.height=H+'px';
+ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',resize);resize();
+
+// ================= world =================
+const WORLD={w:1600,h:1000};
+const R=14; // soldier radius
+let soldiers=[],bullets=[],parts=[],obstacles=[];
+let teamSize=3,kills=0,matchTime=0,state='setup',player=null;
+let cam={x:0,y:0};
+
+function buildWorld(){
+  obstacles=[];
+  const rng=mulberry32(20261205);
+  const half=[];
+  for(let i=0;i<7;i++){
+    const w=70+rng()*140,h=45+rng()*130;
+    const x=300+rng()*(WORLD.w/2-360-w);
+    const y=70+rng()*(WORLD.h-140-h);
+    half.push({x,y,w,h});
+  }
+  for(const r of half){
+    obstacles.push(r);
+    obstacles.push({x:WORLD.w-r.x-r.w,y:r.y,w:r.w,h:r.h});
+  }
+  obstacles.push({x:WORLD.w/2-90,y:WORLD.h/2-170,w:70,h:130});
+  obstacles.push({x:WORLD.w/2+20,y:WORLD.h/2+40,w:70,h:130});
+}
+
+function mk(team,x,y,isPlayer){
+  return {x,y,team,isPlayer:!!isPlayer,alive:true,
+    hp:isPlayer?130:100,maxHp:isPlayer?130:100,
+    cool:Math.random()*0.5,angle:team?Math.PI:0,
+    strafe:Math.random()<0.5?1:-1,strafeT:1};
+}
+
+function startGame(n){
+  teamSize=n;buildWorld();
+  soldiers=[];bullets=[];parts=[];kills=0;matchTime=0;
+  for(let i=0;i<n;i++){
+    const y=WORLD.h/2+(i-(n-1)/2)*Math.min(90,(WORLD.h-160)/Math.max(n,1));
+    soldiers.push(mk(0,150,y,i===0));
+    soldiers.push(mk(1,WORLD.w-150,y,false));
+  }
+  player=soldiers[0];
+  state='play';
+  setupEl.style.display='none';overEl.style.display='none';
+  cvs.style.display='block';hudEl.style.display='block';quitBtn.style.display='block';
+  bannerEl.style.display='none';
+  cam.x=clamp(player.x-W/2,0,Math.max(0,WORLD.w-W));
+  cam.y=clamp(player.y-H/2,0,Math.max(0,WORLD.h-H));
+}
+
+// ================= input =================
+const keys={};
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+const mouse={x:0,y:0,down:false,seen:false};
+cvs.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.seen=true;});
+cvs.addEventListener('mousedown',e=>{mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY;mouse.seen=true;});
+window.addEventListener('mouseup',()=>{mouse.down=false;});
+cvs.addEventListener('contextmenu',e=>e.preventDefault());
+
+const joy={id:null,bx:0,by:0,dx:0,dy:0};
+const aimT={id:null,x:0,y:0};
+function tStart(e){e.preventDefault();
+  for(const t of e.changedTouches){
+    if(t.clientX<W*0.45&&joy.id===null){joy.id=t.identifier;joy.bx=t.clientX;joy.by=t.clientY;joy.dx=0;joy.dy=0;}
+    else if(aimT.id===null){aimT.id=t.identifier;aimT.x=t.clientX;aimT.y=t.clientY;}
+  }}
+function tMove(e){e.preventDefault();
+  for(const t of e.changedTouches){
+    if(t.identifier===joy.id){let dx=t.clientX-joy.bx,dy=t.clientY-joy.by;const l=Math.hypot(dx,dy);if(l>50){dx=dx/l*50;dy=dy/l*50;}joy.dx=dx/50;joy.dy=dy/50;}
+    else if(t.identifier===aimT.id){aimT.x=t.clientX;aimT.y=t.clientY;}
+  }}
+function tEnd(e){e.preventDefault();
+  for(const t of e.changedTouches){
+    if(t.identifier===joy.id){joy.id=null;joy.dx=0;joy.dy=0;}
+    if(t.identifier===aimT.id){aimT.id=null;}
+  }}
+cvs.addEventListener('touchstart',tStart,{passive:false});
+cvs.addEventListener('touchmove',tMove,{passive:false});
+cvs.addEventListener('touchend',tEnd,{passive:false});
+cvs.addEventListener('touchcancel',tEnd,{passive:false});
+
+function readMove(){
+  let dx=0,dy=0;
+  if(keys['w']||keys['arrowup'])dy-=1;
+  if(keys['s']||keys['arrowdown'])dy+=1;
+  if(keys['a']||keys['arrowleft'])dx-=1;
+  if(keys['d']||keys['arrowright'])dx+=1;
+  if(joy.id!==null&&(joy.dx||joy.dy)){dx=joy.dx;dy=joy.dy;}
+  const l=Math.hypot(dx,dy);
+  if(l>1){dx/=l;dy/=l;}
+  return {dx,dy};
+}
+function toWorld(sx,sy){return {x:sx+cam.x,y:sy+cam.y};}
+
+// ================= mechanics =================
+function move(s,dx,dy,dt,speed){
+  const l=Math.hypot(dx,dy);
+  if(l>1){dx/=l;dy/=l;}
+  s.x+=dx*speed*dt;s.y+=dy*speed*dt;
+  s.x=clamp(s.x,R,WORLD.w-R);s.y=clamp(s.y,R,WORLD.h-R);
+  for(const o of obstacles){
+    const cx=clamp(s.x,o.x,o.x+o.w),cy=clamp(s.y,o.y,o.y+o.h);
+    let ddx=s.x-cx,ddy=s.y-cy,d2=ddx*ddx+ddy*ddy;
+    if(d2<R*R){const d=Math.sqrt(d2)||0.01;s.x=cx+ddx/d*R;s.y=cy+ddy/d*R;}
+  }
+}
+function hasLOS(a,b){
+  const steps=10;
+  for(let i=1;i<steps;i++){
+    const x=a.x+(b.x-a.x)*i/steps,y=a.y+(b.y-a.y)*i/steps;
+    for(const o of obstacles){if(x>o.x&&x<o.x+o.w&&y>o.y&&y<o.y+o.h)return false;}
+  }
+  return true;
+}
+function fire(s,angle,spread,dmg){
+  const a=angle+(Math.random()-0.5)*2*spread;
+  const c=Math.cos(a),si=Math.sin(a);
+  bullets.push({x:s.x+c*20,y:s.y+si*20,vx:c*640,vy:si*640,life:0.8,team:s.team,owner:s,dmg});
+  parts.push({x:s.x+c*24,y:s.y+si*24,vx:c*60,vy:si*60,life:0.08,max:0.08,col:'#ffe9a8',r:5});
+}
+function nearestEnemy(b){
+  let best=null,bd=1e9;
+  for(const s of soldiers){
+    if(!s.alive||s.team===b.team)continue;
+    const d=(s.x-b.x)*(s.x-b.x)+(s.y-b.y)*(s.y-b.y);
+    if(d<bd){bd=d;best=s;}
+  }
+  return best;
+}
+function botAI(b,dt){
+  const e=nearestEnemy(b);if(!e)return;
+  const dx=e.x-b.x,dy=e.y-b.y,d=Math.hypot(dx,dy)||1;
+  b.angle=Math.atan2(dy,dx);
+  const los=hasLOS(b,e);
+  let mx=0,my=0;
+  if(d>340||!los){mx=dx/d;my=dy/d;}
+  else{
+    b.strafeT-=dt;
+    if(b.strafeT<=0){b.strafe*=-1;b.strafeT=0.7+Math.random()*1.3;}
+    mx=(-dy/d)*b.strafe*0.7;
+    my=(dx/d)*b.strafe*0.7;
+    if(d<200){mx-=dx/d*0.5;my-=dy/d*0.5;}
+  }
+  for(const o of soldiers){
+    if(o===b||!o.alive||o.team!==b.team)continue;
+    const sx=b.x-o.x,sy=b.y-o.y,sd=Math.hypot(sx,sy);
+    if(sd<44&&sd>0){mx+=sx/sd*0.9;my+=sy/sd*0.9;}
+  }
+  move(b,mx,my,dt,150);
+  if(d<440&&los&&b.cool<=0){fire(b,b.angle,0.12,10);b.cool=0.7+Math.random()*0.7;}
+}
+function blood(x,y,col){
+  for(let i=0;i<6;i++){const a=Math.random()*6.283,sp=40+Math.random()*90;
+  parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.35,max:0.35,col,r:2.5});}
+}
+function countAlive(t){let n=0;for(const s of soldiers)if(s.alive&&s.team===t)n++;return n;}
+function firstAlive(t){for(const s of soldiers)if(s.alive&&s.team===t)return s;return null;}
+
+// ================= update =================
+function update(dt){
+  matchTime+=dt;
+  for(const s of soldiers)if(s.cool>0)s.cool-=dt;
+  if(player&&player.alive){
+    const mv=readMove();
+    move(player,mv.dx,mv.dy,dt,195);
+    let aiming=false,ax=0,ay=0;
+    if(aimT.id!==null){const w=toWorld(aimT.x,aimT.y);ax=w.x;ay=w.y;aiming=true;}
+    else if(mouse.seen){const w=toWorld(mouse.x,mouse.y);ax=w.x;ay=w.y;aiming=true;}
+    if(aiming)player.angle=Math.atan2(ay-player.y,ax-player.x);
+    else if(mv.dx||mv.dy)player.angle=Math.atan2(mv.dy,mv.dx);
+    if((mouse.down||aimT.id!==null)&&player.cool<=0){fire(player,player.angle,0.04,15);player.cool=0.16;}
+  }
+  for(const s of soldiers)if(s.alive&&!s.isPlayer)botAI(s,dt);
+  for(let i=bullets.length-1;i>=0;i--){
+    const b=bullets[i];
+    b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+    let dead=b.life<=0||b.x<0||b.y<0||b.x>WORLD.w||b.y>WORLD.h;
+    if(!dead)for(const o of obstacles){
+      if(b.x>o.x&&b.x<o.x+o.w&&b.y>o.y&&b.y<o.y+o.h){dead=true;parts.push({x:b.x,y:b.y,vx:0,vy:0,life:0.12,max:0.12,col:'#cbb',r:3});break;}
+    }
+    if(!dead)for(const s of soldiers){
+      if(!s.alive||s.team===b.team)continue;
+      const dx=s.x-b.x,dy=s.y-b.y;
+      if(dx*dx+dy*dy<R*R){
+        s.hp-=b.dmg;dead=true;
+        blood(b.x,b.y,s.team===0?'#7ee787':'#ff8a80');
+        if(s.hp<=0){s.alive=false;blood(s.x,s.y,'#c33');if(b.owner&&b.owner.isPlayer)kills++;}
+        break;
+      }
+    }
+    if(dead)bullets.splice(i,1);
+  }
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
+    if(p.life<=0)parts.splice(i,1);
+  }
+  const tgt=(player&&player.alive)?player:firstAlive(0);
+  if(tgt){
+    cam.x=WORLD.w>W?clamp(tgt.x-W/2,0,WORLD.w-W):(WORLD.w-W)/2;
+    cam.y=WORLD.h>H?clamp(tgt.y-H/2,0,WORLD.h-H):(WORLD.h-H)/2;
+  }
+  const a=countAlive(0),e=countAlive(1);
+  $('hAlly').textContent='فريقك: '+a;
+  $('hEnemy').textContent='العدو: '+e;
+  $('hKill').textContent='قتلاتك: '+kills;
+  if(player&&player.alive){
+    $('hpWrap').style.display='block';
+    const r=Math.max(player.hp,0)/player.maxHp;
+    const bar=$('hpBar');bar.style.width=(r*100)+'%';
+    bar.style.background=r>0.5?'#57b15e':(r>0.25?'#e0a040':'#d9544f');
+  }else{$('hpWrap').style.display='none';}
+  if(e===0)return endGame(true);
+  if(a===0)return endGame(false);
+  bannerEl.style.display=(player&&!player.alive)?'block':'none';
+}
+
+// ================= render =================
+function render(){
+  if(state==='setup')return;
+  ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.translate(-cam.x,-cam.y);
+  ctx.fillStyle='#33302a';ctx.fillRect(0,0,WORLD.w,WORLD.h);
+  ctx.strokeStyle='rgba(255,255,255,0.045)';ctx.lineWidth=1;
+  for(let x=0;x<=WORLD.w;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,WORLD.h);ctx.stroke();}
+  for(let y=0;y<=WORLD.h;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(WORLD.w,y);ctx.stroke();}
+  ctx.strokeStyle='#14120e';ctx.lineWidth=8;ctx.strokeRect(0,0,WORLD.w,WORLD.h);
+  for(const o of obstacles){
+    ctx.fillStyle='#5a5244';ctx.fillRect(o.x,o.y,o.w,o.h);
+    ctx.fillStyle='#4a4336';ctx.fillRect(o.x,o.y,o.w,6);
+    ctx.strokeStyle='#241f18';ctx.lineWidth=2;ctx.strokeRect(o.x,o.y,o.w,o.h);
+  }
+  for(const b of bullets){
+    ctx.strokeStyle=b.team===0?'#bfe8ff':'#ffc9a8';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*0.02,b.y-b.vy*0.02);ctx.stroke();
+  }
+  for(const s of soldiers){
+    if(!s.alive)continue;
+    ctx.fillStyle='rgba(0,0,0,0.35)';
+    ctx.beginPath();ctx.ellipse(s.x,s.y+5,13,7,0,0,7);ctx.fill();
+    ctx.fillStyle=s.team===0?'#57b15e':'#d9544f';
+    ctx.beginPath();ctx.arc(s.x,s.y,13,0,7);ctx.fill();
+    ctx.strokeStyle=s.team===0?'#2f6b35':'#8e2f2b';ctx.lineWidth=2;ctx.stroke();
+    if(s.isPlayer){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(s.x,s.y,16,0,7);ctx.stroke();}
+    ctx.strokeStyle='#1d1a14';ctx.lineWidth=5;ctx.beginPath();
+    ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+Math.cos(s.angle)*22,s.y+Math.sin(s.angle)*22);ctx.stroke();
+    const w=28,r=Math.max(s.hp,0)/s.maxHp;
+    ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(s.x-w/2,s.y-26,w,5);
+    ctx.fillStyle=s.team===0?'#7ee787':'#ff8a80';ctx.fillRect(s.x-w/2,s.y-26,w*r,5);
+  }
+  for(const p of parts){
+    ctx.globalAlpha=Math.max(p.life/p.max,0);
+    ctx.fillStyle=p.col;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(player&&player.alive&&(mouse.seen||aimT.id!==null)){
+    ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(player.x,player.y);
+    ctx.lineTo(player.x+Math.cos(player.angle)*46,player.y+Math.sin(player.angle)*46);ctx.stroke();
+  }
+  ctx.restore();
+  if(joy.id!==null){
+    ctx.globalAlpha=0.35;ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.arc(joy.bx,joy.by,50,0,7);ctx.fill();
+    ctx.globalAlpha=0.6;
+    ctx.beginPath();ctx.arc(joy.bx+joy.dx*50,joy.by+joy.dy*50,24,0,7);ctx.fill();
+    ctx.globalAlpha=1;
+  }
+}
+
+// ================= flow =================
+function fmt(t){const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s;}
+function endGame(win){
+  state='over';
+  bannerEl.style.display='none';
+  $('overTitle').textContent=win?'🏆 انتصار!':'💀 خسرت المعركة';
+  $('overSub').innerHTML=(win?'فريقك مسح العدو كله.':'فريقك كله وقع.')+
+    '<br>قتلاتك: '+kills+' &nbsp;•&nbsp; الزمن: '+fmt(matchTime)+' &nbsp;•&nbsp; حجم الفريق: '+teamSize;
+  overEl.style.display='flex';
+}
+function backToSetup(){
+  state='setup';
+  overEl.style.display='none';cvs.style.display='none';
+  hudEl.style.display='none';quitBtn.style.display='none';bannerEl.style.display='none';
+  setupEl.style.display='flex';
+}
+let sel=3;
+function refreshSel(){$('count').textContent=sel;$('mates').textContent=sel-1;$('foes').textContent=sel;}
+$('plus').onclick=()=>{sel=Math.min(12,sel+1);refreshSel();};
+$('minus').onclick=()=>{sel=Math.max(1,sel-1);refreshSel();};
+$('start').onclick=()=>startGame(sel);
+$('again').onclick=backToSetup;
+quitBtn.onclick=backToSetup;
+refreshSel();
+if(location.hash==='#demo')setTimeout(()=>{sel=4;refreshSel();startGame(4);for(let i=0;i<260&&state==='play';i++){const e=nearestEnemy(player);if(player.alive&&e){player.angle=Math.atan2(e.y-player.y,e.x-player.x);if(player.cool<=0){fire(player,player.angle,0.04,15);player.cool=0.16;}move(player,1,Math.sin(i/20),0.033,150);}update(0.033);}},200);
+
+let last=0;
+function loop(t){
+  requestAnimationFrame(loop);
+  const dt=Math.min((t-last)/1000,0.05);last=t;
+  if(state==='play')update(dt);
+  render();
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

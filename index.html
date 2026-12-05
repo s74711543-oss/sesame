@@ -46,7 +46,8 @@
       <div id="keyMsg" class="msg" role="status"></div>
       <button id="keySave" class="btn big" type="button">احفظ وابدأ</button>
       <p class="fine">المفتاح بيتحفظ على جهازك بس، جوه المتصفح. مفيش سيرفر ولا حساب عندنا، والمفتاح مش بيتبعت لحد غير OpenRouter.</p>
-      <p class="fine">الحد المجاني: ٥٠ رسالة في اليوم و٢٠ في الدقيقة. بيتجدد كل يوم الفجر بتوقيت مصر تقريباً.</p>
+      <p class="fine">بعد ما تبدأ، تقدر تضيف مفاتيح Gemini وGroq كمان من زر المفتاح فوق، وسيمزم هيلف بينهم لما حد يخلص حده المجاني.</p>
+      <p class="fine">الحد المجاني في OpenRouter: ٥٠ رسالة في اليوم و٢٠ في الدقيقة. بيتجدد كل يوم الفجر بتوقيت مصر تقريباً.</p>
     </div>
   </main>
 
@@ -80,19 +81,15 @@
     </div>
   </main>
 
-  <!-- key dialog -->
-  <dialog id="keyDlg">
-    <h3>مفتاح OpenRouter</h3>
-    <p class="fine" id="keyState"></p>
-    <input id="keyInput2" class="field ltr" type="password" placeholder="sk-or-v1-..." autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div id="keyMsg2" class="msg" role="status"></div>
-    <div class="row">
-      <button id="keySave2" class="btn" type="button">حفظ</button>
-      <button id="keyDel" class="btn ghost danger" type="button">امسح المفتاح</button>
-      <button id="keyClose" class="btn ghost" type="button">إغلاق</button>
+  <!-- keys -->
+  <main id="keysScreen" class="screen" hidden>
+    <div class="card">
+      <h1>مفاتيحك المجانية</h1>
+      <p class="lead">ضيف مفتاح من كل مزود. لما حد منهم يخلص الحد المجاني، سيمزم يكمل بالتاني لوحده، ومش بيقف غير لما كلهم يخلصوا. كل مفتاح بيتحفظ على جهازك بس.</p>
+      <div id="keyCards"></div>
+      <button id="keysBack" class="btn big" type="button">رجوع للمحادثة</button>
     </div>
-    <p class="fine"><a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> لعمل مفتاح جديد.</p>
-  </dialog>
+  </main>
 </div>
 <script src="app.js"></script>
 </body>

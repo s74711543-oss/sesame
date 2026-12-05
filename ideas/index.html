@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>أفكار وسكربتات عالم سمسم</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--tx:#1d2433;--mu:#6b7385;--ac:#4f46e5;--ac2:#eef0ff;--ok:#16a34a;--wa:#d97706;--bad:#dc2626;--ln:#e4e7ee;--sh:#0001}
+body.dark{--bg:#12151c;--card:#1b2030;--tx:#eef0f6;--mu:#9aa3b8;--ln:#2a3146;--ac2:#242a44;--sh:#0006}
+*{box-sizing:border-box}
+a{color:var(--ac)}body.dark a{color:#a5b4fc}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7;padding-bottom:96px}
+header{padding:16px 16px 4px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;max-width:720px;margin:0 auto}
+h1{font-size:21px;margin:0}
+.sub{color:var(--mu);font-size:14px;padding:2px 16px 10px;max-width:720px;margin:0 auto}
+.wrap{padding:0 16px;display:grid;gap:12px;max-width:720px;margin:auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.card h2{font-size:16px;margin:0 0 2px}
+.card p.fine{font-size:13px;color:var(--mu);margin:0 0 10px}
+input,textarea,select{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx)}
+input.ltr{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+textarea{min-height:74px;resize:vertical}
+button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 14px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+button.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:13px;margin-top:8px;color:var(--mu);min-height:0}
+.msg.ok{color:var(--ok);font-weight:600}
+.msg.err{color:var(--bad);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.chips button{font-size:13px;padding:6px 11px;border-radius:99px;background:var(--bg)}
+.chips button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac);font-weight:700}
+details{border-top:1px solid var(--ln);margin-top:12px;padding-top:10px}
+summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--mu)}
+.char{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin-top:8px}
+.char b{font-size:14px}
+.char input{font-size:13px;padding:8px 10px}
+.idea{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:13px;border-right:5px solid var(--ac)}
+.idea .n{font-size:12px;color:var(--mu)}
+.idea .t{font-size:17px;font-weight:700;margin:2px 0 4px}
+.idea .h{font-size:14px;color:var(--mu)}
+.idea .h b{color:var(--tx);font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--ac2);color:var(--ac);font-weight:700;margin-left:4px}
+.tag.g{background:#e9f9ef;color:#0f7a3d}
+body.dark .tag.g{background:#12301f;color:#8ee2ab}
+.scene{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:13px;margin-bottom:10px}
+.scene .top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mu);font-weight:700}
+.scene .vis{font-size:13px;color:var(--mu);background:var(--bg);border-radius:10px;padding:7px 10px;margin:7px 0}
+.line{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:5px 0;font-size:15px}
+.who{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;height:fit-content;white-space:nowrap}
+.w-ravi{background:#eef0ff;color:#4338ca}.w-falfoul{background:#fff1e6;color:#b45309}.w-zozo{background:#fde8f3;color:#be185d}
+.w-lolo{background:#e6f4ff;color:#0369a1}.w-bondok{background:#e9f9ef;color:#15803d}.w-all{background:#f1e8ff;color:#6d28d9}
+body.dark .w-ravi{background:#242a44;color:#a5b4fc}body.dark .w-falfoul{background:#3a2a14;color:#fcd9a8}
+body.dark .w-zozo{background:#3a1a2c;color:#f9a8d4}body.dark .w-lolo{background:#12283a;color:#7dd3fc}
+body.dark .w-bondok{background:#12301f;color:#86efac}body.dark .w-all{background:#2a1a3a;color:#c4b5fd}
+.bar{position:fixed;bottom:0;right:0;left:0;background:var(--card);border-top:1px solid var(--ln);padding:10px 16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;box-shadow:0 -4px 16px var(--sh)}
+.bar button{max-width:340px}
+.hide{display:none!important}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:99px;background:var(--ac);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{opacity:.25}50%{opacity:1}}
+.sec-title{font-size:15px;font-weight:700;padding:6px 4px 0}
+.foot{font-size:12px;color:var(--mu);padding:8px 16px 0;text-align:center;max-width:720px;margin:auto}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🎬 أفكار وسكربتات عالم سمسم</h1>
+  </div>
+  <button class="sm" id="theme" type="button" aria-label="الوضع الليلي">ليلي</button>
+</header>
+<div class="sub">اكتب موضوع، تطلعلك ١٠ أفكار للحلقة. اختار واحدة، وهي تكتبلك السكربت كامل بحوار الشخصيات الستة.</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>١. إعداداتك (مرة واحدة)</h2>
+    <p class="fine">مفتاح جيميني المجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>. بيتحفظ على الجهاز ده بس، ومش بيتبعت لحد غير جوجل.</p>
+    <input class="ltr" id="key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" aria-label="مفتاح جيميني">
+    <div class="row" style="margin-top:8px">
+      <button class="p" id="saveKey" type="button">حفظ الإعدادات</button>
+      <button class="sm" id="clearKey" type="button">امسح المفتاح</button>
+    </div>
+    <div class="msg" id="keyMsg" role="status"></div>
+
+    <details>
+      <summary>شخصيات القناة الستة (لو عايز تعدّل وصفهم)</summary>
+      <p class="fine" style="margin-top:8px">الوصف ده اللي جيميني بيمشي عليه وهو بيكتب الحوار. غيّره لأي حاجة تحبها.</p>
+      <div id="chars"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>٢. إيه موضوع الحلقة؟</h2>
+    <p class="fine">اكتب كلمة أو جملة قصيرة. مثال: «الخضروات» أو «حرف الباء» أو «أصوات الحيوانات».</p>
+    <input id="topic" placeholder="اكتب الموضوع هنا" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="p" id="go" type="button">هات ١٠ أفكار</button>
+      <span class="msg" id="genMsg" style="margin:0" role="status"></span>
+    </div>
+  </div>
+
+  <div id="out"></div>
+  <div class="foot">بيشتغل من غير نت ومن غير حساب. لو النت قطع، فيه أفكار جاهزة من مكتبة القوالب بدل جيميني.</div>
+</div>
+
+<div class="bar">
+  <button class="sm hide" id="copyAll" type="button">📋 انسخ السكربت كله</button>
+  <button class="sm hide" id="dl" type="button">⬇️ نزّل السكربت</button>
+  <button class="sm" id="reset" type="button">إعادة للبداية</button>
+</div>
+<script>
+"use strict";
+var K_KEY='sesame.ideas.key.v1', K_TOPIC='sesame.ideas.topic.v1', K_IDEAS='sesame.ideas.list.v1', K_SCRIPT='sesame.ideas.script.v1', K_CH='sesame.ideas.chars.v1';
+var BASE='https://generativelanguage.googleapis.com/v1beta';
+var SPEAKERS=['الراوي','فلفول','زوزو','لولو','بندق','الكل'];
+var DEF_CH=[
+ ['فلفول','فضولي، بيسأل الأول وبيجرّب، بيوصل للحاجة بنفسه'],
+ ['زوزو','نشيطة ومرحة، بتحب اللعب والحركة، بتكمّل كلام فلفول'],
+ ['لولو','حذرة وخايفة شوية، بتسأل السؤال اللي الطفل في دماغه'],
+ ['بندق','مطمّن وشجاع، بيطمّن لولو، وبيرمي نكتة بسيطة'],
+ ['الراوي','بيحكي المشهد ويربط الأحداث، صوته هادي'],
+ ['الكل','سطر جماعي في آخر كل مشهد، بيقولوا الحكمة مع بعض']
+];
+var CHIPS=['الحروف','الألوان','الخضروات','الفواكه','الحيوانات وأصواتها','الأرقام','الأشكال','الأضداد','المهن','جسم الإنسان','آداب وسلوك','الأكل الصحي'];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+
+/* ---------- theme ---------- */
+(function(){var d=get('sesame.dark',false);if(d)document.body.classList.add('dark');$('theme').textContent=d?'نهاري':'ليلي';
+$('theme').onclick=function(){var on=document.body.classList.toggle('dark');put('sesame.dark',on);$('theme').textContent=on?'نهاري':'ليلي'}})();
+
+/* ---------- characters ---------- */
+function chars(){var c=get(K_CH,null);if(!c){c={};DEF_CH.forEach(function(p){c[p[0]]=p[1]})}return c}
+function drawChars(){
+  var box=$('chars');box.innerHTML='';var c=chars();
+  DEF_CH.forEach(function(p){
+    var d=document.createElement('div');d.className='char';
+    var b=document.createElement('b');b.textContent=p[0];
+    var inp=document.createElement('input');inp.value=c[p[0]]||p[1];inp.maxLength=160;
+    inp.oninput=function(){var o=chars();o[p[0]]=inp.value;put(K_CH,o)};
+    d.appendChild(b);d.appendChild(inp);box.appendChild(d);
+  });
+}
+
+/* ---------- chips ---------- */
+(function(){var box=$('chips');CHIPS.forEach(function(t){
+  var b=document.createElement('button');b.type='button';b.textContent=t;
+  b.onclick=function(){var on=b.classList.contains('on');[].forEach.call(box.children,function(x){x.classList.remove('on')});if(!on){b.classList.add('on');$('topic').value=t}};
+  box.appendChild(b);})})();
+
+/* ---------- key ---------- */
+function key(){return get(K_KEY,'')}
+function setKeyMsg(t,cls){var m=$('keyMsg');m.textContent=t;m.className='msg'+(cls?' '+cls:'')}
+function httpErr(r,d){var e=new Error((d&&d.error&&d.error.message)||('HTTP '+r.status));e.status=r.status;return e}
+var MODELS=null;
+function models(k){
+  if(MODELS)return Promise.resolve(MODELS);
+  return fetch(BASE+'/models?pageSize=200',{headers:{'x-goog-api-key':k}})
+   .then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok)throw httpErr(r,d);return d})})
+   .then(function(d){
+     var ids=(d.models||[]).filter(function(m){return (m.supportedGenerationMethods||[]).indexOf('generateContent')>=0})
+       .map(function(m){return m.name.replace(/^models\//,'')});
+     var ok=ids.filter(function(i){return /^gemini-/.test(i)&&!/image|tts|live|audio|embedding|thinking|robotics|computer|customtools|omni|deep|learn|native|exp|vision|veo|imagen|embed/.test(i)});
+     function ver(i){var m=/gemini-(\d+(?:\.\d+)?)/.exec(i);return m?parseFloat(m[1]):0}
+     function sort(a){return a.slice().sort(function(x,y){return (/preview/.test(x)-/preview/.test(y))||(ver(y)-ver(x))})}
+     var pick=sort(ok.filter(function(i){return /flash-lite/.test(i)})).slice(0,2)
+       .concat(sort(ok.filter(function(i){return /flash/.test(i)&&!/lite/.test(i)})).slice(0,2));
+     if(!pick.length)pick=sort(ok).slice(0,2);
+     if(!pick.length)throw new Error('no-model');
+     MODELS=pick;return pick;
+   });
+}
+function gen(sys,user,max){
+  var k=key();
+  return models(k).then(function(list){
+    var i=0;
+    function next(){
+      if(i>=list.length)throw new Error('no-model');
+      var m=list[i++];
+      return fetch(BASE+'/models/'+encodeURIComponent(m)+':generateContent',{
+        method:'POST',headers:{'x-goog-api-key':k,'Content-Type':'application/json'},
+        body:JSON.stringify({
+          systemInstruction:{parts:[{text:sys}]},
+          contents:[{role:'user',parts:[{text:user}]}],
+          generationConfig:{temperature:0.95,maxOutputTokens:max||4000,responseMimeType:'application/json'}
+        })
+      }).then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok)throw httpErr(r,d);return d})})
+      .then(function(d){
+        var c=d.candidates&&d.candidates[0];
+        var t=(c&&c.content&&c.content.parts)?c.content.parts.map(function(p){return p.text||''}).join(''):'';
+        if(!t)throw new Error('empty');
+        return {text:t,model:m};
+      }).catch(function(e){if(i<list.length&&(e.status===404||e.status===400||e.status===429))return next();throw e});
+    }
+    return next();
+  });
+}
+function parseJ(t){
+  t=String(t||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  try{return JSON.parse(t)}catch(e){}
+  var a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}
+  var c=t.indexOf('['),d=t.lastIndexOf(']');
+  if(c>=0&&d>c){try{return JSON.parse(t.slice(c,d+1))}catch(e){}}
+  return null;
+}
+function errText(e){
+  if(!navigator.onLine||e instanceof TypeError)return 'مفيش نت. جرّب تاني لما النت يرجع، أو استعمل «أفكار جاهزة» تحت.';
+  if(e&&e.status===401||e&&e.status===403)return 'المفتاح مش مقبول. انسخه كامل من aistudio.google.com/apikey وجرّب تاني.';
+  if(e&&e.status===429)return 'خلص الحد المجاني بتاع النهاردة. بيتجدد بعد منتصف الليل بتوقيت المحيط الهادي.';
+  if(e&&e.status===400)return 'الطلب مش مفهوم للموديل. جرّب موضوع أبسط.';
+  if(e&&e.message==='no-model')return 'مفيش موديل متاح للمفتاح ده. اتأكد إن المفتاح من Google AI Studio.';
+  return 'حصل خطأ: '+(e&&e.message?e.message:'مش معروف')+'. جرّب تاني.';
+}
+$('saveKey').onclick=function(){
+  var v=$('key').value.trim();
+  if(v.length<20){setKeyMsg('المفتاح قصير. انسخه كامل (بيبدأ بـ AIza).','err');return}
+  setKeyMsg('بنتأكد من المفتاح…');
+  MODELS=null;
+  models(v).then(function(){put(K_KEY,v);$('key').value='';setKeyMsg('اتحفظ ✓ المفتاح شغال.','ok')})
+    .catch(function(e){setKeyMsg(errText(e),'err')});
+};
+$('clearKey').onclick=function(){put(K_KEY,'');$('key').value='';MODELS=null;setKeyMsg('اتمسح.','')};
+
+/* ---------- prompts ---------- */
+function sysIdeas(){
+  return 'أنت كاتب محتوى لقناة يوتيوب أطفال مصرية اسمها «عالم سمسم»، بتتكلم بالعامية المصرية البسيطة للأطفال من ٣ لـ٧ سنين. '+
+  'محتوى القناة تعليمي: حروف، ألوان، خضروات، فواكه، حيوانات وأصواتها، أرقام، أشكال. '+
+  'كل فكرة لازم تبقى قابلة للتنفيذ في فيديو دقيقتين بصور وأصوات، ومختلفة عن بعضها، ومش تقليد لقناة تانية. '+
+  'ترجع JSON بس، من غير أي كلام قبله أو بعده.';
+}
+function userIdeas(topic){
+  var c=chars();
+  return 'الموضوع: '+topic+'.\n'+
+  'هات ١٠ أفكار حلقات مختلفة عن بعضها، لكل واحدة: عنوان جذاب بالمصري، وهوك أول ٣ ثواني، وسبب إنها هتشتغل، '+
+  'والشكل (فيديو طويل أو شورت)، و٣ عناصر أو محاور تتكلم عنها.\n'+
+  'وزّع بين فيديوهات طويلة وشورتات (٦ طويلة و٤ شورتات تقريبًا).\n'+
+  'شخصيات القناة: '+DEF_CH.map(function(p){return p[0]+': '+(c[p[0]]||p[1])}).join(' | ')+'\n'+
+  'صيغة الرد المطلوبة بالظبط:\n'+
+  '{"ideas":[{"title":"","hook":"","why":"","format":"فيديو طويل","items":["","",""]}]}';
+}
+function sysScript(){
+  return 'أنت كاتب سكربتات قناة «عالم سمسم» للأطفال بالمصري. الشخصيات: الراوي، فلفول، زوزو، لولو، بندق، الكل. '+
+  'الحوار مصري بسيط، جمل قصيرة (أقل من ١٢ كلمة للسطر)، من غير كلام صعب، ومن غير أي محتوى مخيف. '+
+  'كل مشهد فيه تعليم حاجة واحدة واضحة، وفي الآخر سطر جماعي من «الكل» بيقول الحكمة. '+
+  'ترجع JSON بس، من غير أي كلام قبله أو بعده.';
+}
+function userScript(topic,idea){
+  var c=chars();
+  return 'الموضوع: '+topic+'.\nالحلقة: '+idea.title+'\nالهوك: '+(idea.hook||'')+'\nالمحاور: '+((idea.items||[]).join(' / ')||'زي ما تشوف')+
+  '\n\nاكتب سكربت حلقة مدتها دقيقتين تقريبًا، مقسوم مشاهد، كل مشهد فيه وصف بصري قصير وسطور حوار.\n'+
+  'الشخصيات: '+DEF_CH.map(function(p){return p[0]+': '+(c[p[0]]||p[1])}).join(' | ')+'\n'+
+  'صيغة الرد المطلوبة بالظبط:\n'+
+  '{"title":"","duration":"","scenes":[{"at":"٠:٠٠","visual":"","lines":[{"who":"الراوي","text":""}]}],'+
+  '"shorts":{"title":"","hook":"","caption":""},"youtube":{"title":"","description":"","hashtags":["#عالم_سمسم"]},"why":""}';
+}
+
+/* ---------- local fallback: works with no internet ---------- */
+function localIdeas(topic){
+  var t=topic;
+  var T=[
+   ['نتعلم '+t+' مع عالم سمسم','مين فيكم يعرف حاجة عن '+t+'؟','تعليم أساسيات '+t+' بالمصري، وده أساس المحتوى اللي القناة بتبنيه.',"فيديو طويل",['٥ عناصر من '+t,'كل عنصر بصورة وصوت','سؤال سريع في الآخر']],
+   ['١٠ من '+t+' في دقيقة ونص','بصوا، عندنا ١٠ حاجات من '+t+'!','الفيديو الكامل بيخلي الطفل يقعد للنهاية عشان يعد معانا.',"فيديو طويل",['١٠ عناصر مرقّمة','عدّ بصوت عالي','إعادة سريعة في الآخر']],
+   ['تخمين: إيه ده من '+t+'؟','إيه ده؟ خمّن معايا!','الشورتات التخمينية بتجيب أعلى نسبة إكمال، وده اللي يوتيوب بيحبه.',"شورت",['٣ تخمينات','جاوب في التعليقات','شير للفيديو الكامل']],
+   ['أول ٣ من '+t+' (الجزء الأول)','تعالى أوريك أول ٣ حاجات من '+t,'الحلقات المتسلسلة بتخلي الطفل يستنى الجزء اللي بعده.',"شورت",['عنصر ١','عنصر ٢','عنصر ٣']],
+   [t+' بالصوت والصورة','اسمع الصوت ده… تعرف ده إيه؟','الصوت بيخلي الفيديو مختلف عن أي فيديو تاني، وبيقلل التكرار.',"فيديو طويل",['صوت كل عنصر','تقليد الصوت','سؤال للطفل']],
+   ['الغلط الصح في '+t,'فيه حاجة بنعملها غلط كل يوم!','الفيديو اللي بيصلّح مفهوم غلط بيتفرج عليه الأهل كمان، وده بيجيب مشاهدات.',"فيديو طويل",['الغلط الشائع','ليه غلط','الصح إيه']],
+   ['يوم مع '+t,'تخيل معايا يوم كامل مع '+t,'الحكاية بتخلي التعليم قصة، والقصة بتخلي الطفل يرجع تاني.',"فيديو طويل",['بداية اليوم','مشكلة صغيرة','حل سعيد']],
+   [t+' اللي حوالينا في البيت','دور معايا في البيت على '+t,'ربط الدرس بحياة الطفل بيخليه يفتكر الحلقة وينشرها مع أهله.',"فيديو طويل",['٣ حاجات في البيت','اسأل طفلك','إعادة']],
+   ['سؤال وجواب عن '+t,'سؤال سريع… تعرف الإجابة؟','سلسلة أسئلة قصيرة بتبني عادة يومية على القناة.',"شورت",['٣ أسئلة','إجابة واحدة في الآخر','اشترك عشان تعرف الباقي']],
+   ['أغنية '+t,'يلا نغني مع بعض!','الأغنية أسهل حاجة الطفل يرددها، وبترجع له تاني وتاني.',"فيديو طويل",['كوبليه بسيط','لازمة متكررة','رقصة قصيرة']]
+  ];
+  return T.map(function(x){return {title:x[0],hook:x[1],why:x[2],format:x[3],items:x[4],local:true}});
+}
+function localScript(topic,idea){
+  var t=topic;
+  function L(w,x){return {who:w,text:x}}
+  var scenes=[
+   {at:'٠:٠٠',visual:'الشاشة بتفتح على الغابة، والشخصيات واقفة في دايرة',lines:[
+     L('الراوي','أهلاً يا أصحابي في عالم سمسم! النهارده عندنا حاجة جديدة.'),
+     L('فلفول','إيه هي يا جماعة؟ أنا مش قادر أستنى!'),
+     L('زوزو','النهارده هنتعلم '+t+'!')]},
+   {at:'٠:١٠',visual:'صورة كبيرة وواضحة للعنصر الأول، والكاميرا بتقرّب عليه',lines:[
+     L('الراوي','بصوا كويس على الحاجة دي.'),
+     L('فلفول','إيه ده؟'),
+     L('زوزو','ده (اسم العنصر الأول). قولوا معايا!'),
+     L('لولو','أنا عارفة! ده (اسم العنصر الأول).'),
+     L('بندق','برافو يا لولو!'),
+     L('الكل','(اسم العنصر الأول)!')]},
+   {at:'٠:٣٠',visual:'العنصر التاني، وحركة بسيطة للشخصيات',lines:[
+     L('الراوي','تعالى نشوف الحاجة التانية.'),
+     L('فلفول','دي شكلها مختلف خالص!'),
+     L('زوزو','دي (اسم العنصر التاني).'),
+     L('لولو','شكلها حلو أوي.'),
+     L('بندق','تعالوا نقولها كلنا.'),
+     L('الكل','(اسم العنصر التاني)!')]},
+   {at:'٠:٥٠',visual:'العنصر التالت، وألوان زاهية',lines:[
+     L('الراوي','وآخر حاجة النهارده.'),
+     L('فلفول','أنا عرفت دي!'),
+     L('زوزو','قول يا فلفول.'),
+     L('فلفول','دي (اسم العنصر التالت)!'),
+     L('بندق','صح يا فلفول، برافو!'),
+     L('الكل','(اسم العنصر التالت)!')]},
+   {at:'١:١٠',visual:'الشخصيات بتقف في صف واحد وبتهز بإيديها',lines:[
+     L('الراوي','كده اتعلمنا '+t+' النهارده.'),
+     L('لولو','وأنا كنت خايفة في الأول، بس دلوقتي عرفت!'),
+     L('بندق','شوفتوا؟ التعلم حلو لما نبقى مع بعض.'),
+     L('الكل','عالم سمسم… نتعلم ونلعب مع بعض!')]},
+   {at:'١:٢٠',visual:'شاشة النهاية: اشترك وفعّل الجرس',lines:[
+     L('الراوي','لو عجبك الفيديو، اشترك وفعّل الجرس عشان يوصلك جديد كل يوم.'),
+     L('الكل','سلام!')]}
+  ];
+  return {title:idea.title,duration:'دقيقة و٢٠ ثانية تقريبًا',scenes:scenes,
+   shorts:{title:idea.title+' #Shorts',hook:idea.hook||'',caption:'مقطع قصير من الحلقة، مع سؤال للطفل في الآخر.'},
+   youtube:{title:idea.title+' | عالم سمسم',description:'فيديو تعليمي للأطفال بالمصري عن '+t+'. شاهده مع طفلك وكرروا مع بعض. اشتركوا وفعّلوا الجرس 🔔',hashtags:['#عالم_سمسم','#تعليم_الاطفال','#اطفال_مصر']},
+   why:'ده هيكل جاهز بنفس ستايل القناة. كمّل الأقواس بالعناصر الحقيقية، أو حط المفتاح وخلي جيميني يكتبه كامل.',
+   local:true};
+}
+
+/* ---------- render ---------- */
+var state={topic:'',ideas:null,idea:null,script:null,local:false};
+function tag(t,cls){return '<span class="tag'+(cls?' '+cls:'')+'">'+esc(t)+'</span>'}
+function toOut(){try{var y=$("out").getBoundingClientRect().top+window.scrollY-60;window.scrollTo({top:y,behavior:"smooth"})}catch(e){}}
+function renderIdeas(){
+  var box=$('out');
+  var html='<div class="sec-title">١٠ أفكار عن: '+esc(state.topic)+'</div>'+
+    (state.local?'<div class="msg">من غير جيميني: دي أفكار من مكتبة القوالب. لو حطيت المفتاح، الأفكار هتبقى مخصوصة لموضوعك.</div>':'');
+  state.ideas.forEach(function(x,i){
+    html+='<div class="idea"><div class="n">فكرة '+ar(i+1)+'</div>'+
+      '<div class="t">'+esc(x.title)+'</div>'+
+      '<div style="margin:4px 0">'+tag(x.format||'فيديو طويل',/شورت/.test(x.format||'')?'g':'')+'</div>'+
+      (x.hook?'<div class="h"><b>الهوك:</b> '+esc(x.hook)+'</div>':'')+
+      (x.why?'<div class="h"><b>ليه هتشتغل:</b> '+esc(x.why)+'</div>':'')+
+      ((x.items&&x.items.length)?'<div class="h"><b>المحاور:</b> '+x.items.map(esc).join(' · ')+'</div>':'')+
+      '<div class="row" style="margin-top:9px"><button class="p sm" data-i="'+i+'" type="button">اكتب السكربت كامل</button></div></div>';
+  });
+  box.innerHTML=html;
+  [].forEach.call(box.querySelectorAll('button[data-i]'),function(b){
+    b.onclick=function(){makeScript(parseInt(b.getAttribute('data-i'),10))};
+  });
+  $('copyAll').classList.add('hide');$('dl').classList.add('hide');
+}
+function sceneHtml(s){
+  var h='<div class="scene"><div class="top"><span>'+(s.at?'⏱ '+esc(s.at):'')+'</span><span>'+esc(s.label||'')+'</span></div>';
+  if(s.visual)h+='<div class="vis">المشهد: '+esc(s.visual)+'</div>';
+  (s.lines||[]).forEach(function(l){
+    var w=l.who||'الراوي';
+    var cls={'الراوي':'w-ravi','فلفول':'w-falfoul','زوزو':'w-zozo','لولو':'w-lolo','بندق':'w-bondok','الكل':'w-all'}[w]||'w-ravi';
+    h+='<div class="line"><span class="who '+cls+'">'+esc(w)+'</span><span>'+esc(l.text)+'</span></div>';
+  });
+  return h+'</div>';
+}
+function renderScript(){
+  var sc=state.script;if(!sc)return;
+  var h='<div class="sec-title">🎬 السكربت: '+esc(sc.title||state.idea.title)+'</div>'+
+    (sc.duration?'<div class="msg">المدة: '+esc(sc.duration)+'</div>':'')+
+    (state.local?'<div class="msg">ده هيكل جاهز من غير جيميني. الأقواس دي مكان العناصر الحقيقية.</div>':'');
+  (sc.scenes||[]).forEach(function(s){h+=sceneHtml(s)});
+  if(sc.shorts){
+    h+='<div class="card"><h2>📱 الشورت</h2><p class="fine">مقطع قصير من نفس الحلقة</p>'+
+      (sc.shorts.title?'<div><b>العنوان:</b> '+esc(sc.shorts.title)+'</div>':'')+
+      (sc.shorts.hook?'<div><b>الهوك:</b> '+esc(sc.shorts.hook)+'</div>':'')+
+      (sc.shorts.caption?'<div><b>الكابشن:</b> '+esc(sc.shorts.caption)+'</div>':'')+'</div>';
+  }
+  if(sc.youtube){
+    h+='<div class="card"><h2>📺 عنوان ووصف الفيديو</h2>'+
+      (sc.youtube.title?'<div><b>العنوان:</b> '+esc(sc.youtube.title)+'</div>':'')+
+      (sc.youtube.description?'<div style="margin-top:6px"><b>الوصف:</b><br>'+esc(sc.youtube.description)+'</div>':'')+
+      ((sc.youtube.hashtags||[]).length?'<div style="margin-top:6px"><b>هاشتاج:</b> '+sc.youtube.hashtags.map(esc).join(' ')+'</div>':'')+'</div>';
+  }
+  if(sc.why)h+='<div class="card"><h2>💡 ملاحظة</h2><div>'+esc(sc.why)+'</div></div>';
+  h+='<div class="row" style="margin:6px 0 4px"><button class="sm" id="backIdeas" type="button">↩️ رجوع للأفكار العشرة</button></div>';
+  var ideas=state.ideas?('<div class="sec-title">الأفكار العشرة</div>'+state.ideas.map(function(x,i){
+    return '<div class="idea" style="opacity:'+(state.idea&&x.title===state.idea.title?'1':'.75')+'"><div class="n">فكرة '+ar(i+1)+'</div><div class="t">'+esc(x.title)+'</div><div class="row" style="margin-top:6px"><button class="sm" data-i="'+i+'" type="button">اكتب سكربت دي</button></div></div>';
+  }).join('')):'';
+  $('out').innerHTML=h+ideas;
+  $('backIdeas').onclick=function(){renderIdeas()};
+  [].forEach.call($('out').querySelectorAll('button[data-i]'),function(b){b.onclick=function(){makeScript(parseInt(b.getAttribute('data-i'),10))}});
+  $('copyAll').classList.remove('hide');$('dl').classList.remove('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function scriptText(){
+  var sc=state.script;if(!sc)return '';
+  var out='عنوان الحلقة: '+(sc.title||'')+'\n'+(sc.duration?'المدة: '+sc.duration+'\n':'')+'\n';
+  (sc.scenes||[]).forEach(function(s){
+    if(s.at)out+='['+s.at+']\n';
+    if(s.visual)out+='مشهد: '+s.visual+'\n';
+    (s.lines||[]).forEach(function(l){out+=(l.who||'الراوي')+': '+l.text+'\n'});
+    out+='\n';
+  });
+  if(sc.shorts)out+='الشورت\nالعنوان: '+(sc.shorts.title||'')+'\nالهوك: '+(sc.shorts.hook||'')+'\nالكابشن: '+(sc.shorts.caption||'')+'\n\n';
+  if(sc.youtube)out+='يوتيوب\nالعنوان: '+(sc.youtube.title||'')+'\nالوصف: '+(sc.youtube.description||'')+'\nهاشتاج: '+((sc.youtube.hashtags||[]).join(' '))+'\n';
+  return out;
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+  return new Promise(function(ok,no){try{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}catch(e){no(e)}});
+}
+
+/* ---------- actions ---------- */
+function busy(on,txt){var m=$('genMsg');$('go').disabled=on;m.innerHTML=on?'<span class="dots"><span></span><span></span><span></span></span> '+esc(txt||''):esc(txt||'');m.className='msg'+(on?'':'')}
+function startLocal(){
+  state.local=true;state.ideas=localIdeas(state.topic);state.script=null;
+  put(K_IDEAS,{topic:state.topic,ideas:state.ideas,local:true});put(K_SCRIPT,null);
+  renderIdeas();toOut();
+}
+$('go').onclick=function(){
+  var t=$('topic').value.trim();
+  if(!t){$('genMsg').textContent='اكتب الموضوع الأول.';return}
+  state.topic=t;put(K_TOPIC,t);
+  if(!key()){busy(false,'من غير مفتاح، هنعملك أفكار من مكتبة القوالب.');startLocal();return}
+  busy(true,'بيفكر في ١٠ أفكار…');
+  gen(sysIdeas(),userIdeas(t),3000).then(function(r){
+    var d=parseJ(r.text);
+    if(!d||!d.ideas||!d.ideas.length)throw new Error('bad-json');
+    state.ideas=d.ideas.slice(0,10);state.local=false;state.script=null;
+    put(K_IDEAS,{topic:t,ideas:state.ideas,local:false});put(K_SCRIPT,null);
+    busy(false,'تم ✓');renderIdeas();toOut();
+  }).catch(function(e){
+    busy(false,'');$('genMsg').className='msg err';$('genMsg').textContent=errText(e);
+    var b=document.createElement('button');b.className='sm';b.type='button';b.textContent='استعمل أفكار جاهزة بدل كده';
+    b.onclick=function(){startLocal()};$('genMsg').appendChild(document.createTextNode(' '));$('genMsg').appendChild(b);
+  });
+};
+function makeScript(i){
+  var idea=state.ideas[i];if(!idea)return;
+  state.idea=idea;
+  if(!key()){
+    state.local=true;state.script=localScript(state.topic,idea);
+    put(K_SCRIPT,{idea:idea,script:state.script,local:true});renderScript();return;
+  }
+  busy(true,'بيكتب السكربت…');
+  gen(sysScript(),userScript(state.topic,idea),5000).then(function(r){
+    var d=parseJ(r.text);
+    if(!d||!d.scenes||!d.scenes.length)throw new Error('bad-json');
+    state.local=false;state.script=d;
+    put(K_SCRIPT,{idea:idea,script:d,local:false});
+    busy(false,'تم ✓');renderScript();
+  }).catch(function(e){
+    busy(false,'');$('genMsg').className='msg err';$('genMsg').textContent=errText(e)+' ';
+    var b=document.createElement('button');b.className='sm';b.type='button';b.textContent='اكتب هيكل جاهز بدل كده';
+    b.onclick=function(){state.local=true;state.script=localScript(state.topic,idea);put(K_SCRIPT,{idea:idea,script:state.script,local:true});renderScript()};
+    $('genMsg').appendChild(b);
+  });
+}
+$('copyAll').onclick=function(){
+  copyText(scriptText()).then(function(){
+    $('copyAll').textContent='✓ اتنسخ';setTimeout(function(){$('copyAll').textContent='📋 انسخ السكربت كله'},1600);
+  },function(){$('copyAll').textContent='مش قادر أنسخ'});
+};
+$('dl').onclick=function(){
+  var t=scriptText();if(!t)return;
+  var name=(state.script&&state.script.title?state.script.title:'سكربت').replace(/[\\/:*?"<>|]/g,'').slice(0,50);
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}));
+  a.download=name+'.txt';document.body.appendChild(a);a.click();a.remove();
+};
+$('reset').onclick=function(){
+  if(!confirm('هتمسح الأفكار والسكربت المحفوظين على الجهاز؟ المفتاح هيفضل محفوظ.'))return;
+  put(K_IDEAS,null);put(K_SCRIPT,null);put(K_TOPIC,'');state={topic:'',ideas:null,idea:null,script:null,local:false};
+  $('out').innerHTML='';$('topic').value='';$('genMsg').textContent='';
+  $('copyAll').classList.add('hide');$('dl').classList.add('hide');
+};
+
+/* ---------- restore ---------- */
+(function(){
+  drawChars();
+  var k=get(K_KEY,'');if(k)setKeyMsg('فيه مفتاح محفوظ على الجهاز ده ✓','ok');
+  var t=get(K_TOPIC,'');if(t)$('topic').value=t;
+  var saved=get(K_IDEAS,null);
+  if(saved&&saved.ideas&&saved.ideas.length){
+    state.topic=saved.topic||t;state.ideas=saved.ideas;state.local=!!saved.local;
+    var sc=get(K_SCRIPT,null);
+    if(sc&&sc.script){state.idea=sc.idea;state.script=sc.script;state.local=!!sc.local;renderScript()}
+    else renderIdeas();
+  }
+})();
+</script>
+</body>
+</html>

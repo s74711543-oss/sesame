@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سيمزم</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="اسأل أي سؤال وسيمزم يختار أحسن نموذج ذكاء اصطناعي مجاني ويجاوبك.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سيمزم">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><img src="icon-192.png" alt="" width="32" height="32"><span>سيمزم</span></div>
+    <div class="top-actions">
+      <span id="usage" class="usage" hidden></span>
+      <button id="btnNew" class="icon-btn" type="button" aria-label="محادثة جديدة" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="btnTools" class="icon-btn" type="button" aria-label="أدوات تانية" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
+      <button id="btnKey" class="icon-btn" type="button" aria-label="المفتاح"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></button>
+    </div>
+  </header>
+
+  <!-- first run -->
+  <main id="onboard" class="screen" hidden>
+    <div class="card">
+      <h1>أهلاً بيك في سيمزم</h1>
+      <p class="lead">اكتب سؤالك، وسيمزم يختار أنسب نموذج ذكاء اصطناعي مجاني ويجاوبك. من غير اشتراك ومن غير فلوس.</p>
+      <p class="lead">محتاج خطوة واحدة بس، مرة واحدة: مفتاح مجاني من موقع OpenRouter. المفتاح زي تصريح دخول شخصي ليك.</p>
+      <ol class="steps">
+        <li><b>1</b><div>افتح الموقع: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></div></li>
+        <li><b>2</b><div>سجّل دخول بحساب جوجل أو بإيميلك. مجاني ومش بيطلب بطاقة.</div></li>
+        <li><b>3</b><div>دوس <span class="pill">Create Key</span>، اكتب أي اسم (مثلاً sesame)، ودوس Create. سيب خانة الحد الأقصى فاضية.</div></li>
+        <li><b>4</b><div>انسخ المفتاح اللي بيبدأ بـ <bdi dir="ltr">sk-or-v1-</bdi>. بيظهر مرة واحدة بس، فانسخه فوراً.</div></li>
+        <li><b>5</b><div>ارجع هنا والصقه في الخانة اللي تحت.</div></li>
+      </ol>
+      <a class="btn big ghost" href="https://openrouter.ai/keys" target="_blank" rel="noopener">افتح openrouter.ai/keys</a>
+      <label for="keyInput" class="lbl">الصق المفتاح هنا</label>
+      <input id="keyInput" class="field ltr" type="password" placeholder="sk-or-v1-..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div id="keyMsg" class="msg" role="status"></div>
+      <button id="keySave" class="btn big" type="button">احفظ وابدأ</button>
+      <p class="fine">المفتاح بيتحفظ على جهازك بس، جوه المتصفح. مفيش سيرفر ولا حساب عندنا، والمفتاح مش بيتبعت لحد غير OpenRouter.</p>
+      <p class="fine">الحد المجاني: ٥٠ رسالة في اليوم و٢٠ في الدقيقة. بيتجدد كل يوم الفجر بتوقيت مصر تقريباً.</p>
+    </div>
+  </main>
+
+  <!-- chat -->
+  <main id="chatScreen" class="screen chat" hidden>
+    <div id="chat" class="messages" aria-live="polite">
+      <div id="welcome" class="welcome">
+        <img src="icon-192.png" alt="" width="72" height="72">
+        <h2>اسأل أي حاجة</h2>
+        <p>شرح، كتابة، كود، تحليل، أو ابعت صورة. سيمزم يختار الأنسب.</p>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <div id="imgPrev" class="img-prev" hidden><img id="imgPrevImg" alt=""><button id="imgClear" type="button" aria-label="شيل الصورة">×</button></div>
+    <div class="composer">
+      <button id="btnImg" class="round plain" type="button" aria-label="إرفاق صورة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <input id="fileIn" type="file" accept="image/*" hidden>
+      <textarea id="q" rows="1" placeholder="اكتب سؤالك هنا…" enterkeyhint="send"></textarea>
+      <button id="btnMic" class="round plain" type="button" aria-label="إدخال صوتي" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button id="btnSend" class="round" type="button" aria-label="إرسال">➤</button>
+    </div>
+  </main>
+
+  <!-- tools -->
+  <main id="toolsScreen" class="screen" hidden>
+    <div class="card">
+      <h1>أدوات لشغل الشات مش بيعمله</h1>
+      <p class="lead">سيمزم بيجاوب على الأسئلة. للفيديو والصوت والتصميم والنشر، افتح الأداة المناسبة من هنا. كل رابط بيفتح الموقع الرسمي في صفحة جديدة.</p>
+      <ul id="toolList" class="tools"></ul>
+      <button id="toolsBack" class="btn big" type="button">رجوع للمحادثة</button>
+    </div>
+  </main>
+
+  <!-- key dialog -->
+  <dialog id="keyDlg">
+    <h3>مفتاح OpenRouter</h3>
+    <p class="fine" id="keyState"></p>
+    <input id="keyInput2" class="field ltr" type="password" placeholder="sk-or-v1-..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="keyMsg2" class="msg" role="status"></div>
+    <div class="row">
+      <button id="keySave2" class="btn" type="button">حفظ</button>
+      <button id="keyDel" class="btn ghost danger" type="button">امسح المفتاح</button>
+      <button id="keyClose" class="btn ghost" type="button">إغلاق</button>
+    </div>
+    <p class="fine"><a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> لعمل مفتاح جديد.</p>
+  </dialog>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

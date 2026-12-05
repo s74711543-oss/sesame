@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>العناوين والثمبنيل - عالم سمسم</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body { background: linear-gradient(160deg, #fff7e6 0%, #ffe9f0 50%, #e6f4ff 100%); min-height: 100vh; padding: 16px; color: #333; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header { text-align: center; padding: 20px 0 10px; }
+  header h1 { font-size: 26px; color: #d6336c; }
+  header p { color: #777; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 18px; padding: 18px; margin: 14px 0; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .card h2 { font-size: 18px; color: #5f3dc4; margin-bottom: 10px; }
+  .hint { font-size: 13px; color: #888; margin-bottom: 8px; line-height: 1.7; }
+  input[type=text], input[type=password], textarea {
+    width: 100%; padding: 14px; border: 2px solid #e5e5e5; border-radius: 12px; font-size: 16px; margin-bottom: 10px; background: #fafafa;
+  }
+  input:focus, textarea:focus { outline: none; border-color: #9775fa; background: #fff; }
+  textarea { min-height: 110px; resize: vertical; line-height: 1.8; }
+  button {
+    width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 17px; font-weight: bold; cursor: pointer;
+    background: #d6336c; color: #fff; transition: transform .05s;
+  }
+  button:active { transform: scale(0.98); }
+  button.secondary { background: #9775fa; }
+  button.small { width: auto; padding: 8px 16px; font-size: 14px; border-radius: 9px; }
+  button.ghost { background: #f1f3f5; color: #555; }
+  .saved-key { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .saved-key span { color: #2b8a3e; font-weight: bold; font-size: 15px; }
+  .hidden { display: none; }
+  .result-item { background: #f8f5ff; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .result-item p { font-size: 16px; line-height: 1.7; flex: 1; }
+  .num { background: #5f3dc4; color: #fff; border-radius: 50%; min-width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; margin-left: 6px; }
+  .hook-box { background: #fff4e6; border: 2px dashed #f08c00; border-radius: 12px; padding: 14px; font-size: 17px; line-height: 1.9; margin-bottom: 10px; }
+  .thumb-box { background: #e7f5ff; border-radius: 12px; padding: 12px 14px; font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 10px; color: #1864ab; }
+  .msg { text-align: center; padding: 14px; font-size: 15px; border-radius: 12px; margin: 10px 0; line-height: 1.8; }
+  .msg.error { background: #ffe3e3; color: #c92a2a; }
+  .msg.loading { background: #f3f0ff; color: #5f3dc4; }
+  .section-title { font-size: 17px; font-weight: bold; color: #d6336c; margin: 18px 0 10px; }
+  footer { text-align: center; color: #aaa; font-size: 12px; padding: 18px 0; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>العناوين والثمبنيل</h1>
+    <p>اكتب فكرة الفيديو، وهيديك ١٠ عناوين + نص الصورة المصغرة + جملة الهوك</p>
+  </header>
+
+  <div class="card" id="keyCard">
+    <h2>مفتاح جيميني</h2>
+    <div id="keyForm">
+      <p class="hint">مجاني من aistudio.google.com - بيتحفظ على جهازك بس، ومحدش بيشوفه غيرك.</p>
+      <input type="password" id="keyInput" placeholder="AIza..." autocomplete="off">
+      <button class="secondary" onclick="saveKey()">حفظ المفتاح</button>
+    </div>
+    <div id="keySaved" class="saved-key hidden">
+      <span>المفتاح محفوظ ✓</span>
+      <button class="small ghost" onclick="changeKey()">تغيير</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>فكرة الفيديو</h2>
+    <textarea id="ideaInput" placeholder="مثال: سمسم وأصحابه بيتعلموا الألوان من الفواكه في السوق"></textarea>
+    <button onclick="generate()">طلّع العناوين</button>
+    <p class="hint" style="margin-top:10px">التوليد محتاج نت. الملف نفسه بيفتح من غير نت.</p>
+  </div>
+
+  <div id="msgArea"></div>
+  <div id="results"></div>
+
+  <footer>بيشتغل كله على جهازك - مفيش حساب ولا سيرفر ولا اشتراك</footer>
+</div>
+
+<script>
+var KEY_STORE = "sesame_gemini_key";
+var MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+
+function saveKey() {
+  var k = document.getElementById("keyInput").value.trim();
+  if (k.length < 10) { showMsg("error", "المفتاح قصير أوي، اتأكد إنك نسخته كامل."); return; }
+  localStorage.setItem(KEY_STORE, k);
+  renderKey();
+  showMsg("loading", "اتحفظ ✓ دلوقتي اكتب فكرة الفيديو تحت.");
+}
+function changeKey() {
+  document.getElementById("keyForm").classList.remove("hidden");
+  document.getElementById("keySaved").classList.add("hidden");
+  document.getElementById("keyInput").value = localStorage.getItem(KEY_STORE) || "";
+}
+function renderKey() {
+  var has = !!localStorage.getItem(KEY_STORE);
+  document.getElementById("keyForm").classList.toggle("hidden", has);
+  document.getElementById("keySaved").classList.toggle("hidden", !has);
+}
+function showMsg(type, text) {
+  document.getElementById("msgArea").innerHTML = '<div class="msg ' + type + '">' + text + "</div>";
+}
+function clearMsg() { document.getElementById("msgArea").innerHTML = ""; }
+function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+function copyText(t, btn) {
+  function done() { var old = btn.textContent; btn.textContent = "اتنسخ ✓"; setTimeout(function(){ btn.textContent = old; }, 1500); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t); done(); });
+  } else { fallbackCopy(t); done(); }
+}
+function fallbackCopy(t) {
+  var ta = document.createElement("textarea");
+  ta.value = t; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function callGemini(prompt, key) {
+  var body = JSON.stringify({
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.9, maxOutputTokens: 2048 }
+  });
+  var i = 0, lastErr = null;
+  function tryNext() {
+    if (i >= MODELS.length) throw lastErr || new Error("all_failed");
+    var m = MODELS[i++];
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(key), {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: body
+    }).then(function(res) {
+      if (res.ok) return res.json();
+      return res.json().catch(function(){ return {}; }).then(function(j) {
+        var msg = (j && j.error && j.error.message) || ("HTTP " + res.status);
+        var e = new Error(msg); e.status = res.status;
+        if (res.status === 404 || res.status === 429 || res.status >= 500) { lastErr = e; return tryNext(); }
+        throw e;
+      });
+    }).then(function(data) {
+      var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+                data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
+                data.candidates[0].content.parts[0].text;
+      if (!txt) { lastErr = new Error("empty"); return tryNext(); }
+      return txt;
+    });
+  }
+  return tryNext();
+}
+
+function parseJson(txt) {
+  var cleaned = txt.replace(/```json|```/g, "").trim();
+  var start = cleaned.indexOf("{"), end = cleaned.lastIndexOf("}");
+  if (start >= 0 && end > start) cleaned = cleaned.slice(start, end + 1);
+  return JSON.parse(cleaned);
+}
+
+function generate() {
+  var key = localStorage.getItem(KEY_STORE);
+  if (!key) { showMsg("error", "الصق مفتاح جيميني الأول فوق ودوس حفظ."); return; }
+  var idea = document.getElementById("ideaInput").value.trim();
+  if (!idea) { showMsg("error", "اكتب فكرة الفيديو الأول."); return; }
+
+  document.getElementById("results").innerHTML = "";
+  showMsg("loading", "ثانية واحدة، بطلّع العناوين...");
+
+  var prompt =
+    "أنت خبير يوتيوب متخصص في قنوات الأطفال المصرية. عندنا قناة كرتون أطفال اسمها «عالم سمسم»، باللهجة المصرية، فيها ست شخصيات كرتونية.\n" +
+    "فكرة الفيديو: «" + idea + "»\n\n" +
+    "المطلوب بالظبط:\n" +
+    "1) عشرة عناوين مختلفة للفيديو: قصيرة، بتفتح الفضول، مناسبة لقناة أطفال وأهاليهم، من غير مبالغة ولا كلام مخيف.\n" +
+    "2) ثلاثة اقتراحات لنص قصير جدًا يتحط على الصورة المصغرة (من كلمتين لأربع كلمات بالكتير).\n" +
+    "3) جملة هوك واحدة تتقال في أول ١٥ ثانية من الفيديو تخلي الطفل عايز يكمل.\n" +
+    "كل حاجة بالعامية المصرية.\n" +
+    'رد بصيغة JSON فقط بالشكل ده: {"titles": ["...", ...عشرة], "thumbnail": ["...", "...", "..."], "hook": "..."}';
+
+  callGemini(prompt, key).then(function(txt) {
+    var data = parseJson(txt);
+    clearMsg();
+    render(data);
+  }).catch(function(e) {
+    var m = "حصلت مشكلة، جرب تاني.";
+    if (e && e.status === 400) m = "المفتاح مش شغال، اتأكد إنك نسخته صح من aistudio.google.com";
+    else if (e && e.status === 403) m = "المفتاح مرفوض، اتأكد إنه متفعل من aistudio.google.com";
+    else if (e && e.status === 429) m = "الكوتا المجانية خلصت مؤقتًا، استنى دقيقة وجرب تاني.";
+    else if (e && !e.status) m = "مفيش نت، وصّل النت وجرب تاني.";
+    showMsg("error", m);
+  });
+}
+
+function render(data) {
+  var html = "";
+  var titles = data.titles || [];
+  if (titles.length) {
+    html += '<div class="card"><div class="section-title">العناوين (اختار اللي يعجبك)</div>';
+    titles.forEach(function(t, idx) {
+      html += '<div class="result-item"><p><span class="num">' + (idx + 1) + "</span>" + esc(t) + '</p>' +
+              '<button class="small secondary" onclick="copyText(decodeURIComponent(this.dataset.t), this)" data-t="' + encodeURIComponent(t) + '">انسخ</button></div>';
+    });
+    html += "</div>";
+  }
+  var thumbs = data.thumbnail || [];
+  if (thumbs.length) {
+    html += '<div class="card"><div class="section-title">نص الصورة المصغرة</div>';
+    thumbs.forEach(function(t) {
+      html += '<div class="thumb-box">' + esc(t) + '</div>' +
+              '<div style="text-align:center;margin-bottom:12px"><button class="small ghost" onclick="copyText(decodeURIComponent(this.dataset.t), this)" data-t="' + encodeURIComponent(t) + '">انسخ النص ده</button></div>';
+    });
+    html += "</div>";
+  }
+  if (data.hook) {
+    html += '<div class="card"><div class="section-title">جملة الهوك (أول ١٥ ثانية)</div>' +
+            '<div class="hook-box">' + esc(data.hook) + "</div>" +
+            '<div style="text-align:center"><button class="small secondary" onclick="copyText(decodeURIComponent(this.dataset.t), this)" data-t="' + encodeURIComponent(data.hook) + '">انسخ الهوك</button></div></div>';
+  }
+  document.getElementById("results").innerHTML = html;
+  window.scrollTo(0, document.getElementById("results").offsetTop - 10);
+}
+
+renderKey();
+</script>
+</body>
+</html>

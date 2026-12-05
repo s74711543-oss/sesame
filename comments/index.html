@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ردود الكومنتات</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f1ea;color:#1d1b16;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:26px;margin:8px 0 2px}
+.sub{color:#6b665a;margin:0 0 16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+.hint{font-weight:400;color:#7a7466;font-size:13px}
+input,textarea{width:100%;font:inherit;padding:12px;border:1.5px solid #d8d2c2;border-radius:10px;background:#fffdf8}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:#1f7a4d}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;background:#1f7a4d;color:#fff;width:100%;font-size:17px;margin-top:12px}
+button.sec{background:#e8e2d2;color:#1d1b16}
+button:disabled{opacity:.55;cursor:wait}
+.log{font-size:14px;color:#4a463c;white-space:pre-line;margin-top:10px;min-height:20px}
+.err{color:#b3261e;font-weight:700}
+.ok{color:#14663d;font-weight:700}
+.hide{display:none}
+.item{border:1.5px solid #eae4d6;border-radius:14px;padding:14px;margin:12px 0;background:#fffdf8}
+.cmt{font-size:14px;color:#6b665a;margin:0 0 8px;white-space:pre-line;word-break:break-word}
+.cmt b{color:#3d382e}
+.tag{display:inline-block;background:#eee8d8;color:#5a5344;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700;margin-bottom:8px}
+.tag.t-سؤال{background:#e2ecf7;color:#1d4f7c}
+.tag.t-إطراء{background:#e6f3ec;color:#14663d}
+.tag.t-اقتراح{background:#fdf1d6;color:#7a5600}
+.tag.t-نقد{background:#fde9e0;color:#8a3a12}
+.tag.t-تحية{background:#ece7f7;color:#4a3a7a}
+.tag.t-سبام,.tag.t-إساءة{background:#eee;color:#666}
+.tag.t-غير{background:#eee;color:#666}
+.rep{font-size:18px;font-weight:700;margin:0 0 10px;white-space:pre-line;word-break:break-word}
+.norep{font-size:15px;color:#8a8375;margin:0 0 10px}
+.mini{font-size:14px;font-weight:700;padding:9px 14px;width:auto;margin:0;background:#e8e2d2;color:#1d1b16;border-radius:10px}
+.note{background:#fff8e6;border:1.5px solid #f0e0b0;border-radius:12px;padding:10px 12px;font-size:14px;color:#5c4a12;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ردود الكومنتات</h1>
+<p class="sub">الصق تعليقات يوتيوب، وهو يكتبلك رد لكل واحد بالعامية المصرية: دافي وقصير، من غير أي حاجة مخترعة.</p>
+
+<div class="card">
+<h2>١. إعداداتك (مرة واحدة)</h2>
+<label>مفتاح جيميني <span class="hint">(مجاني من aistudio.google.com، بيتحفظ على جهازك بس)</span></label>
+<input id="key" type="password" placeholder="AIza..." autocomplete="off" dir="ltr">
+<button class="sec" id="save">حفظ المفتاح</button>
+<div class="log" id="klog"></div>
+</div>
+
+<div class="card">
+<h2>٢. التعليقات</h2>
+<label>الصق التعليقات هنا <span class="hint">(كل تعليق في سطر لوحده)</span></label>
+<textarea id="cm" placeholder="مثال:
+يا سلام على فلفول، ابني بيحبه جدًا ❤️
+هتنزلوا حلقة جديدة امتى؟
+زوزو أحلى شخصية والله"></textarea>
+<div class="hint" id="count">لسه مفيش تعليقات.</div>
+<button id="go">اكتب الردود</button>
+<div class="log" id="log"></div>
+</div>
+
+<div class="card hide" id="out">
+<h2>٣. الردود</h2>
+<button class="sec" id="copyall">انسخ كل الردود</button>
+<div id="res"></div>
+<div class="note">راجع الرد قبل ما تحطه، وعدّل فيه براحتك. الردود بتتكتب على نبرتك، بس القرار الأخير ليك.</div>
+</div>
+</div>
+
+<script>
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var K="cr_key", S={items:[]};
+
+/* ---------- المفتاح ---------- */
+var saved=localStorage.getItem(K);
+if(saved)$("key").value=saved;
+if(saved)$("klog").innerHTML='<span class="ok">المفتاح محفوظ على الجهاز ✓</span>';
+$("save").onclick=function(){
+  var v=$("key").value.trim();
+  if(!v){$("klog").innerHTML='<span class="err">الصق المفتاح الأول.</span>';return}
+  localStorage.setItem(K,v);
+  $("klog").innerHTML='<span class="ok">اتحفظ. مش هتحتاجه تاني على الجهاز ده.</span>';
+};
+
+/* ---------- أدوات ---------- */
+function say(t,bad,ok){var l=$("log");l.textContent=t;l.className="log"+(bad?" err":(ok?" ok":""))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+function copyText(t,btn){
+  var done=function(){if(btn){var o=btn.getAttribute("data-o")||btn.textContent;btn.textContent="اتنسخ ✓";setTimeout(function(){btn.textContent=o},1500)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(function(){fb(t,done)});
+  }else fb(t,done);
+  function fb(t,done){
+    var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.top="-1000px";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);done();
+  }
+}
+
+/* ---------- قراءة التعليقات ---------- */
+function parseComments(){
+  return $("cm").value.split(/\r?\n/).map(function(l){
+    return l.replace(/^[\s•\-–—*]+/,"").replace(/\s+$/,"");
+  }).filter(function(l){return l.length>0});
+}
+function refreshCount(){
+  var n=parseComments().length;
+  $("count").textContent=n?(n+" تعليق جاهز. هيتكتبله رد."):"لسه مفيش تعليقات.";
+}
+$("cm").addEventListener("input",refreshCount);
+refreshCount();
+
+/* ---------- جيميني ---------- */
+var MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash-latest"];
+async function gemini(model,body,key){
+  var u="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
+  for(var i=0;i<3;i++){
+    var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(r.status===429||r.status===503){await sleep(4000*(i+1));continue}
+    var j=await r.json().catch(function(){return {}});
+    if(!r.ok){var e=new Error((j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;throw e}
+    return j;
+  }
+  var e2=new Error("جوجل مشغول دلوقتي، جرب كمان دقيقة");e2.status=429;throw e2;
+}
+function textOf(j){
+  var c=j.candidates&&j.candidates[0];if(!c)return "";
+  var ps=(c.content&&c.content.parts)||[];
+  return ps.map(function(p){return p.text||""}).join("");
+}
+function extractJSON(t){
+  t=String(t).replace(/^```(?:json)?/i,"").replace(/```\s*$/,"").trim();
+  var a=t.indexOf("{"),b=t.lastIndexOf("}");
+  return JSON.parse(t.slice(a,b+1));
+}
+
+/* ---------- الـ prompt ---------- */
+var BIBLE=[
+"القناة: «عالم سمسم» — كرتون حيوانات ثري دي وأغاني للأطفال من ٢ لـ ٥ سنين، بالعامية المصرية.",
+"السلسلة: «فلفول وأصدقائه».",
+"الشخصيات: فلفول (البطل، فضولي وشجاع)، زوزو (النشيط اللي بيشجع)، لولو (الخجولة الحنينة)، بندق (العقلاني الطيب)، الراوي (صوت هادي بيحكي)."
+].join("\n");
+
+var RULES=[
+"اللي بيكتب الردود هو صاحب القناة نفسه: راجل مصري، بيتكلم عامية مصرية بسيطة ودافية، وبيرد بنفسه مش باسم شركة.",
+"اللي بيكتب التعليقات: أطفال صغيرين، وأمهات وآباء، وأحيانًا ناس بتهزر أو بتعلن.",
+"",
+"قواعد الرد (مهمة جدًا):",
+"- عامية مصرية خالصة، دافية، وقصيرة: جملة أو جملتين بس. ممنوع فصحى متكلفة وممنوع كلام رسمي.",
+"- ممنوع أي حاجة مخترعة: ممنوع تواريخ، مواعيد حلقات، أسعار، لينكات، أرقام، أسماء ناس، وعود، أو تفاصيل عن القناة مش موجودة في المعلومات اللي فوق.",
+"- لو التعليق بيسأل عن حاجة مش معروفة (ميعاد حلقة، لينك، سعر، مكان)، ارد دافي من غير ما تخترع: «قريب إن شاء الله، استنونا 🙏» أو «هقولك أول ما يبقى جاهز».",
+"- لو التعليق سؤال عن المحتوى أو الشخصيات، ارد من المعلومات اللي فوق بس.",
+"- إيموجي واحد بالكتير، وبس لو بيضيف حاجة.",
+"- ممنوع تقول إنك ذكاء اصطناعي أو بوت.",
+"- أمثلة على النبرة (مش ردود جاهزة، دي روح الكلام): «ربنا يخليك يا رب ❤️»، «ده بيسعدنا جدًا، شكرًا يا بطل»، «حبيبي والله، وصلت»، «تمام، هنشوفها إن شاء الله».",
+"",
+"نوع كل تعليق واحد من دول بالظبط: سؤال، إطراء، اقتراح، نقد، تحية، سبام، إساءة، غير مفهوم.",
+"- سبام: إعلان، لينك دعائي، طلب اشتراك متبادل، أو كلام ملهوش علاقة بالقناة. الرد بتاعه سيبك منه فاضي \"\".",
+"- إساءة: سب أو تنمر. الرد قصير ومحترم من غير جدال ومش بيزود المشكلة.",
+"- غير مفهوم: كلام مبهم أو حروف مقطعة. الرد بيسأل بلطف يوضّح.",
+"",
+"رد بـ JSON بس، من غير أي كلام قبله أو بعده، بالشكل ده بالظبط:",
+'{"replies":[{"i":1,"type":"إطراء","reply":"..."}]}',
+"حيث i هو رقم التعليق زي ما هو مكتوب تحت."
+].join("\n");
+
+function buildPrompt(batch){
+  var lines=batch.map(function(t,n){return (n+1)+" | "+t}).join("\n");
+  return "أنت بتساعد صاحب قناة يوتيوب أطفال مصرية.\n\n"+BIBLE+"\n\n"+RULES+"\n\nالتعليقات:\n"+lines;
+}
+
+/* ---------- التشغيل ---------- */
+$("go").onclick=async function(){
+  var key=($("key").value||localStorage.getItem(K)||"").trim();
+  if(!key){say("حط مفتاح جيميني في الخطوة ١ الأول.",1);$("key").focus();return}
+  var all=parseComments();
+  if(!all.length){say("الصق تعليقات الأول.",1);return}
+  if(all.length>60){say("خد ٦٠ تعليق في المرة عشان يبقى دقيق. عندك "+all.length+".",1);return}
+
+  $("go").disabled=true;$("out").classList.add("hide");
+  S.items=all.map(function(t){return {text:t,type:"",reply:"",err:""}});
+  var CH=8,err=null;
+  for(var start=0;start<all.length;start+=CH){
+    var batch=all.slice(start,start+CH);
+    say("بكتب الردود… "+(start+1)+" لـ "+(start+batch.length)+" من "+all.length);
+    try{
+      var body={contents:[{parts:[{text:buildPrompt(batch)}]}],generationConfig:{responseMimeType:"application/json",temperature:0.7}};
+      var j=null,lastE=null;
+      for(var m=0;m<MODELS.length;m++){
+        try{j=await gemini(MODELS[m],body,key);break}
+        catch(e){
+          lastE=e;
+          if(e.status===400&&/API key/i.test(e.message))throw new Error("مفتاح جيميني غلط. راجع الخطوة ١.");
+          if(e.status===403)throw new Error("المفتاح مش شغال أو ممنوع. اتأكد إنه من aistudio.google.com.");
+          if(e.status===429)continue;
+        }
+      }
+      if(!j)throw lastE||new Error("مفيش رد من جيميني");
+      var d=extractJSON(textOf(j));
+      var arr=(d&&d.replies)||[];
+      arr.forEach(function(r){
+        var n=parseInt(r.i,10);if(!(n>=1&&n<=batch.length))return;
+        var it=S.items[start+n-1];
+        it.type=String(r.type||"").trim();
+        it.reply=String(r.reply||"").replace(/\*\*|__|`/g,"").trim();
+      });
+    }catch(e){
+      err=e;
+      for(var k=start;k<start+batch.length;k++)S.items[k].err=e.message||"حصلت مشكلة";
+      if(e.status===400||e.status===403)break;
+    }
+  }
+  $("go").disabled=false;
+  render();
+  if(err){
+    var allFailed=S.items.every(function(it){return !!it.err});
+    if(allFailed)say(err.message||"حصلت مشكلة، جرّب تاني.",1);
+    else say("خلصت، بس فيه جزء ما اتكتبش: "+err.message,1);
+  }
+  else say("خلص. تحت ردود "+all.length+" تعليقات.",0,1);
+};
+
+/* ---------- العرض ---------- */
+function render(){
+  var h="",n=0;
+  S.items.forEach(function(it,idx){
+    var reply=it.reply||"";
+    var type=it.type||"";
+    var cls="tag t-"+(type.indexOf("غير")===0?"غير":type);
+    if(type==="سبام"||type==="إساءة")reply="";
+    h+='<div class="item">';
+    h+='<p class="cmt"><b>'+(idx+1)+'.</b> '+esc(it.text)+'</p>';
+    if(it.err){
+      h+='<p class="norep">ماحصلش رد: '+esc(it.err)+'</p>';
+    }else{
+      if(type)h+='<span class="'+cls+'">'+esc(type)+'</span>';
+      if(reply){
+        h+='<p class="rep" id="r'+idx+'">'+esc(reply)+'</p>';
+        h+='<button class="mini" data-i="'+idx+'">انسخ الرد</button>';
+        n++;
+      }else{
+        h+='<p class="norep">'+(type==="سبام"?"إعلان أو سبام — مش محتاج رد.":"مفيش رد اتكتب. جرّب تاني.")+'</p>';
+      }
+    }
+    h+='</div>';
+  });
+  $("res").innerHTML=h;
+  $("out").classList.remove("hide");
+  Array.prototype.forEach.call($("res").querySelectorAll(".mini"),function(b){
+    b.setAttribute("data-o",b.textContent);
+    b.onclick=function(){
+      var it=S.items[+b.getAttribute("data-i")];
+      copyText(it.reply,b);
+    };
+  });
+  $("copyall").onclick=function(){
+    var t=S.items.map(function(it,i){
+      if(!it.reply)return "";
+      return (i+1)+") "+it.text+"\n← "+it.reply;
+    }).filter(Boolean).join("\n\n");
+    if(!t){say("مفيش ردود تتنسخ.",1);return}
+    copyText(t,$("copyall"));
+  };
+  $("out").scrollIntoView({behavior:"smooth",block:"start"});
+}
+</script>
+</body>
+</html>

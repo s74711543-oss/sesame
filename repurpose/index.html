@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>فيديو واحد، تلات بوستات</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f1ea;color:#1d1b16;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:26px;margin:8px 0 2px}
+.sub{color:#6b665a;margin:0 0 16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+.hint{font-weight:400;color:#7a7466;font-size:13px}
+input,textarea,select{width:100%;font:inherit;padding:12px;border:1.5px solid #d8d2c2;border-radius:10px;background:#fffdf8}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#0f766e}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;background:#0f766e;color:#fff;width:100%;font-size:17px;margin-top:12px}
+button.sec{background:#e8e2d2;color:#1d1b16}
+button:disabled{opacity:.55;cursor:wait}
+.log{font-size:14px;color:#4a463c;white-space:pre-line;margin-top:10px;min-height:20px}
+.err{color:#b3261e;font-weight:700}
+.ok{color:#14663d;font-weight:700}
+.hide{display:none}
+.plat{border:1.5px solid #eae4d6;border-radius:14px;padding:14px;margin:12px 0;background:#fffdf8}
+.ph{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.ph .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;flex:none}
+.ph h3{margin:0;font-size:17px}
+.ph small{color:#8a8375;font-size:12px;display:block;font-weight:400}
+.cnt{font-size:12px;color:#8a8375;margin:2px 0 0;text-align:left;direction:ltr}
+.mini{font-size:14px;font-weight:700;padding:9px 14px;width:auto;margin:8px 8px 0 0;background:#e8e2d2;color:#1d1b16;border-radius:10px}
+.hook{background:#f2faf8;border:1.5px solid #cfe7e2;border-radius:12px;padding:10px 12px;font-weight:700;margin:0 0 10px;white-space:pre-line}
+.note{background:#fff8e6;border:1.5px solid #f0e0b0;border-radius:12px;padding:10px 12px;font-size:14px;color:#5c4a12;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>فيديو واحد، تلات بوستات</h1>
+<p class="sub">اكتب اسم الفيديو، وهو يطلعلك بوست جاهز لفيسبوك وإنستجرام وتيك توك — كل واحد بكابشنه وهاشتاجاته اللي تليق بيه.</p>
+
+<div class="card">
+<h2>١. إعداداتك (مرة واحدة)</h2>
+<label>مفتاح جيميني <span class="hint">(مجاني من aistudio.google.com، بيتحفظ على جهازك بس)</span></label>
+<input id="key" type="password" placeholder="AIza..." autocomplete="off" dir="ltr">
+<button class="sec" id="save">حفظ المفتاح</button>
+<div class="log" id="klog"></div>
+</div>
+
+<div class="card">
+<h2>٢. الفيديو</h2>
+<label>اسم الفيديو أو فكرته</label>
+<textarea id="idea" placeholder="مثال: فلفول بيلاقي صندوق سحري في الغابة، ومن جواه بيطلع نور."></textarea>
+<label>حاجات لازم تظهر في البوست <span class="hint">(اختياري: لينك الفيديو، اسم الحلقة، أي حاجة عايزها تتقال)</span></label>
+<textarea id="extra" placeholder="مثال: اللينك: https://youtu.be/xxxx — أول حلقة من سلسلة فلفول وأصدقائه"></textarea>
+<div class="row">
+<div><label>البوست بيتكلم لمين؟</label><select id="aud">
+<option value="parents">أولياء الأمور</option>
+<option value="all">كل الناس</option>
+</select></div>
+<div><label>اللهجة</label><select id="dial">
+<option value="eg">عامية مصرية</option>
+<option value="msa">عربي بسيط فصيح</option>
+</select></div>
+</div>
+<button id="go">اكتب البوستات</button>
+<div class="log" id="log"></div>
+</div>
+
+<div class="card hide" id="out">
+<h2>٣. البوستات</h2>
+<button class="sec" id="copyall">انسخ التلاتة مرة واحدة</button>
+<div id="res"></div>
+<div class="note">الكلام ده مسودة على نبرتك. عدّل براحتك قبل ما تنشر، واتأكد إن أي لينك أو معلومة صح.</div>
+</div>
+</div>
+
+<script>
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var K="rp_key", S=null;
+
+/* ---------- المفتاح ---------- */
+var saved=localStorage.getItem(K);
+if(saved)$("key").value=saved;
+if(saved)$("klog").innerHTML='<span class="ok">المفتاح محفوظ على الجهاز ✓</span>';
+$("save").onclick=function(){
+  var v=$("key").value.trim();
+  if(!v){$("klog").innerHTML='<span class="err">الصق المفتاح الأول.</span>';return}
+  localStorage.setItem(K,v);
+  $("klog").innerHTML='<span class="ok">اتحفظ. مش هتحتاجه تاني على الجهاز ده.</span>';
+};
+
+/* ---------- أدوات ---------- */
+function say(t,bad,ok){var l=$("log");l.textContent=t;l.className="log"+(bad?" err":(ok?" ok":""))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function copyText(t,btn){
+  var done=function(){if(btn){var o=btn.getAttribute("data-o")||btn.textContent;btn.textContent="اتنسخ ✓";setTimeout(function(){btn.textContent=o},1500)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(function(){fb(t,done)});
+  }else fb(t,done);
+  function fb(t,done){
+    var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.top="-1000px";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);done();
+  }
+}
+
+/* ---------- جيميني ---------- */
+var MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash-latest"];
+async function gemini(model,body,key){
+  var u="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
+  for(var i=0;i<3;i++){
+    var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(r.status===429||r.status===503){await sleep(4000*(i+1));continue}
+    var j=await r.json().catch(function(){return {}});
+    if(!r.ok){var e=new Error((j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;throw e}
+    return j;
+  }
+  var e2=new Error("جوجل مشغول دلوقتي، جرب كمان دقيقة");e2.status=429;throw e2;
+}
+function textOf(j){
+  var c=j.candidates&&j.candidates[0];if(!c)return "";
+  var ps=(c.content&&c.content.parts)||[];
+  return ps.map(function(p){return p.text||""}).join("");
+}
+function extractJSON(t){
+  t=String(t).replace(/^```(?:json)?/i,"").replace(/```\s*$/,"").trim();
+  var a=t.indexOf("{"),b=t.lastIndexOf("}");
+  return JSON.parse(t.slice(a,b+1));
+}
+function clean(s){return String(s==null?"":s).replace(/<[^>]*>/g,"").replace(/(\*\*|__|`)/g,"").replace(/[ \t]+/g," ").trim()}
+
+/* ---------- الـ prompt ---------- */
+function buildPrompt(idea,extra,aud,dial){
+  var A=aud==="parents"
+    ? "البوست بيتكلم لأولياء الأمور (أمهات وآباء عندهم أطفال صغيرين)، مش للطفل نفسه. الكلام يخص الأم والأب: إن ابنه هيتفرج ويتعلم، وإن ده وقت هادي ليه."
+    : "البوست بيتكلم لكل الناس، عائلات وأي حد بيحب المحتوى ده.";
+  var D=dial==="eg"?"عامية مصرية بسيطة وطبيعية.":"عربي بسيط سهل، فصيح من غير تعقيد.";
+  return [
+"أنت كاتب سوشيال ميديا مصري، بتكتب لصاحب قناة يوتيوب أطفال اسمها «عالم سمسم».",
+"القناة: كرتون حيوانات ثري دي وأغاني للأطفال من ٢ لـ ٥ سنين.",
+"السلسلة: «فلفول وأصدقائه» — فلفول، زوزو، لولو، بندق، والراوي.",
+"",
+"الفيديو اللي هنعمل عنه بوستات:",
+"الفكرة: "+idea,
+extra?("حاجات لازم تظهر زي ما هي: "+extra):"مفيش تفاصيل زيادة.",
+"",
+A,
+"اللغة: "+D,
+"",
+"المطلوب: بوست جاهز لكل منصة، وكل واحد متظبط على طبيعة المنصة:",
+"1) فيسبوك: كابشن ٣ لـ ٥ سطور قصيرة، حكاية دافية تخص الأم/الأب، من غير مبالغة، وينتهي بسؤال بسيط يشجع على الكومنت. هاشتاجات ٢ لـ ٣ بس.",
+"2) إنستجرام: كابشن أقصر. أول سطر هوك قوي لوحده (لأن الوصف بيقطع بعد سطرين). بعده سطور قصيرة فيها إيموجي بسيط، وينتهي بسؤال. هاشتاجات ٨ لـ ١٢ مناسبة للأطفال والأمهات والمحتوى التعليمي.",
+"3) تيك توك: هوك أول ٣ ثواني (جملة واحدة قصيرة وقوية)، وكابشن سطر واحد قصير، وهاشتاجات ٣ لـ ٥. الكلام طبيعي وحيوي، من غير رسمية.",
+"",
+"قواعد صارمة:",
+"- ممنوع تخترع أي حاجة مش مكتوبة فوق: ممنوع مواعيد، أرقام حلقات، أسعار، أسماء، إحصائيات، وعود، أو لينكات. اللينك بس لو اتكتب فوق زي ما هو.",
+"- ممنوع مبالغة تسويقية زي «أفضل قناة» أو «مش هتصدق» أو «حصري».",
+"- إيموجي بسيط ومن غير زيادة.",
+"- ممنوع تقول إن ده «فيديو جديد» أو «نزل النهاردة» إلا لو ده مكتوب فوق.",
+"- ممنوع تكتب أي كلام عن إن الرد أو البوست ده معمول بذكاء اصطناعي.",
+"",
+"رد بـ JSON بس، من غير أي كلام قبله أو بعده، بالشكل ده بالظبط:",
+'{"facebook":{"caption":"...","hashtags":["...","..."]},"instagram":{"caption":"...","hashtags":["..."]},"tiktok":{"hook":"...","caption":"...","hashtags":["..."]}}'
+  ].join("\n");
+}
+
+/* ---------- التشغيل ---------- */
+$("go").onclick=async function(){
+  var key=($("key").value||localStorage.getItem(K)||"").trim();
+  if(!key){say("حط مفتاح جيميني في الخطوة ١ الأول.",1);$("key").focus();return}
+  var idea=$("idea").value.trim();
+  if(idea.length<5){say("اكتب اسم الفيديو أو فكرته الأول.",1);$("idea").focus();return}
+  $("go").disabled=true;$("out").classList.add("hide");
+  say("بكتب التلات بوستات…");
+  try{
+    var body={contents:[{parts:[{text:buildPrompt(idea,$("extra").value.trim(),$("aud").value,$("dial").value)}]}],generationConfig:{responseMimeType:"application/json",temperature:0.8}};
+    var j=null,lastE=null;
+    for(var m=0;m<MODELS.length;m++){
+      try{j=await gemini(MODELS[m],body,key);break}
+      catch(e){
+        lastE=e;
+        if(e.status===400&&/API key/i.test(e.message))throw new Error("مفتاح جيميني غلط. راجع الخطوة ١.");
+        if(e.status===403)throw new Error("المفتاح مش شغال أو ممنوع. اتأكد إنه من aistudio.google.com.");
+        if(e.status===429)continue;
+      }
+    }
+    if(!j)throw lastE||new Error("مفيش رد من جيميني");
+    var d=extractJSON(textOf(j));
+    if(!d.facebook&&!d.instagram&&!d.tiktok)throw new Error("الرد جه ناقص، جرّب تاني");
+    S=d;render();
+    say("خلص. تحت تلات بوستات جاهزين.",0,1);
+  }catch(e){
+    say(e.message||"حصلت مشكلة، جرّب تاني.",1);
+  }
+  $("go").disabled=false;
+};
+
+/* ---------- العرض ---------- */
+function tags(a){
+  if(typeof a==="string")a=a.split(/[\s,،]+/);
+  return (Array.isArray(a)?a:[]).map(function(t){return String(t).trim()}).filter(Boolean).map(function(t){
+    return t.charAt(0)==="#"||t.charAt(0)==="＃"?t:"#"+t.replace(/^#+/,"");
+  }).join(" ");
+}
+function block(id,title,sub,color,letter,cap,hook,hash){
+  var h='<div class="plat">';
+  h+='<div class="ph"><div class="ic" style="background:'+color+'">'+letter+'</div><div><h3>'+title+'</h3><small>'+sub+'</small></div></div>';
+  if(hook)h+='<div class="hook">'+esc(hook)+'</div>';
+  h+='<label>الكابشن</label><textarea id="c-'+id+'" rows="6">'+esc(cap)+'</textarea><p class="cnt" id="n-'+id+'"></p>';
+  if(hash)h+='<label>الهاشتاجات</label><textarea id="h-'+id+'" rows="2" dir="rtl">'+esc(hash)+'</textarea>';
+  h+='<button class="mini" data-c="'+id+'">انسخ الكابشن</button>';
+  if(hash)h+='<button class="mini" data-h="'+id+'">انسخ الهاشتاجات</button>';
+  h+='</div>';
+  return h;
+}
+function render(){
+  var f=S.facebook||{},i=S.instagram||{},t=S.tiktok||{};
+  var fh=tags(f.hashtags),ih=tags(i.hashtags),th=tags(t.hashtags);
+  var h="";
+  h+=block("fb","فيسبوك","كابشن أطول، وحكاية، وسؤال في الآخر","#1877f2","f",clean(f.caption),"",fh);
+  h+=block("ig","إنستجرام","هوك في أول سطر، وهاشتاجات كتير","#c13584","◎",clean(i.caption),"",ih);
+  h+=block("tt","تيك توك","هوك ٣ ثواني، وكابشن قصير","#111","♪",clean(t.caption),clean(t.hook),th);
+  $("res").innerHTML=h;
+  $("out").classList.remove("hide");
+  ["fb","ig","tt"].forEach(function(id){
+    var cap=$("c-"+id),n=$("n-"+id);
+    var lim=(id==="fb")?63206:2200;
+    var upd=function(){n.textContent=cap.value.length.toLocaleString("en-US")+" / "+lim.toLocaleString("en-US")};
+    cap.addEventListener("input",upd);upd();
+  });
+  Array.prototype.forEach.call($("res").querySelectorAll(".mini"),function(b){
+    b.setAttribute("data-o",b.textContent);
+    b.onclick=function(){
+      if(b.getAttribute("data-c")){
+        var id=b.getAttribute("data-c"),cap=$("c-"+id),hs=$("h-"+id);
+        copyText(cap.value+(hs&&hs.value.trim()?"\n\n"+hs.value.trim():""),b);
+      }else{
+        copyText($("h-"+b.getAttribute("data-h")).value,b);
+      }
+    };
+  });
+  $("copyall").onclick=function(){
+    var parts=[
+      "فيسبوك:\n"+$("c-fb").value+($("h-fb").value.trim()?"\n\n"+$("h-fb").value.trim():""),
+      "إنستجرام:\n"+$("c-ig").value+($("h-ig").value.trim()?"\n\n"+$("h-ig").value.trim():""),
+      "تيك توك:\n"+$("c-tt").value+($("h-tt").value.trim()?"\n\n"+$("h-tt").value.trim():"")
+    ];
+    copyText(parts.join("\n\n———\n\n"),$("copyall"));
+  };
+  $("out").scrollIntoView({behavior:"smooth",block:"start"});
+}
+</script>
+</body>
+</html>

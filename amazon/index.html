@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جاهزيتك للبيع على أمازون مصر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial,sans-serif;background:#f4f5f7;color:#1b1f23;line-height:1.7}
+header{background:#232f3e;color:#fff;padding:18px 16px}h1{margin:0;font-size:20px}header p{margin:6px 0 0;font-size:14px;color:#cfd6df}
+main{max-width:640px;margin:auto;padding:12px}.card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 3px #0001}
+h2{font-size:17px;margin:0 0 8px}.warn{background:#fff4e0;border-right:4px solid #f0a000}.ok{background:#e8f6ec;border-right:4px solid #2a9d4b}
+label.row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #eee}label.row input{margin-top:7px;width:20px;height:20px;flex:none}
+.bar{height:12px;background:#e3e6ea;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#2a9d4b;width:0;transition:.3s}
+input[type=text],input[type=number],select,textarea{width:100%;padding:10px;border:1px solid #c9ced4;border-radius:8px;font-size:16px;margin:4px 0 10px;font-family:inherit}
+button{background:#ff9900;border:0;border-radius:8px;padding:10px 16px;font-size:16px;font-weight:700;cursor:pointer}button.s{background:#e3e6ea;font-weight:400;padding:6px 10px;font-size:14px}
+.res{font-size:18px;font-weight:700}.neg{color:#c0392b}.pos{color:#1e8449}small{color:#666}ul{padding-right:20px;margin:6px 0}
+.item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee;align-items:center}
+a{color:#0b57d0}
+</style></head><body>
+<header><h1>جاهزيتك للبيع على أمازون مصر</h1><p>ملف واحد بيشتغل من غير نت. بياناتك بتتحفظ على موبايلك بس.</p></header>
+<main>
+
+<div class="card warn"><h2>الحقيقة بصراحة (اتراجعت 5 ديسمبر 2026)</h2>
+<ul>
+<li><b>أمازون مصر (amazon.eg) بتقبل بائعين أفراد.</b> مش لازم شركة. وحاليًا الاشتراك الشهري ببلاش لفترة محدودة، وأمازون بتاخد عمولة بس لما تبيع.</li>
+<li><b>اللي أمازون بتطلبه:</b> رقم قومي، رقم موبايل، كشف حساب بنكي أو فاتورة مرافق حديثة، <b>حساب بنكي</b> تستلم فيه فلوسك، وكمان بتطلب بيانات <b>كارت</b> تتخصم منه أي رسوم لو رصيدك مش مغطيها.</li>
+<li><b>الرقم الضريبي (TRN):</b> لازم عشان الحساب يفضل شغال وعشان الإعلانات. الأفراد في القاهرة والجيزة يطلعوه أونلاين من موقع مصلحة الضرائب (eta.gov.eg) في حوالي 5 أيام عمل. ببلاش حسب كلام أمازون.</li>
+<li><b>لازم يبقى عندك منتج حقيقي ومخزون.</b> أمازون مش بتبيعلك منتجات. ولازم كود منتج (GTIN) أو طلب إعفاء منه.</li>
+<li><b>مشكلة الكارت:</b> لو قررت إنك مش هتدفع أي حاجة أبدًا، التسجيل ممكن يقف عند خانة الكارت. ده مش مؤكد لحد ما حد يجرب التسجيل فعلًا. مفيش حاجة هنا اتجربت على حساب حقيقي.</li>
+<li><b>البيع على أمازون أمريكا من مصر</b> بيطلب كارت دولي وحساب Professional بشهري مدفوع. ده مش مناسب ليك حاليًا.</li>
+</ul>
+<p><b>الخلاصة:</b> مش مستحيل، بس مش ممكن النهارده من غير منتج وكارت وحساب بنكي. اللي تقدر تعمله دلوقتي ببلاش: تجهز كل حاجة وتحسب الربح، وتبيع على واتساب بصفحة من نظام الصفحات لحد ما تبقى جاهز.</p></div>
+
+<div class="card"><h2>1) قايمة التجهيز</h2>
+<div class="bar"><i id="pb"></i></div><small id="pt"></small><div id="chk"></div>
+<button class="s" onclick="resetChk()">امسح العلامات</button></div>
+
+<div class="card"><h2>2) حاسبة الربح</h2>
+<small>العمولات من صفحة أمازون مصر الرسمية. الأرقام تقريبية، والرسوم الفعلية بتظهر في حسابك.</small>
+<label>سعر البيع (جنيه)</label><input type="number" id="p" inputmode="decimal">
+<label>تكلفتك للقطعة (شراء أو تصنيع)</label><input type="number" id="c" inputmode="decimal">
+<label>القسم</label><select id="cat"></select>
+<label>الشحن</label><select id="ship"><option value="self">شحن بنفسي (أدخل تكلفة الشحن)</option><option value="easy">Easy Ship (42 جنيه تقريبًا، وتقدر تحصّل من العميل لحد 26)</option><option value="fba">FBA (من 15.5 جنيه للقطعة، حسب الحجم)</option></select>
+<div id="shipin"><label>تكلفة الشحن عليك (جنيه)</label><input type="number" id="sc" value="0" inputmode="decimal"></div>
+<div class="res" id="out"></div><small id="note"></small></div>
+
+<div class="card"><h2>3) أفكار المنتجات</h2>
+<input type="text" id="pn" placeholder="اسم المنتج"><input type="number" id="pc" placeholder="تكلفتك" inputmode="decimal"><input type="number" id="pp" placeholder="سعر بيعه على أمازون" inputmode="decimal">
+<button onclick="addP()">أضف</button><div id="pl"></div>
+<small>ابحث عن المنتج على amazon.eg وشوف سعر المنافسين قبل ما تكتب السعر.</small></div>
+
+<div class="card"><h2>4) مسودة وصف المنتج</h2>
+<input type="text" id="ln" placeholder="اسم المنتج"><input type="text" id="lb" placeholder="الماركة (أو: بدون ماركة)">
+<textarea id="lf" rows="4" placeholder="المزايا، كل ميزة في سطر"></textarea>
+<button onclick="mkL()">اعمل المسودة</button><textarea id="lo" rows="8" style="margin-top:10px"></textarea>
+<small>انسخها وعدّل عليها. أمازون بتراجع الصور والعناوين، وصور بخلفية بيضا مطلوبة للصورة الرئيسية.</small></div>
+
+<div class="card ok"><h2>الخطوة الجاية</h2><p>أول خطوة بدون فلوس: طلّع الرقم الضريبي أونلاين (لو في القاهرة أو الجيزة)، وجهّز مستند عنوان، وحدد منتج واحد وجرّب الحاسبة عليه. التسجيل الفعلي من sell.amazon.eg بعد ما تقرر موضوع الكارت.</p>
+<p><small>المصادر: sell.amazon.eg/sell ، sell.amazon.eg/learn ، sell.amazon.eg/pricing</small></p></div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var steps=["رقم قومي ساري معايا","حساب بنكي باسمي لاستلام الفلوس","كشف حساب أو فاتورة مرافق حديثة بعنواني","رقم موبايل وإيميل ليا","الرقم الضريبي (TRN) طلع من eta.gov.eg","قررت موضوع الكارت (أمازون بتطلبه للرسوم)","اخترت منتج حقيقي أقدر أوفره","حسبت الربح في الحاسبة وطلع بالموجب","عندي صور واضحة للمنتج (خلفية بيضا للرئيسية)","عندي كود GTIN أو هطلب إعفاء","كتبت العنوان والوصف","جاهز أسجل على sell.amazon.eg"];
+var done=load("chk",{});
+function drawChk(){var h="",n=0;steps.forEach(function(s,i){if(done[i])n++;h+='<label class="row"><input type="checkbox" '+(done[i]?"checked":"")+' onchange="tg('+i+',this.checked)"><span>'+s+'</span></label>'});$("chk").innerHTML=h;$("pb").style.width=(n*100/steps.length)+"%";$("pt").textContent=n+" من "+steps.length}
+function tg(i,v){done[i]=v;save("chk",done);drawChk()}
+function resetChk(){done={};save("chk",done);drawChk()}
+var cats=[["ملابس",12],["أحذية",12],["سيارات",12],["جمال",12],["أطفال",9],["إلكترونيات",8],["ملحقات إلكترونيات (15% أول 1000 ثم 8%)",-1],["أثاث",13],["مطبخ",11.5],["صحة وعناية شخصية",11.5],["عطور",13],["حيوانات أليفة",14],["أجهزة صغيرة",7],["بقالة (4% لحد 250 ثم 10%)",-2],["أخرى (افتراض 12%)",12]];
+cats.forEach(function(c,i){var o=document.createElement("option");o.value=i;o.textContent=c[0]+(c[1]>0?" - "+c[1]+"%":"");$("cat").appendChild(o)});
+function calc(){var p=+$("p").value,c=+$("c").value,k=cats[$("cat").value],sh=$("ship").value;
+$("shipin").style.display=sh=="self"?"block":"none";if(!p){$("out").textContent="";return}
+var r;if(k[1]>0)r=p*k[1]/100;else if(k[1]==-1)r=Math.min(p,1000)*.15+Math.max(p-1000,0)*.08;else r=(p<=250?p*.04:p*.10);
+r=Math.max(r,5);var s=0;if(sh=="self")s=+$("sc").value||0;else if(sh=="easy")s=Math.max(42-26,0);else s=15.5;
+var net=p-c-r-s,m=net*100/p;
+$("out").innerHTML='عمولة أمازون: '+r.toFixed(1)+' ج<br>الشحن عليك: '+s.toFixed(1)+' ج<br>صافي الربح للقطعة: <span class="'+(net>=0?"pos":"neg")+'">'+net.toFixed(1)+' ج ('+m.toFixed(0)+'%)</span>';
+$("note").textContent=(sh=="easy"?"Easy Ship: افترضنا إنك بتحصّل 26 جنيه من العميل. ":"")+"الحساب مش شامل ضريبة على الرسوم ولا رسوم التخزين ولا الإعلانات.";}
+["p","c","cat","ship","sc"].forEach(function(i){$(i).addEventListener("input",calc)});
+var P=load("prods",[]);
+function drawP(){var h="";P.forEach(function(x,i){var net=x.p-x.c,m=x.p?Math.round(net*100/x.p):0;h+='<div class="item"><span><b>'+esc(x.n)+'</b><br><small>تكلفة '+x.c+' / بيع '+x.p+' / فرق '+net+' ج ('+m+'%) قبل العمولة</small></span><button class="s" onclick="rmP('+i+')">حذف</button></div>'});$("pl").innerHTML=h||"<small>لسه مفيش</small>"}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function addP(){var n=$("pn").value.trim();if(!n)return;P.push({n:n,c:+$("pc").value||0,p:+$("pp").value||0});save("prods",P);$("pn").value=$("pc").value=$("pp").value="";drawP()}
+function rmP(i){P.splice(i,1);save("prods",P);drawP()}
+function mkL(){var n=$("ln").value.trim(),b=$("lb").value.trim(),f=$("lf").value.split("\n").map(function(x){return x.trim()}).filter(Boolean);
+$("lo").value="العنوان: "+(b?b+" ":"")+n+"\n\nالمزايا:\n"+f.map(function(x){return "- "+x}).join("\n")+"\n\nالوصف:\n"+n+" "+(f.length?"يتميز بـ "+f.join("، ")+".":"")+" مناسب للاستخدام اليومي.\n\nمحتويات العبوة: [اكتبها]\nالضمان / الإرجاع: [اكتبه]"}
+drawChk();drawP();calc();
+</script></body></html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFF8EE">
+<meta name="robots" content="noindex">
+<title>الشخصيات - فواكه بتتكلم</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:#FFF8EE;color:#2A2118;line-height:1.8;padding:0 14px 44px;-webkit-text-size-adjust:100%}
+a{color:#C2410C}
+.wrap{max-width:680px;margin:0 auto}
+header.top{display:flex;align-items:center;gap:10px;padding:14px 0 6px}
+header.top .brand{font-weight:800;font-size:18px;color:#A61B2B}
+header.top a.back{margin-inline-start:auto;font-size:14px;color:#7A6A58;text-decoration:none;background:#fff;border:1px solid #EFE1CE;border-radius:999px;padding:5px 12px}
+h1{font-size:24px;line-height:1.4;margin:10px 0 4px;color:#8A1220}
+.lead{color:#7A6A58;font-size:15px;margin-bottom:8px}
+.card{background:#fff;border:1px solid #EFE1CE;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 3px 12px rgba(90,60,20,.05)}
+.card h2{font-size:17px;color:#C2410C;margin-bottom:8px}
+.card h3{font-size:16px;color:#2F7D32;margin:12px 0 4px}
+.hint{font-size:13px;color:#8A7A66;line-height:1.8}
+input[type=text],input[type=password],textarea,select{width:100%;padding:13px;border:2px solid #EFE1CE;border-radius:14px;font-size:16px;font-family:inherit;background:#FFFDF9;margin-bottom:10px;color:#2A2118}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#E4572E;background:#fff}
+textarea{min-height:96px;resize:vertical}
+button{width:100%;padding:15px;border:none;border-radius:14px;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer;background:#E4572E;color:#fff;transition:transform .06s}
+button:active{transform:scale(.985)}
+button.secondary{background:#2F7D32}
+button.ghost{background:#F5EAD9;color:#6B5A48}
+button.small{width:auto;padding:7px 14px;font-size:13px;border-radius:10px}
+button:disabled{opacity:.6}
+.saved{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#EAF6EA;border-radius:12px;padding:10px 12px}
+.saved span{color:#2F7D32;font-weight:700;font-size:14px}
+.hidden{display:none!important}
+.msg{padding:12px 14px;border-radius:14px;font-size:14px;margin:10px 0;line-height:1.8;text-align:center}
+.msg.error{background:#FDE8E6;color:#A61B2B}
+.msg.loading{background:#FFF1DC;color:#9A4B00}
+.row{display:flex;align-items:center;gap:8px;background:#FFF6E9;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.row p{flex:1;font-size:15px}
+.num{background:#E4572E;color:#fff;border-radius:50%;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;margin-inline-end:6px;flex:none}
+.tag{display:inline-block;font-size:12px;background:#EAF6EA;color:#2F7D32;border-radius:999px;padding:2px 10px;margin-inline-start:6px}
+.tag.short{background:#FFF1DC;color:#9A4B00}
+.sect{font-size:15px;font-weight:800;color:#A61B2B;margin:16px 0 8px}
+.box{background:#FFF6E9;border:2px dashed #E4572E;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.9;margin-bottom:8px}
+.copyline{text-align:center;margin:-2px 0 12px}
+footer{text-align:center;color:#B5A492;font-size:12px;padding:20px 0;line-height:1.9}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.grid a{display:block;background:#fff;border:1px solid #EFE1CE;border-radius:14px;padding:10px;text-decoration:none;color:inherit}
+.grid a img{width:100%;border-radius:10px;display:block;background:#FFF8EE}
+.grid a b{display:block;font-size:15px;color:#A61B2B;margin-top:6px}
+.grid a span{font-size:12px;color:#8A7A66;display:block}
+a.cardlink{display:block;background:#fff;border:1px solid #EFE1CE;border-radius:16px;padding:14px 16px;margin-bottom:10px;text-decoration:none;color:inherit}
+a.cardlink b{display:block;font-size:17px;color:#C2410C}
+a.cardlink span{color:#7A6A58;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid #F3E7D6;vertical-align:top}
+th{color:#A61B2B;font-size:13px}
+ul{padding-inline-start:20px}
+li{margin-bottom:6px}
+.big{font-size:19px;font-weight:800;color:#2F7D32}
+.sprite{aspect-ratio:1;width:100%;display:block;border-radius:12px;background-image:url(portraits.jpg);background-size:400% 400%;background-repeat:no-repeat;background-color:#FFF6E5}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><span class="brand">فواكه بتتكلم</span><a class="back" href="index.html">رجوع</a></header>
+<h1>عيلة الفواكه</h1>
+<p class="lead">١٤ شخصية. كل واحدة ليها شكل ثابت، صوت ثابت، وجملة بتفتكرها. الصور دي مرجع: لو حد هيساعدك في التصميم، ابعتله الصور والنص اللي تحت كل واحدة.</p>
+<div class="card"><h2>القواعد اللي بتخليهم عيلة واحدة</h2>
+<ul class="hint">
+<li>نفس العين: كبيرة، بيضا، بؤبؤ بني، ونقطة نور صغيرة.</li>
+<li>نفس الخدود الوردية ونفس الابتسامة الصغيرة.</li>
+<li>نفس الإيد والأرجل الرفيعة، ونفس الجزمة البني.</li>
+<li>خلفية كريمي سادة، إضاءة استوديو ناعمة، من غير أي كتابة في الصورة.</li>
+<li>علامة واحدة مميزة لكل شخصية (طاقية، قبعة، نضارة، لزقة، شنطة، طرحة…). العلامة دي هي اللي بتخلي الطفل يعرفها في الصورة الصغيرة.</li>
+<li>طول ثابت: بطّوطة أكبر واحدة، فَرّوشة أصغر واحدة.</li>
+</ul></div>
+<div class="grid"><a href="#toffo"><div class="sprite" style="background-position:0.00% 0.00%"></div><b>تُفّو</b><span>تفاح</span></a><a href="#mozo"><div class="sprite" style="background-position:33.33% 0.00%"></div><b>مُوزو</b><span>موز</span></a><a href="#borto2"><div class="sprite" style="background-position:66.67% 0.00%"></div><b>بُرتُق</b><span>برتقان</span></a><a href="#farousha"><div class="sprite" style="background-position:100.00% 0.00%"></div><b>فَرّوشة</b><span>فراولة</span></a><a href="#enabi"><div class="sprite" style="background-position:0.00% 33.33%"></div><b>عِنَبي</b><span>عنب</span></a><a href="#battoota"><div class="sprite" style="background-position:33.33% 33.33%"></div><b>بطّوطة</b><span>بطيخ</span></a><a href="#mango"><div class="sprite" style="background-position:66.67% 33.33%"></div><b>مانجو</b><span>مانجو</span></a><a href="#gogo"><div class="sprite" style="background-position:100.00% 33.33%"></div><b>جَوّو</b><span>جوافة</span></a><a href="#lamoona"><div class="sprite" style="background-position:0.00% 66.67%"></div><b>ليمونة</b><span>ليمون</span></a><a href="#kiwi"><div class="sprite" style="background-position:33.33% 66.67%"></div><b>كيوي</b><span>كيوي</span></a><a href="#rommana"><div class="sprite" style="background-position:66.67% 66.67%"></div><b>رمانة</b><span>رمان</span></a><a href="#teeno"><div class="sprite" style="background-position:100.00% 66.67%"></div><b>تينو</b><span>تين</span></a><a href="#tamoura"><div class="sprite" style="background-position:0.00% 100.00%"></div><b>تمورة</b><span>بلح</span></a><a href="#ananasa"><div class="sprite" style="background-position:33.33% 100.00%"></div><b>أناناسة</b><span>أناناس</span></a></div><div class="card" id="toffo">
+<h2>تُفّو <span class="tag">تفاح</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:0.00% 0.00%"></div>
+<table>
+<tr><th>الدور</th><td>قايد العيلة</td></tr>
+<tr><th>الشخصية</th><td>شجاع، بيحب يبدأ هو، بيشجع اللي حواليه، وبيسأل أسئلة كتير</td></tr>
+<tr><th>الشكل</th><td>تفاحة حمرا لامعة، ورقة خضرا على دماغه زي طاقية، وشه مدور، عينه كبيرة، حاجبه عالي، بيمشي واقف وبيحط إيده على وسطه</td></tr>
+<tr><th>الصوت</th><td>صوت ولد صغير واضح، متوسط السرعة، بيبدأ الجملة بحماس وبينهيها بضحكة قصيرة</td></tr>
+<tr><th>جملته</th><td class="big">يلا بينا نعرف!</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#D62B2B;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#8F1414;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#3E8E41;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: red apple, glossy skin with tiny pale speckles, one green leaf on top like a cap, wide friendly eyes, high eyebrows, standing with one hand on hip</p>
+</div><div class="card" id="mozo">
+<h2>مُوزو <span class="tag">موز</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:33.33% 0.00%"></div>
+<table>
+<tr><th>الدور</th><td>الضحكة</td></tr>
+<tr><th>الشخصية</th><td>بيضحك كتير، بيتزحلق، بيكسر الدنيا هزار، طيب وبيساعد</td></tr>
+<tr><th>الشكل</th><td>موزة صفرا منحنية، قشرتها مفتوحة على دماغه زي كابوش، كاب أحمر مقلوب، وشه طويل، رجليه بيرفرفوا</td></tr>
+<tr><th>الصوت</th><td>صوت سريع شوية، عالي، بيضحك في نص الكلام، بيقطع آخر الكلمة من الضحك</td></tr>
+<tr><th>جملته</th><td class="big">أنا موزو، وأنا مش بقع… بقع بس شوية!</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFD54A;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#C9A227;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#D62B2B;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: yellow banana, bendy body, peeled skin open over the head like a hood, backwards red cap, long face, one foot up as if slipping</p>
+</div><div class="card" id="borto2">
+<h2>بُرتُق <span class="tag">برتقان</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:66.67% 0.00%"></div>
+<table>
+<tr><th>الدور</th><td>المدرب</td></tr>
+<tr><th>الشخصية</th><td>نشيط، بيربي الرياضة، بيشجع، بيحب العد والحركة</td></tr>
+<tr><th>الشكل</th><td>برتقانة مدورة برتقالي، هيد باند رياضي أبيض، جزمة رياضية بيضا، كورة صغيرة تحت إبطه، عضلات كدابة على وشه</td></tr>
+<tr><th>الصوت</th><td>صوت مدرب ودود، عالي ومتحمس، بيكرر الجملة مرتين لتشجيع</td></tr>
+<tr><th>جملته</th><td class="big">واحد… اتنين… يلا نجيبها!</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#F58220;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#B85C00;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFFFFF;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: round orange, pitted peel texture, white sports headband, tiny white sneakers, small football under one arm, coach pose</p>
+</div><div class="card" id="farousha">
+<h2>فَرّوشة <span class="tag">فراولة</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:100.00% 0.00%"></div>
+<table>
+<tr><th>الدور</th><td>الصغيرة</td></tr>
+<tr><th>الشخصية</th><td>خجولة، حساسة، شجاعة في السر، بتحب تساعد ومش بتحب الزحمة</td></tr>
+<tr><th>الشكل</th><td>فراولة صغيرة حمرا، نقط صفرا على وشها، فيونكة وردي على دماغها، عينيها كبيرة، إيديها مضمومة قدامها</td></tr>
+<tr><th>الصوت</th><td>صوت بنت رفيع وهادي، بطيء شوية، بتسكت في نص الجملة وبعدين تكمل</td></tr>
+<tr><th>جملته</th><td class="big">أنا صغيرة… بس بعمل حاجات كبيرة</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#E23B4E;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#A3152B;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#F7A8C0;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: small strawberry, tiny yellow seeds on the surface, pink bow on top, shy smile, hands held together in front</p>
+</div><div class="card" id="enabi">
+<h2>عِنَبي <span class="tag">عنب</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:0.00% 33.33%"></div>
+<table>
+<tr><th>الدور</th><td>الكورس</td></tr>
+<tr><th>الشخصية</th><td>بتتكلم بصيغة الجمع، مبسوطة، بتحب الأغاني والعد، بتحس إنها عيلة صغيرة</td></tr>
+<tr><th>الشكل</th><td>عنقود عنب بنفسجي، وش واحد كبير قدام، عنبات صغيرة بتبص من الجناب زي أطفال، بتلوّح</td></tr>
+<tr><th>الصوت</th><td>صوت بنت مرح، بتردد جملها كأنها كورس، بتعد بالأصابع</td></tr>
+<tr><th>جملته</th><td class="big">إحنا عِنَبي… إحنا كتير بس إيد واحدة</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#7B3F9E;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#4B2265;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#B98FD1;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: bunch of purple grapes as one character, one big friendly face on the front cluster, tiny baby grapes peeking at the sides, waving</p>
+</div><div class="card" id="battoota">
+<h2>بطّوطة <span class="tag">بطيخ</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:33.33% 33.33%"></div>
+<table>
+<tr><th>الدور</th><td>الكبيرة اللي بتقدّم</td></tr>
+<tr><th>الشخصية</th><td>حنينية، هادية، بتسمع، بتجمع العيلة، هي اللي بتفتح كل حلقة</td></tr>
+<tr><th>الشكل</th><td>بطيخة كبيرة مدورة بخطوط خضرا غامقة، قبعة قش واسعة بشرايط حمرا، إيدها على صدرها، أكبر واحدة في العيلة</td></tr>
+<tr><th>الصوت</th><td>صوت دافي متوسط، بطيء وحنين، بتبدأ الحلقة وبتبادلها بجملة ترحيب ثابتة</td></tr>
+<tr><th>جملته</th><td class="big">تعالى يا حبيبي، اقعد جنبي وأنا أحكيلك</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#2F7D32;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#14521A;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#E23B4E;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: big round watermelon with dark green stripes, wide straw sun hat with a red ribbon, warm motherly smile, one hand on chest, largest of the family</p>
+</div><div class="card" id="mango">
+<h2>مانجو <span class="tag">مانجو</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:66.67% 33.33%"></div>
+<table>
+<tr><th>الدور</th><td>الكول</td></tr>
+<tr><th>الشخصية</th><td>واثق في نفسه، بيحب الصيف، بيعمل حركات، بيتباهى شوية بس طيب</td></tr>
+<tr><th>الشكل</th><td>مانجا صفرا بلمسة حمرا على خدها، نضارة سودا مرفوعة على دماغه، وشه بيلمع، بيشاور بإيده</td></tr>
+<tr><th>الصوت</th><td>صوت ولد واثق، بطيء شوية، بيرفع آخر الجملة كأنه بيسأل</td></tr>
+<tr><th>جملته</th><td class="big">أنا ملك الصيف، والمانجا مش بتتغلب</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#F9A825;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#D84315;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#212121;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: smooth mango, yellow-orange with a red blush on one cheek, black sunglasses pushed up on top of head, confident grin, thumbs up</p>
+</div><div class="card" id="gogo">
+<h2>جَوّو <span class="tag">جوافة</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:100.00% 33.33%"></div>
+<table>
+<tr><th>الدور</th><td>الشجاع</td></tr>
+<tr><th>الشخصية</th><td>قوي من بره وطيب من جوه، بيدافع عن أصحابه، بيخاف من الحاجات الصغيرة</td></tr>
+<tr><th>الشكل</th><td>جوافة خضرا فاتحة، قشرتها فيها نقط خفيفة، لزقة بيضا على إيده، واقف بيفرد صدره</td></tr>
+<tr><th>الصوت</th><td>صوت ولد متوسط، قوي وهادي، بيتكلم قليل بس بيسمع كويس</td></tr>
+<tr><th>جملته</th><td class="big">من بره قاسي… ومن جوه طيب خالص</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#A5C24B;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#6E8A22;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFFFFF;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: light green guava, round with slightly bumpy skin, small white bandage on one arm, chest-out brave pose, determined smile</p>
+</div><div class="card" id="lamoona">
+<h2>ليمونة <span class="tag">ليمون</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:0.00% 66.67%"></div>
+<table>
+<tr><th>الدور</th><td>القرقصة</td></tr>
+<tr><th>الشخصية</th><td>بوزها مقلوب على طول، بتتذمر بشكل مضحك، قلبها طيب، بتحمي أصحابها</td></tr>
+<tr><th>الشكل</th><td>ليمونة صفرا بسنّة فوق، حواجب مرفوعة، بقها مضموم، إيديها متكتفة، لكن وشها بيضحك في الآخر</td></tr>
+<tr><th>الصوت</th><td>صوت بنت جاف شوية، سريع، بتنطق الكلام من غير نفس وبعدين تضحك</td></tr>
+<tr><th>جملته</th><td class="big">أنا مش زعلانة… أنا ليمونة!</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#F4D03F;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#B7950B;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFFFFF;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: bright yellow lemon with a pointed tip, funny grumpy face, one eyebrow raised, pursed mouth, arms crossed, still cute</p>
+</div><div class="card" id="kiwi">
+<h2>كيوي <span class="tag">كيوي</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:33.33% 66.67%"></div>
+<table>
+<tr><th>الدور</th><td>المستكشف</td></tr>
+<tr><th>الشخصية</th><td>خجول، فضولي، بيحب يكتشف، بيخبي حاجات في شنطته</td></tr>
+<tr><th>الشكل</th><td>كيوي بني مشعر، شنطة ظهر خضرا صغيرة، إيده مرفوعة بتحية صغيرة، عينه بتلف حوالين المكان</td></tr>
+<tr><th>الصوت</th><td>صوت هادي، بيسأل كتير، بيرفع آخر الجملة زي سؤال</td></tr>
+<tr><th>جملته</th><td class="big">فيه حاجة جوه… مستخبية!</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#8D6E63;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#5D4037;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#4CAF50;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: fuzzy brown kiwi fruit, visible fuzzy texture, small green explorer backpack, shy smile, one hand in a tiny wave</p>
+</div><div class="card" id="rommana">
+<h2>رمانة <span class="tag">رمان</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:66.67% 66.67%"></div>
+<table>
+<tr><th>الدور</th><td>الحكواتية</td></tr>
+<tr><th>الشخصية</th><td>بتحكي حكايات، هادية، حكيمة، بتحب الأسرار والحاجات اللامعة</td></tr>
+<tr><th>الشكل</th><td>رمانة حمرا غامقة، تاج صغير من ورق، فتحة صغيرة في جنبها بتبان منها فصوص ياقوت، إيدها مرفوعة وهي بتحكي</td></tr>
+<tr><th>الصوت</th><td>صوت حكواتية، دافي وبطيء، بتعمل وقفة قبل آخر كلمة</td></tr>
+<tr><th>جملته</th><td class="big">جوايا حكايات… كتير أوي</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#A61B2B;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#6B0F1A;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#E8B04B;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: deep red pomegranate, small leafy crown, storytelling pose with one hand raised, a cut opening on her side showing shiny ruby seeds</p>
+</div><div class="card" id="teeno">
+<h2>تينو <span class="tag">تين</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:100.00% 66.67%"></div>
+<table>
+<tr><th>الدور</th><td>الهادي</td></tr>
+<tr><th>الشخصية</th><td>هادي، بيحب النوم، بيسمع أكتر ما بيتكلم، لما يتكلم بيقول حكمة</td></tr>
+<tr><th>الشكل</th><td>تينة بنفسجي غامق، شكلها دمعة، عنق أخضر صغير، عينه نص مقفولة، بطانية بيج على كتفه زي كاب</td></tr>
+<tr><th>الصوت</th><td>صوت واطي وبطيء، بينهي الجملة بتنفسة، بيضحك ضحكة قصيرة</td></tr>
+<tr><th>جملته</th><td class="big">أنا هادي… بس سامعك</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#6A4C93;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#3E2A5A;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#E8D8B8;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: soft purple-brown fig, plump teardrop shape with a little green stem, sleepy half-closed happy eyes, small beige blanket over the shoulders like a cape</p>
+</div><div class="card" id="tamoura">
+<h2>تمورة <span class="tag">بلح</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:0.00% 100.00%"></div>
+<table>
+<tr><th>الدور</th><td>الست الكبيرة</td></tr>
+<tr><th>الشخصية</th><td>ست كبيرة حنينية، بتحكي عن زمان، صبورة، بتحب الضيافة</td></tr>
+<tr><th>الشكل</th><td>بلحة بني غامق، وشها فيه خطوط صغيرة زي حكايات، طرحة قطنية منقوشة على دماغها، شايلة سلة صغيرة</td></tr>
+<tr><th>الصوت</th><td>صوت ست كبيرة دافي، بطيء، بتحكي كأنها بتفتكر</td></tr>
+<tr><th>جملته</th><td class="big">أنا من زمان… وحكايتي طويلة</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#6D4C41;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#3E2723;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#D7B899;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#FFF6E5;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: warm dark brown date fruit, wrinkled oval texture, soft patterned headscarf tied like a grandmother, kind gentle smile, holding a small woven basket</p>
+</div><div class="card" id="ananasa">
+<h2>أناناسة <span class="tag">أناناس</span></h2>
+<div class="sprite" style="max-width:340px;margin:6px auto 10px;background-position:33.33% 100.00%"></div>
+<table>
+<tr><th>الدور</th><td>الفارسة</td></tr>
+<tr><th>الشخصية</th><td>شجاعة، بتحمي العيلة، بتحب المغامرات، تاجها بيشوك بس قلبها حلو</td></tr>
+<tr><th>الشكل</th><td>أناناسة دهبي بجلد شبكي، تاج ورق أخضر شوكي، سيف خشب صغير في إيدها، عباية حمرا قصيرة</td></tr>
+<tr><th>الصوت</th><td>صوت بنت قوي ومتحمس، سريع، بتقول جملها كأنها بتعلن</td></tr>
+<tr><th>جملته</th><td class="big">التاج بتاعي بيشوك… بس قلبي حلو</td></tr>
+<tr><th>ألوانه</th><td><span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#E0A526;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#8C6D1F;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#2F7D32;border:1px solid #ddd;vertical-align:middle"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:#D62B2B;border:1px solid #ddd;vertical-align:middle"></span></td></tr>
+</table>
+<p class="hint" style="margin-top:8px">سطر القفل للصور: golden pineapple with diamond-pattern skin, spiky green leaf crown, small wooden toy sword in hand, short red cape, cheerful determined grin</p>
+</div><div class="card"><h2>المرجع الجاهز للإرسال</h2>
+<p class="hint">الصورتين دول مرجع كامل: واحدة فيها كل الشخصيات بأسمائها، وواحدة فيها قواعد الثبات وسطر القفل. ابعتهم لأي حد هيساعدك في التصميم أو الصوت، أو خليهم على تليفونك.</p>
+<a href="family.png"><img src="family.png" alt="عيلة الفواكه" style="width:100%;border-radius:14px;border:1px solid #EFE1CE;margin-bottom:10px"></a>
+<a href="rules.png"><img src="rules.png" alt="قواعد ثبات الشخصيات" style="width:100%;border-radius:14px;border:1px solid #EFE1CE"></a>
+<p class="hint">دوس على أي صورة تفتحها بحجمها الكامل.</p></div>
+<div class="card"><h2>إزاي الشخصيات تفضل ثابتة في كل حلقة</h2>
+<ol class="hint">
+<li>استخدم صورة الشخصية دي كصورة مرجعية في أي أداة بتعمل صور، ومعاها سطر القفل بتاعها من الكارت فوق.</li>
+<li>متغيّرش الإضاءة ولا الخلفية: خلفية كريمي سادة في كل مرة.</li>
+<li>ممنوع أي كتابة أو لوجو جوه الصورة. الاسم بيتكتب في المونتاج مش في الصورة.</li>
+<li>نفس الوضعية في الثمبنيل: الشخصية في النص، وشها واضح، والفاكهة حقيقية جانبها لو ينفع.</li>
+<li>لو الصورة طلعت شكلها مختلف، ارميها واعيد، مش تعدّل فيها.</li>
+</ol></div><footer>فواكه بتتكلم · كل حاجة بتشتغل على جهازك، مفيش سيرفر ولا حساب عندنا</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>نظام قناة مطبخ سمسم</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body { background: linear-gradient(165deg, #fff7ed 0%, #fef3c7 45%, #f1f8e9 100%); min-height: 100vh; padding: 14px; color: #2f2a26; line-height: 1.85; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header { padding: 10px 0 6px; }
+  header .back { display: inline-block; text-decoration: none; color: #8a6a52; font-size: 14px; background: #fff; border: 1px solid #f0e2d2; padding: 6px 12px; border-radius: 999px; margin-bottom: 12px; }
+  h1 { font-size: 24px; color: #b45309; line-height: 1.4; }
+  header p { color: #7a6a5c; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 18px; padding: 16px; margin: 12px 0; box-shadow: 0 4px 14px rgba(120,80,30,0.07); }
+  .card h2 { font-size: 18px; color: #4d7c0f; margin-bottom: 10px; }
+  .card h3 { font-size: 15.5px; color: #b45309; margin: 14px 0 6px; }
+  p, li { font-size: 15.5px; }
+  ol, ul { padding-right: 20px; }
+  li { margin-bottom: 8px; }
+  .warn { background: #fff1f1; border: 1px solid #ffd6d6; border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  .warn b { color: #b02a2a; }
+  .note { background: #fff4e6; border: 2px dashed #f08c00; border-radius: 14px; padding: 13px; font-size: 15px; }
+  textarea { width: 100%; min-height: 240px; padding: 12px; border: 2px solid #eee4d8; border-radius: 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; direction: ltr; text-align: left; background: #fdfbf8; color: #2f2a26; }
+  button { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; background: #b45309; color: #fff; margin-top: 8px; }
+  button.secondary { background: #4d7c0f; }
+  footer { text-align: center; color: #a99a8c; font-size: 12px; padding: 16px 0 26px; line-height: 1.8; }
+  code { background: #f3ede6; border-radius: 5px; padding: 1px 5px; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./">رجوع لأدوات مطبخ سمسم</a>
+    <h1>نظام قناة مطبخ سمسم</h1>
+    <p>نسخة لوحدها من نظام القناة، شغالة على نفس حساب جوجل، ومش بتلمس نظام عالم سمسم.</p>
+  </header>
+
+  <div class="card">
+    <h2>قبل ما تبدأ - اقرا ده</h2>
+    <div class="warn"><b>مهم:</b> النظام ده بيرفع فيديوهات ويجدولها لوحده. عشان كده فيه حماية: قبل أي رفع بيسأل يوتيوب «إنت شايف أنهي قناة؟». لو القناة مش «مطبخ سمسم»، بيقف ومش بيرفع حاجة، وبيقولك في الشيت إنه شايف قناة تانية. متخليش حد يشيل الحماية دي.</div>
+    <p style="margin-top:10px">لو ظهرتلك الرسالة دي، سيب النظام واقف وارفع الفيديوهات من تطبيق يوتيوب على الموبايل لحد ما نظبط القناة في المشروع.</p>
+  </div>
+
+  <div class="card">
+    <h2>الطريقة (مرة واحدة)</h2>
+    <ol>
+      <li>افتح <code>script.google.com</code> من نفس حساب جوجل، واضغط <b>مشروع جديد</b> (New project).</li>
+      <li>غيّر اسم المشروع من فوق لـ «مطبخ سمسم» عشان متتلخبطش مع مشروع القناة التانية.</li>
+      <li>من قائمة <b>الخدمات</b> (Services +) ضيف: <b>YouTube Data API v3</b> و <b>YouTube Analytics API</b>.</li>
+      <li>افتح ملف <code>Code.gs</code>، امسح اللي فيه كله، والصق الكود الأول من تحت.</li>
+      <li>من الإعدادات (الترس) فعّل <b>Show appsscript.json manifest file in editor</b>، افتح <code>appsscript.json</code>، امسح اللي فيه، والصق التاني من تحت.</li>
+      <li>دوس حفظ.</li>
+      <li>من قائمة الدوال اختار <code>setup</code> ودوس <b>Run</b>، ووافق على الصلاحيات.</li>
+      <li>افتح الشيت اللي اتعمل: «مطبخ سمسم - التحكم». حط مفتاح جيميني في الخانة اللي جنبه، وظبط ساعة النشر (١١ افتراضي)، وعلّم خانة التشغيل.</li>
+      <li>في درايف هتلاقي فولدرين: «مطبخ سمسم - جاهز للنشر» و «مطبخ سمسم - تم النشر». أي فيديو تحطه في الأول هيتنرفع ويتجدول لوحده.</li>
+      <li>لو عايز تجرب على طول من غير ما تستنى بكرة: من المحرر اختار دالة <code>dailyMain</code> ودوس Run.</li>
+    </ol>
+    <p style="margin-top:8px">السيستم بيشتغل كل يوم ٩ الصبح ويكتب حلقة جديدة، وبيحاول يرفع أي فيديو جاهز، وبيعتلك تقرير أسبوعي كل جمعة.</p>
+  </div>
+
+  <div class="card">
+    <h2>١) الكود - Code.gs</h2>
+    <p style="margin-bottom:8px">دوس «انسخ الكود»، وبعدين في المحرر: دوسة طويلة جوه الصفحة ← Select all ← Paste.</p>
+    <textarea id="codeBox" readonly>/*****************************************************************
+*  نظام قناة «مطبخ سمسم» — النسخة المستقلة المجانية للأبد
+*  --------------------------------------------------------------
+*  بيشتغل على Google Apps Script على حسابك: مفيش سيرفر، مفيش اشتراك.
+*
+*  طريقة التشغيل (مرة واحدة بس):
+*   1) الصق الكود ده في مشروع جديد على script.google.com
+*   2) فعّل خدمتَي YouTube Data API v3 و YouTube Analytics API من قائمة «الخدمات»
+*   3) شغّل دالة  setup  مرة واحدة ووافق على الصلاحيات
+*   4) افتح شيت «مطبخ سمسم - التحكم» اللي اتعمل، حط مفتاح Gemini المجاني
+*   5) زرار التشغيل/الإيقاف = خانة الاختيار في الشيت. علّمها يشتغل، شيلها يقف.
+*
+*  ده نسخة لوحدها لقناة الطبخ: شيت لوحده وفولدرات لوحدها، ومش بتلمس نظام عالم سمسم.
+*
+*  السيستم بيعمل إيه كل يوم لوحده:
+*   - يقرا فيديوهات القناة ويعرف إيه اللي نزل
+*   - يكتب حلقة وصفة جديدة بالعامية المصرية (مكونات، خطوات، سكريبت، نصيحة)
+*   - يكتب العنوان والوصف والهاشتاجات والهوك
+*   - يحلل إحصائيات الفيديوهات اللي فاتت ويطلع قائمة «صلّح إيه»
+*   - يلاقي فيديو جاهز في فولدر درايف يرفعه ويجدوله قبل النشر بـ 5-6 ساعات
+*   - يبعتلك تقرير أسبوعي على الإيميل كل جمعة
+*   - لو الحصة المجانية خلصت: يقف ويستنى التجديد، من غير ما يبوظ حاجة
+*****************************************************************/
+
+const CFG = {
+  CONTROL_SHEET_NAME: &#x27;مطبخ سمسم - التحكم&#x27;,
+  TAB_CONTROL: &#x27;التحكم&#x27;,
+  TAB_NEXT:    &#x27;الحلقة الجاية&#x27;,
+  TAB_LEARN:   &#x27;إصلاحات من التحليلات&#x27;,
+  TAB_LOG:     &#x27;السجل&#x27;,
+  READY_FOLDER: &#x27;مطبخ سمسم - جاهز للنشر&#x27;,
+  DONE_FOLDER:  &#x27;مطبخ سمسم - تم النشر&#x27;,
+
+  GEMINI_MODELS: [&#x27;gemini-2.5-flash&#x27;, &#x27;gemini-2.0-flash&#x27;, &#x27;gemini-1.5-flash-latest&#x27;],
+  GEMINI_DAILY_LIMIT: 200,        // حد أمان تحت حد جوجل المجاني
+  YT_QUOTA_BUDGET: 9000,          // نوقف قبل حد يوتيوب اليومي (10000 وحدة)
+  UPLOAD_COST: 1600,              // تكلفة رفع الفيديو الواحد
+  MIN_HOURS_BEFORE_PUBLISH: 5,    // الرفع قبل النشر بـ 5-6 ساعات
+  MAX_VIDEOS_CONTEXT: 15,
+  DEFAULT_PUBLISH_HOUR: 11,       // 11 صباحًا بتوقيت القاهرة — قبل الغدا
+
+  // هوية المحتوى: القناة وأسلوب الحلقة
+  SERIES_BIBLE: [
+    &#x27;القناة: «مطبخ سمسم» — أكل بيت مصري بسيط بالعامية المصرية، للست اللي بتطبخ كل يوم (٢٥-٤٥ سنة).&#x27;,
+    &#x27;الوعد: وصفة مضمونة بمقادير مظبوطة وتكلفة على قد الإيد، تطلع مظبوطة من أول مرة.&#x27;,
+    &#x27;الأسلوب: زي أختك الكبيرة اللي بتطبخ حلو، مش شيف على التلفزيون. جمل قصيرة، صوت هادي، من غير مبالغة.&#x27;,
+    &#x27;كل حلقة: طبق واحد + مقادير بالمكيال اللي في البيت + بدائل للمكونات + تكلفة تقريبية بالجنيه + سبب كل خطوة.&#x27;,
+    &#x27;ممنوع: أي كلام عن فوايد صحية أو تخسيس أو علاج، أي مبالغة في العنوان، أي مكون غالي أو نادر.&#x27;,
+    &#x27;مثال على أسلوب الكلام:&#x27;,
+    &#x27;المقدمة: النهاردة بنعمل بشاميل المكرونة، والطريقة دي مش بتكتل خالص.&#x27;,
+    &#x27;المكونات: نص كيلو مكرونة، لتر لبن، تلات ملاعق دقيق، معلقتين سمنة، ونص كيلو لحمة مفرومة.&#x27;,
+    &#x27;الخطوات: الأول بنسيح الدقيق في السمنة على نار واطية، وبعدين بنضيف اللبن بالراحة مع التقليب.&#x27;,
+    &#x27;النصيحة: لو الصلصة تقلت، ضيفي شوية لبن سخن مش بارد.&#x27;,
+    &#x27;الخاتمة: جربيها وقوليلي في الكومنتات طلعت إزاي.&#x27;
+  ].join(&#x27;\n&#x27;)
+};
+
+/* ================== التثبيت والمفاتيح ================== */
+
+/** شغّلها مرة واحدة. بتعمل الشيت والفولدرات والمؤقتات. */
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  const email = Session.getEffectiveUser().getEmail();
+  if (email) props.setProperty(&#x27;OWNER_EMAIL&#x27;, email);
+
+  const ss = getOrCreateControlSheet_();
+  getOrCreateFolder_(CFG.READY_FOLDER);
+  getOrCreateFolder_(CFG.DONE_FOLDER);
+
+  ScriptApp.getProjectTriggers().forEach(t =&gt; ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger(&#x27;dailyMain&#x27;).timeBased().everyDays(1).atHour(9).nearMinute(15).create();
+  ScriptApp.newTrigger(&#x27;weeklyReport&#x27;).timeBased().onWeekDay(ScriptApp.WeekDay.FRIDAY).atHour(10).nearMinute(0).create();
+
+  setStatus_(&#x27;اتثبت بنجاح. حط مفتاح Gemini في الشيت وفعّل خانة التشغيل.&#x27;);
+  log_(&#x27;SETUP&#x27;, &#x27;تم التثبيت: الشيت والفولدرات والمؤقتات اليومية والأسبوعية جاهزة.&#x27;);
+  SpreadsheetApp.openById(ss.getId());
+}
+
+/** تشغيل السيستم من المحرر (أو من الشيت بالخانة). */
+function شغل_السيستم() { setSwitch_(true); }
+/** إيقاف السيستم. */
+function وقف_السيستم() { setSwitch_(false); }
+
+/** زرار التشغيل/الإيقاف */
+function setSwitch_(on) {
+  const ss = getControlSheet_();
+  if (!ss) throw new Error(&#x27;شغّل setup الأول&#x27;);
+  ss.getSheetByName(CFG.TAB_CONTROL).getRange(&#x27;B2&#x27;).setValue(on);
+  setStatus_(on ? &#x27;شغال&#x27; : &#x27;واقف&#x27;);
+  log_(&#x27;SWITCH&#x27;, on ? &#x27;اتشغّل&#x27; : &#x27;اتوقف&#x27;);
+}
+
+/* ================== التشغيل اليومي ================== */
+
+function dailyMain() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    const ctx = getContext_();
+    if (!ctx) return; // الشيت مش موجود أو السويتش مقفول — سكوت
+    resetCountersIfNewDay_();
+
+    // ١) التعلم من تحليلات الفيديوهات اللي فاتت
+    let learnText = getProp_(&#x27;LAST_LEARN&#x27;, &#x27;&#x27;);
+    try {
+      learnText = learnFromAnalytics_(ctx) || learnText;
+    } catch (e) { handleStepError_(&#x27;التحليلات&#x27;, e); }
+
+    // ٢) كتابة الحلقة الجاية (سكريبت + عنوان + وصف + هاشتاجات + هوك)
+    try {
+      writeNextEpisode_(ctx, learnText);
+    } catch (e) { handleStepError_(&#x27;كتابة الحلقة&#x27;, e); }
+
+    // ٣) رفع وجدولة أي فيديو جاهز في فولدر درايف
+    try {
+      uploadReadyVideos_(ctx);
+    } catch (e) { handleStepError_(&#x27;الرفع&#x27;, e); }
+
+    setStatus_(&#x27;آخر تشغيل تمام: &#x27; + new Date().toLocaleString(&#x27;ar-EG&#x27;));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ================== ١) التعلم من التحليلات ================== */
+
+function learnFromAnalytics_(ctx) {
+  const videos = getRecentVideos_(ctx);
+  if (!videos.length) {
+    const msg = &#x27;القناة لسه مفيهاش فيديوهات. هنشتغل بأسلوب السلسلة لحد ما تنزل أول فيديوهات.&#x27;;
+    writeLearnTab_(msg, &#x27;&#x27;);
+    return msg;
+  }
+
+  let table = [];
+  let retentionNote = &#x27;&#x27;;
+  if (ytQuotaOk_(50)) {
+    try {
+      const end = todayStr_();
+      const start = daysAgoStr_(28);
+      const res = YouTubeAnalytics.Reports.query(&#x27;channel==MINE&#x27;, start, end,
+        &#x27;views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,shares&#x27;,
+        { dimensions: &#x27;video&#x27;, sort: &#x27;-views&#x27;, maxResults: CFG.MAX_VIDEOS_CONTEXT });
+      addYtUnits_(10);
+      table = res.rows || [];
+
+      // منحنى الاحتفاظ بالمشاهدين لأنجح فيديو: فين بيسيبوه؟
+      if (table.length) {
+        const topId = String(table[0][0]);
+        const ret = YouTubeAnalytics.Reports.query(&#x27;channel==MINE&#x27;, start, end,
+          &#x27;audienceWatchRatio,relativeRetentionPerformance&#x27;,
+          { dimensions: &#x27;elapsedVideoTimeRatio&#x27;, filters: &#x27;video==&#x27; + topId, sort: &#x27;elapsedVideoTimeRatio&#x27; });
+        addYtUnits_(10);
+        retentionNote = describeRetention_(ret.rows || []);
+      }
+    } catch (e) {
+      if (isQuotaError_(e)) { stopForQuota_(&#x27;حصة يوتيوب المجانية خلصت النهارده — هنكمّل بكرة.&#x27;); throw e; }
+      retentionNote = &#x27;(التحليلات مش متاحة بعد — طبيعي لو القناة جديدة)&#x27;;
+    }
+  }
+
+  const numbered = videos.map((v, i) =&gt; (i + 1) + &#x27;. &#x27; + v.title).join(&#x27;\n&#x27;);
+  const statsText = table.length
+    ? table.map(r =&gt; &#x27;فيديو &#x27; + r[0] + &#x27;: مشاهدات=&#x27; + r[1] + &#x27;، دقائق مشاهدة=&#x27; + r[2] +
+        &#x27;، متوسط مدة المشاهدة=&#x27; + Math.round(r[3]) + &#x27; ثانية، نسبة إكمال=&#x27; + Math.round(r[4]) +
+        &#x27;%، لايكات=&#x27; + r[5] + &#x27;، تعليقات=&#x27; + r[6]).join(&#x27;\n&#x27;)
+    : &#x27;(مفيش بيانات كفاية بعد)&#x27;;
+
+  const prompt = [
+    &#x27;أنت مدير محتوى قناة طبخ مصرية. دي قائمة أحدث فيديوهات القناة:&#x27;,
+    numbered,
+    &#x27;&#x27;,
+    &#x27;ودي إحصائيات آخر ٢٨ يوم لكل فيديو:&#x27;,
+    statsText,
+    &#x27;&#x27;,
+    retentionNote ? &#x27;ملاحظة عن الاحتفاظ بالمشاهدين: &#x27; + retentionNote : &#x27;&#x27;,
+    &#x27;&#x27;,
+    &#x27;اكتب بالعامية المصرية قائمة قصيرة (٣-٥ نقاط) اسمها «صلّح إيه في الحلقة الجاية»:&#x27;,
+    &#x27;فين المشاهدين بيسيبوا الفيديو، إيه اللي مسكهم لحد الآخر، إمتى اللايكات بتيجي، وإيه القرار العملي الواحد في كل نقطة.&#x27;,
+    &#x27;لو مفيش بيانات، اكتب إننا لسه بنجمع بيانات وهنطبق قواعد قنوات الطبخ الأساسية (هوك في أول ٣ ثواني، الطبق النهائي يبان بدري، اسم الطبق في العنوان، الشورت ٣٠-٤٥ ثانية).&#x27;
+  ].join(&#x27;\n&#x27;);
+
+  const out = gemini_(ctx, prompt, false);
+  if (!out) return null;
+  writeLearnTab_(out, retentionNote);
+  setProp_(&#x27;LAST_LEARN&#x27;, out);
+  return out;
+}
+
+function describeRetention_(rows) {
+  if (!rows || rows.length &lt; 3) return &#x27;&#x27;;
+  let worstDrop = 0, worstAt = 0;
+  for (let i = 1; i &lt; rows.length; i++) {
+    const drop = Number(rows[i - 1][1]) - Number(rows[i][1]);
+    if (drop &gt; worstDrop) { worstDrop = drop; worstAt = Number(rows[i][0]); }
+  }
+  const pct = Math.round(worstAt * 100);
+  const avgRatio = rows.reduce((s, r) =&gt; s + Number(r[1]), 0) / rows.length;
+  return &#x27;أكبر نزول في المشاهدة عند &#x27; + pct + &#x27;% من الفيديو (نزل &#x27; + Math.round(worstDrop * 100) +
+    &#x27; نقطة). متوسط الاحتفاظ على طول الفيديو &#x27; + Math.round(avgRatio * 100) + &#x27;%.&#x27;;
+}
+
+/* ================== ٢) كتابة الحلقة الجاية ================== */
+
+function writeNextEpisode_(ctx, learnText) {
+  const videos = getRecentVideos_(ctx);
+  const epNum = Number(getProp_(&#x27;EPISODE_NUM&#x27;, &#x27;1&#x27;));
+  const prevTitles = videos.length
+    ? videos.map(v =&gt; &#x27;- &#x27; + v.title).join(&#x27;\n&#x27;)
+    : &#x27;(لسه مفيش فيديوهات منشورة — دي أول حلقة)&#x27;;
+
+  const prompt = [
+    &#x27;أنت كاتب سكريبت لقناة طبخ مصرية. هوية القناة والأسلوب:&#x27;,
+    CFG.SERIES_BIBLE,
+    &#x27;&#x27;,
+    &#x27;الحلقات المنشورة (ماتكررش نفس الطبق):&#x27;,
+    prevTitles,
+    &#x27;&#x27;,
+    &#x27;دروس متعلمة من التحليلات لازم تراعيها:&#x27;,
+    learnText || &#x27;(لسه مفيش)&#x27;,
+    &#x27;&#x27;,
+    &#x27;المطلوب: اكتب حلقة جديدة رقم &#x27; + epNum + &#x27; — وصفة مصرية بيتية واحدة.&#x27;,
+    &#x27;ارجع JSON بالشكل ده بالظبط (من غير أي كلام زيادة):&#x27;,
+    &#x27;{&#x27;,
+    &#x27;  &quot;episode_title&quot;: &quot;اسم الحلقة/الطبق&quot;,&#x27;,
+    &#x27;  &quot;video_title&quot;: &quot;عنوان يوتيوب طبيعي فيه فايدة واضحة&quot;,&#x27;,
+    &#x27;  &quot;hook&quot;: &quot;جملة أول ٣ ثواني&quot;,&#x27;,
+    &#x27;  &quot;serves&quot;: &quot;لكام شخص&quot;,&#x27;,
+    &#x27;  &quot;time&quot;: &quot;الوقت التقريبي للتحضير&quot;,&#x27;,
+    &#x27;  &quot;ingredients&quot;: [&quot;المكون بالكمية&quot;, &quot;...&quot;],&#x27;,
+    &#x27;  &quot;steps&quot;: [&quot;الخطوة بالترتيب&quot;, &quot;...&quot;],&#x27;,
+    &#x27;  &quot;tip&quot;: &quot;النصيحة اللي بتفرق&quot;,&#x27;,
+    &#x27;  &quot;description&quot;: &quot;وصف الفيديو: سطرين عن الطبق + الوصفة مختصرة + جملة اشتراك&quot;,&#x27;,
+    &#x27;  &quot;hashtags&quot;: [&quot;#مطبخ_سمسم&quot;, &quot;...&quot;],&#x27;,
+    &#x27;  &quot;script&quot;: [{&quot;speaker&quot;: &quot;الهوك&quot;, &quot;line&quot;: &quot;...&quot;}, {&quot;speaker&quot;: &quot;المقدمة&quot;, &quot;line&quot;: &quot;...&quot;}, {&quot;speaker&quot;: &quot;المكونات&quot;, &quot;line&quot;: &quot;...&quot;}, {&quot;speaker&quot;: &quot;الخطوات&quot;, &quot;line&quot;: &quot;...&quot;}, {&quot;speaker&quot;: &quot;النصيحة&quot;, &quot;line&quot;: &quot;...&quot;}, {&quot;speaker&quot;: &quot;الخاتمة&quot;, &quot;line&quot;: &quot;...&quot;}]&#x27;,
+    &#x27;}&#x27;,
+    &#x27;السكريبت بالعامية المصرية، جمل قصيرة زي الكلام الطبيعي، وأجزاؤه الستة بالترتيب.&#x27;,
+    &#x27;المكونات بالكميات (كوب، معلقة، جرام، كيلو) على قد ٤ أشخاص.&#x27;,
+    &#x27;ممنوع: أي كلام عن فوايد صحية أو تخسيس أو علاج، أي مبالغة، أي مكون غالي أو نادر.&#x27;
+  ].join(&#x27;\n&#x27;);
+
+  const data = gemini_(ctx, prompt, true);
+  if (!data) return;
+
+  const ss = ctx.ss;
+  const tab = ss.getSheetByName(CFG.TAB_NEXT);
+  tab.clear();
+  tab.getRange(&#x27;A1&#x27;).setValue(&#x27;الحلقة &#x27; + epNum + &#x27;: &#x27; + (data.episode_title || &#x27;&#x27;)).setFontWeight(&#x27;bold&#x27;).setFontSize(13);
+  tab.getRange(&#x27;A2&#x27;).setValue(&#x27;اتكتبت: &#x27; + new Date().toLocaleString(&#x27;ar-EG&#x27;) + &#x27; — &#x27; + (data.serves || &#x27;&#x27;) + &#x27; — &#x27; + (data.time || &#x27;&#x27;));
+  const rows = [
+    [&#x27;عنوان الفيديو&#x27;, data.video_title || &#x27;&#x27;],
+    [&#x27;الهوك (أول ٣ ثواني)&#x27;, data.hook || &#x27;&#x27;],
+    [&#x27;الوصف&#x27;, data.description || &#x27;&#x27;],
+    [&#x27;الهاشتاجات&#x27;, (data.hashtags || []).join(&#x27; &#x27;)],
+    [&#x27;النصيحة اللي بتفرق&#x27;, data.tip || &#x27;&#x27;],
+    [&#x27;&#x27;, &#x27;&#x27;],
+    [&#x27;المكونات&#x27;, &#x27;&#x27;],
+    [&#x27;&#x27;, &#x27;&#x27;]
+  ];
+  (data.ingredients || []).forEach(i =&gt; rows.push([&#x27;-&#x27;, i]));
+  rows.push([&#x27;&#x27;, &#x27;&#x27;]);
+  rows.push([&#x27;الخطوات&#x27;, &#x27;&#x27;]);
+  (data.steps || []).forEach((s, idx) =&gt; rows.push([String(idx + 1) + &#x27;.&#x27;, s]));
+  rows.push([&#x27;&#x27;, &#x27;&#x27;]);
+  rows.push([&#x27;السكريبت&#x27;, &#x27;&#x27;]);
+  (data.script || []).forEach(l =&gt; rows.push([l.speaker + &#x27;:&#x27;, l.line]));
+  rows.push([&#x27;&#x27;, &#x27;&#x27;]);
+  rows.push([&#x27;اترفع؟&#x27;, &#x27;لا&#x27;]);
+  tab.getRange(3, 1, rows.length, 2).setValues(rows);
+  tab.setColumnWidth(1, 140);
+  tab.setColumnWidth(2, 600);
+
+  setProp_(&#x27;EPISODE_NUM&#x27;, String(epNum + 1));
+  setProp_(&#x27;PENDING_META&#x27;, JSON.stringify({
+    episode: epNum,
+    title: data.video_title || data.episode_title || (&#x27;حلقة &#x27; + epNum),
+    description: (data.description || &#x27;&#x27;) + &#x27;\n\n&#x27; + (data.hashtags || []).join(&#x27; &#x27;),
+    tags: (data.hashtags || []).map(h =&gt; String(h).replace(/^#/, &#x27;&#x27;))
+  }));
+  log_(&#x27;EPISODE&#x27;, &#x27;اتكتبت الحلقة &#x27; + epNum + &#x27;: &#x27; + (data.episode_title || &#x27;&#x27;));
+}
+
+/* ================== ٣) الرفع والجدولة ================== */
+
+function uploadReadyVideos_(ctx) {
+  const folder = getFolder_(CFG.READY_FOLDER);
+  if (!folder) return;
+  const files = folder.getFiles();
+  let target = null;
+  while (files.hasNext()) {
+    const f = files.next();
+    const mt = String(f.getMimeType());
+    if (mt.indexOf(&#x27;video/&#x27;) === 0 || /\.(mp4|mov|webm|mkv)$/i.test(f.getName())) {
+      if (!target || f.getDateCreated() &lt; target.getDateCreated()) target = f;
+    }
+  }
+  if (!target) return; // مفيش فيديو جاهز — عادي
+
+  if (!ytQuotaOk_(CFG.UPLOAD_COST)) {
+    stopForQuota_(&#x27;حصة يوتيوب اليومية مش كفاية للرفع — الفيديو هيتنرفع أول ما تتجدد.&#x27;);
+    return;
+  }
+
+  // الميتاداتا: من آخر حلقة اتكتبت، أو نولّدها من اسم الملف
+  let meta = null;
+  const pending = getProp_(&#x27;PENDING_META&#x27;, &#x27;&#x27;);
+  if (pending) { try { meta = JSON.parse(pending); } catch (e) { meta = null; } }
+  if (!meta) {
+    meta = gemini_(ctx, [
+      &#x27;اكتب ميتاداتا يوتيوب لفيديو طبخ من قناة «مطبخ سمسم». اسم الملف: &#x27; + target.getName(),
+      CFG.SERIES_BIBLE,
+      &#x27;ارجع JSON: {&quot;title&quot;:&quot;...&quot;,&quot;description&quot;:&quot;...&quot;,&quot;tags&quot;:[&quot;...&quot;]} بالعامية المصرية، من غير أي كلام زيادة.&#x27;
+    ].join(&#x27;\n&#x27;), true) || { title: target.getName().replace(/\.[^.]+$/, &#x27;&#x27;), description: &#x27;&#x27;, tags: [&#x27;مطبخ سمسم&#x27;, &#x27;طبخ&#x27;, &#x27;وصفات&#x27;] };
+  }
+
+  const mine = YouTube.Channels.list(&#x27;snippet&#x27;, { mine: true });
+  addYtUnits_(1);
+  if (!channelOk_(ctx, (mine.items || [])[0])) {
+    setStatus_(&#x27;واقف: الفيديو مستني في فولدر «جاهز للنشر»، والقناة مش مطابقة — مش هرفع حاجة.&#x27;);
+    return;
+  }
+
+  const publishAt = computePublishAt_(ctx.publishHour);
+  const resource = {
+    snippet: {
+      title: meta.title,
+      description: meta.description,
+      tags: meta.tags,
+      categoryId: &#x27;26&#x27;,
+      defaultLanguage: &#x27;ar&#x27;,
+      defaultAudioLanguage: &#x27;ar&#x27;
+    },
+    status: {
+      privacyStatus: &#x27;private&#x27;,
+      publishAt: publishAt.toISOString(),
+      selfDeclaredMadeForKids: false
+    }
+  };
+
+  const video = YouTube.Videos.insert(resource, &#x27;snippet,status&#x27;, target.getBlob());
+  addYtUnits_(CFG.UPLOAD_COST);
+
+  const done = getOrCreateFolder_(CFG.DONE_FOLDER);
+  target.moveTo(done);
+  setProp_(&#x27;PENDING_META&#x27;, &#x27;&#x27;);
+
+  const link = &#x27;https://www.youtube.com/watch?v=&#x27; + video.id;
+  log_(&#x27;UPLOAD&#x27;, &#x27;اترفع «&#x27; + meta.title + &#x27;» وهينزل &#x27; + publishAt.toLocaleString(&#x27;ar-EG&#x27;) + &#x27; — &#x27; + link);
+  setStatus_(&#x27;اترفع فيديو وهينزل &#x27; + publishAt.toLocaleString(&#x27;ar-EG&#x27;));
+  sendMail_(ctx, &#x27;✅ فيديو جديد على مطبخ سمسم&#x27;,
+    &#x27;الفيديو «&#x27; + meta.title + &#x27;» اترفع على القناة وهينزل لوحده الساعة &#x27; +
+    publishAt.toLocaleString(&#x27;ar-EG&#x27;) + &#x27;.\n\nاللينك: &#x27; + link +
+    &#x27;\n\nلو عايز تغير حاجة قبل النشر: تقدر تعدله من تطبيق YouTube Studio.&#x27;);
+}
+
+function computePublishAt_(hour) {
+  const now = new Date();
+  const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
+  const minGap = CFG.MIN_HOURS_BEFORE_PUBLISH * 3600 * 1000;
+  if (candidate.getTime() - now.getTime() &lt; minGap) {
+    candidate.setDate(candidate.getDate() + 1);
+  }
+  return candidate;
+}
+
+/* ================== التقرير الأسبوعي ================== */
+
+function weeklyReport() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    const ctx = getContext_(true);
+    if (!ctx) return;
+
+    let stats = null;
+    if (ytQuotaOk_(20)) {
+      try {
+        const res = YouTubeAnalytics.Reports.query(&#x27;channel==MINE&#x27;, daysAgoStr_(7), todayStr_(),
+          &#x27;views,estimatedMinutesWatched,averageViewDuration,likes,comments,shares,subscribersGained,subscribersLost&#x27;, {});
+        addYtUnits_(10);
+        stats = (res.rows &amp;&amp; res.rows[0]) || null;
+      } catch (e) { stats = null; }
+    }
+
+    const videos = getRecentVideos_(ctx).slice(0, 5);
+    const prompt = [
+      &#x27;اكتب تقرير أسبوعي ودود بالعامية المصرية لصاحب قناة طبخ مصرية اسمها «مطبخ سمسم» (أكل بيت للستات).&#x27;,
+      stats
+        ? &#x27;إحصائيات آخر ٧ أيام: مشاهدات=&#x27; + stats[0] + &#x27;، دقائق مشاهدة=&#x27; + stats[1] +
+          &#x27;، متوسط مدة المشاهدة=&#x27; + Math.round(stats[2]) + &#x27; ثانية، لايكات=&#x27; + stats[3] +
+          &#x27;، تعليقات=&#x27; + stats[4] + &#x27;، مشاركات=&#x27; + stats[5] + &#x27;، مشتركين جداد=&#x27; + stats[6] + &#x27;، خسرنا=&#x27; + stats[7]
+        : &#x27;(القناة لسه جديدة ومفيش أرقام كفاية — طمّنه إن ده طبيعي في الأول).&#x27;,
+      &#x27;أحدث الفيديوهات: &#x27; + (videos.map(v =&gt; v.title).join(&#x27; | &#x27;) || &#x27;لسه مفيش&#x27;),
+      &#x27;&#x27;,
+      &#x27;التقرير: ٣ جمل حصل إيه، ٣ نقط نعمل إيه الأسبوع الجاي، وجملة تشجيع في الآخر.&#x27;
+    ].join(&#x27;\n&#x27;);
+
+    const body = gemini_(ctx, prompt, false) || &#x27;التقرير الأسبوعي: القناة شغالة، والتفاصيل في الشيت.&#x27;;
+    sendMail_(ctx, &#x27;📊 تقرير مطبخ سمسم الأسبوعي&#x27;, body);
+    log_(&#x27;WEEKLY&#x27;, &#x27;اتبعت التقرير الأسبوعي.&#x27;);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ================== حماية: نتأكد إننا على القناة الصح ================== */
+
+function normAr_(s) {
+  return String(s || &#x27;&#x27;)
+    .replace(/[\u0623\u0625\u0622\u0671]/g, &#x27;\u0627&#x27;)
+    .replace(/\u0649/g, &#x27;\u064A&#x27;)
+    .replace(/\u0629/g, &#x27;\u0647&#x27;)
+    .replace(/[\u064B-\u0652\u0640]/g, &#x27;&#x27;)
+    .replace(/[\u00AB\u00BB&quot;&#x27;]/g, &#x27;&#x27;)
+    .replace(/\s+/g, &#x27;&#x27;)
+    .toLowerCase();
+}
+
+/** بترجع true بس لو القناة اللي الحساب شايفها هي قناة الطبخ. لو مش مطابقة، بنقف ومش بنرفع حاجة. */
+function channelOk_(ctx, item) {
+  if (!item) {
+    log_(&#x27;CHANNEL&#x27;, &#x27;مش قادر أقرا بيانات القناة.&#x27;);
+    setStatus_(&#x27;واقف: مش قادر أقرا القناة.&#x27;);
+    return false;
+  }
+  const name = (item.snippet &amp;&amp; item.snippet.title) || &#x27;&#x27;;
+  const want = normAr_((ctx &amp;&amp; ctx.expectedChannel) || &#x27;مطبخ سمسم&#x27;);
+  const ok = normAr_(name).indexOf(want) &gt;= 0;
+  if (!ok) {
+    log_(&#x27;CHANNEL&#x27;, &#x27;القناة اللي شايفها: «&#x27; + name + &#x27;» (&#x27; + item.id + &#x27;) — مش مطابقة.&#x27;);
+    setStatus_(&#x27;واقف: السيستم شايف قناة «&#x27; + name + &#x27;» مش مطبخ سمسم — مش هرفع حاجة.&#x27;);
+  } else {
+    setProp_(&#x27;SEEN_CHANNEL&#x27;, name + &#x27; (&#x27; + item.id + &#x27;)&#x27;);
+  }
+  return ok;
+}
+
+/* ================== يوتيوب ================== */
+
+function getRecentVideos_(ctx) {
+  try {
+    if (!ytQuotaOk_(10)) return [];
+    const ch = YouTube.Channels.list(&#x27;snippet,contentDetails&#x27;, { mine: true });
+    addYtUnits_(1);
+    if (!ch.items || !ch.items.length) return [];
+    if (!channelOk_(ctx, ch.items[0])) return [];
+    const uploads = ch.items[0].contentDetails.relatedPlaylists.uploads;
+    const pl = YouTube.PlaylistItems.list(&#x27;snippet&#x27;, { playlistId: uploads, maxResults: CFG.MAX_VIDEOS_CONTEXT });
+    addYtUnits_(1);
+    return (pl.items || []).map(it =&gt; ({
+      id: it.snippet.resourceId.videoId,
+      title: it.snippet.title,
+      published: it.snippet.publishedAt
+    }));
+  } catch (e) {
+    log_(&#x27;ERROR&#x27;, &#x27;قراءة الفيديوهات: &#x27; + e);
+    return [];
+  }
+}
+
+/* ================== Gemini (مجاني) ================== */
+
+function gemini_(ctx, prompt, asJson) {
+  let count = Number(getProp_(&#x27;GEMINI_COUNT&#x27;, &#x27;0&#x27;));
+  if (count &gt;= CFG.GEMINI_DAILY_LIMIT) {
+    stopForQuota_(&#x27;حصة Gemini المجانية خلصت النهارده — السيستم مستني تجديد بكرة.&#x27;);
+    return null;
+  }
+  if (!ctx.apiKey) {
+    stopForQuota_(&#x27;مفتاح Gemini مش موجود في الشيت. هاته مجانًا من aistudio.google.com&#x27;);
+    return null;
+  }
+
+  for (let m = 0; m &lt; CFG.GEMINI_MODELS.length; m++) {
+    const model = CFG.GEMINI_MODELS[m];
+    const url = &#x27;https://generativelanguage.googleapis.com/v1beta/models/&#x27; + model + &#x27;:generateContent?key=&#x27; + ctx.apiKey;
+    const payload = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.9, maxOutputTokens: 4096 }
+    };
+    if (asJson) payload.generationConfig.responseMimeType = &#x27;application/json&#x27;;
+
+    let resp;
+    try {
+      resp = UrlFetchApp.fetch(url, {
+        method: &#x27;post&#x27;,
+        contentType: &#x27;application/json&#x27;,
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true
+      });
+    } catch (e) { continue; }
+
+    const code = resp.getResponseCode();
+    setProp_(&#x27;GEMINI_COUNT&#x27;, String(++count));
+
+    if (code === 200) {
+      const body = JSON.parse(resp.getContentText());
+      const text = (((body.candidates || [])[0] || {}).content || {}).parts
+        .map(p =&gt; p.text || &#x27;&#x27;).join(&#x27;&#x27;).trim();
+      if (!text) return null;
+      if (asJson) {
+        try { return JSON.parse(extractJson_(text)); }
+        catch (e) { log_(&#x27;ERROR&#x27;, &#x27;JSON من Gemini مش مفهوم&#x27;); return null; }
+      }
+      return text;
+    }
+    if (code === 429) {
+      setProp_(&#x27;GEMINI_COUNT&#x27;, String(CFG.GEMINI_DAILY_LIMIT));
+      stopForQuota_(&#x27;Gemini قال الحد المجاني خلص النهارده — هنكمّل بكرة.&#x27;);
+      return null;
+    }
+    // 400/404: جرّب الموديل اللي بعده
+  }
+  stopForQuota_(&#x27;مفيش موديل Gemini مجاني رد — هنحاول بكرة.&#x27;);
+  return null;
+}
+
+function extractJson_(text) {
+  const s = text.indexOf(&#x27;{&#x27;);
+  const e = text.lastIndexOf(&#x27;}&#x27;);
+  if (s === -1 || e === -1 || e &lt;= s) throw new Error(&#x27;no json&#x27;);
+  return text.substring(s, e + 1);
+}
+
+/* ================== الشيت والفولدرات ================== */
+
+function getContext_(ignoreSwitch) {
+  const ss = getControlSheet_();
+  if (!ss) { log_(&#x27;ERROR&#x27;, &#x27;شيت التحكم مش موجود — شغّل setup&#x27;); return null; }
+  const tab = ss.getSheetByName(CFG.TAB_CONTROL);
+  const on = tab.getRange(&#x27;B2&#x27;).getValue() === true || tab.getRange(&#x27;B2&#x27;).getValue() === &#x27;TRUE&#x27;;
+  if (!on &amp;&amp; !ignoreSwitch) { setStatus_(&#x27;واقف&#x27;); return null; }
+  return {
+    ss: ss,
+    apiKey: String(tab.getRange(&#x27;B3&#x27;).getValue() || &#x27;&#x27;).trim(),
+    publishHour: Number(tab.getRange(&#x27;B4&#x27;).getValue()) || CFG.DEFAULT_PUBLISH_HOUR,
+    email: String(tab.getRange(&#x27;B5&#x27;).getValue() || &#x27;&#x27;).trim() || getProp_(&#x27;OWNER_EMAIL&#x27;, &#x27;&#x27;),
+    expectedChannel: String(tab.getRange(&#x27;B6&#x27;).getValue() || &#x27;&#x27;).trim() || &#x27;مطبخ سمسم&#x27;
+  };
+}
+
+function getOrCreateControlSheet_() {
+  const props = PropertiesService.getScriptProperties();
+  const saved = props.getProperty(&#x27;SHEET_ID&#x27;);
+  if (saved) { try { return SpreadsheetApp.openById(saved); } catch (e) {} }
+
+  const it = DriveApp.getFilesByName(CFG.CONTROL_SHEET_NAME);
+  let ss = null;
+  while (it.hasNext()) {
+    const f = it.next();
+    if (f.getMimeType() === MimeType.GOOGLE_SHEETS) { ss = SpreadsheetApp.openById(f.getId()); break; }
+  }
+  if (!ss) {
+    ss = SpreadsheetApp.create(CFG.CONTROL_SHEET_NAME);
+    const c = ss.getSheets()[0].setName(CFG.TAB_CONTROL);
+    c.getRange(&#x27;A1&#x27;).setValue(&#x27;لوحة تحكم مطبخ سمسم&#x27;).setFontWeight(&#x27;bold&#x27;).setFontSize(14);
+    const rows = [
+      [&#x27;التشغيل (علّم = شغال)&#x27;, true],
+      [&#x27;مفتاح Gemini المجاني&#x27;, &#x27;&#x27;],
+      [&#x27;ساعة النشر (بتوقيت القاهرة)&#x27;, CFG.DEFAULT_PUBLISH_HOUR],
+      [&#x27;الإيميل اللي توصله التقارير&#x27;, Session.getEffectiveUser().getEmail()],
+      [&#x27;اسم القناة المطلوب&#x27;, &#x27;مطبخ سمسم&#x27;],
+      [&#x27;الحالة&#x27;, &#x27;لسه متثبت&#x27;]
+    ];
+    c.getRange(2, 1, rows.length, 2).setValues(rows);
+    c.getRange(&#x27;B2&#x27;).insertCheckboxes();
+    c.setColumnWidth(1, 220);
+    c.setColumnWidth(2, 420);
+    ss.insertSheet(CFG.TAB_NEXT);
+    ss.insertSheet(CFG.TAB_LEARN);
+    ss.insertSheet(CFG.TAB_LOG).getRange(&#x27;A1:C1&#x27;).setValues([[&#x27;الوقت&#x27;, &#x27;النوع&#x27;, &#x27;التفاصيل&#x27;]]).setFontWeight(&#x27;bold&#x27;);
+  }
+  props.setProperty(&#x27;SHEET_ID&#x27;, ss.getId());
+  return ss;
+}
+
+function getControlSheet_() {
+  try { return getOrCreateControlSheet_(); } catch (e) { return null; }
+}
+
+function getFolder_(name) {
+  const it = DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : null;
+}
+
+function getOrCreateFolder_(name) {
+  return getFolder_(name) || DriveApp.createFolder(name);
+}
+
+function writeLearnTab_(text, retentionNote) {
+  const ss = getControlSheet_();
+  if (!ss) return;
+  const tab = ss.getSheetByName(CFG.TAB_LEARN);
+  tab.clear();
+  tab.getRange(&#x27;A1&#x27;).setValue(&#x27;صلّح إيه في الحلقة الجاية — &#x27; + new Date().toLocaleString(&#x27;ar-EG&#x27;)).setFontWeight(&#x27;bold&#x27;).setFontSize(13);
+  tab.getRange(&#x27;A2&#x27;).setValue(text);
+  tab.getRange(&#x27;A2&#x27;).setWrap(true);
+  tab.setColumnWidth(1, 700);
+  if (retentionNote) tab.getRange(&#x27;A4&#x27;).setValue(&#x27;تفاصيل الاحتفاظ: &#x27; + retentionNote);
+}
+
+/* ================== عدادات الحصة المجانية ================== */
+
+function resetCountersIfNewDay_() {
+  const today = todayStr_();
+  if (getProp_(&#x27;GEMINI_DAY&#x27;, &#x27;&#x27;) !== today) { setProp_(&#x27;GEMINI_DAY&#x27;, today); setProp_(&#x27;GEMINI_COUNT&#x27;, &#x27;0&#x27;); }
+  if (getProp_(&#x27;YT_DAY&#x27;, &#x27;&#x27;) !== today) { setProp_(&#x27;YT_DAY&#x27;, today); setProp_(&#x27;YT_COUNT&#x27;, &#x27;0&#x27;); }
+}
+
+function ytQuotaOk_(needed) {
+  return Number(getProp_(&#x27;YT_COUNT&#x27;, &#x27;0&#x27;)) + needed &lt;= CFG.YT_QUOTA_BUDGET;
+}
+
+function addYtUnits_(n) {
+  setProp_(&#x27;YT_COUNT&#x27;, String(Number(getProp_(&#x27;YT_COUNT&#x27;, &#x27;0&#x27;)) + n));
+}
+
+function isQuotaError_(e) {
+  return /quota|limit exceeded|403|429/i.test(String(e));
+}
+
+function stopForQuota_(msg) {
+  setStatus_(&#x27;واقف مؤقتًا: &#x27; + msg);
+  log_(&#x27;QUOTA&#x27;, msg);
+}
+
+function handleStepError_(step, e) {
+  const msg = String(e);
+  log_(&#x27;ERROR&#x27;, step + &#x27;: &#x27; + msg);
+  if (isQuotaError_(msg)) stopForQuota_(step + &#x27;: الحصة خلصت — هنحاول بكرة.&#x27;);
+  else setStatus_(step + &#x27;: في مشكلة، هنحاول تاني بكرة.&#x27;);
+}
+
+/* ================== أدوات صغيرة ================== */
+
+function setStatus_(msg) {
+  const ss = getControlSheet_();
+  if (ss) ss.getSheetByName(CFG.TAB_CONTROL).getRange(&#x27;B7&#x27;).setValue(msg);
+}
+
+function log_(type, details) {
+  const ss = getControlSheet_();
+  if (!ss) return;
+  const tab = ss.getSheetByName(CFG.TAB_LOG);
+  if (tab) tab.appendRow([new Date().toLocaleString(&#x27;ar-EG&#x27;), type, details]);
+}
+
+function sendMail_(ctx, subject, body) {
+  const to = ctx.email || getProp_(&#x27;OWNER_EMAIL&#x27;, &#x27;&#x27;);
+  if (to) GmailApp.sendEmail(to, subject, body);
+}
+
+function todayStr_() {
+  return Utilities.formatDate(new Date(), &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd&#x27;);
+}
+
+function daysAgoStr_(n) {
+  return Utilities.formatDate(new Date(Date.now() - n * 86400000), &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd&#x27;);
+}
+
+function getProp_(k, d) {
+  const v = PropertiesService.getScriptProperties().getProperty(k);
+  return v === null ? d : v;
+}
+
+function setProp_(k, v) {
+  PropertiesService.getScriptProperties().setProperty(k, v);
+}</textarea>
+    <button onclick="copyBox('codeBox', this)">انسخ الكود</button>
+    <p style="margin-top:8px;font-size:14px"><a href="Code-matbakh-sesem.gs" download style="color:#b45309">أو نزّل الملف</a></p>
+  </div>
+
+  <div class="card">
+    <h2>٢) appsscript.json</h2>
+    <textarea id="manifestBox" readonly>{
+  &quot;timeZone&quot;: &quot;Africa/Cairo&quot;,
+  &quot;exceptionLogging&quot;: &quot;STACKDRIVER&quot;,
+  &quot;runtimeVersion&quot;: &quot;V8&quot;,
+  &quot;oauthScopes&quot;: [
+    &quot;https://www.googleapis.com/auth/script.external_request&quot;,
+    &quot;https://www.googleapis.com/auth/script.scriptapp&quot;,
+    &quot;https://www.googleapis.com/auth/spreadsheets&quot;,
+    &quot;https://www.googleapis.com/auth/gmail.send&quot;,
+    &quot;https://www.googleapis.com/auth/drive&quot;,
+    &quot;https://www.googleapis.com/auth/youtube&quot;,
+    &quot;https://www.googleapis.com/auth/youtube.upload&quot;,
+    &quot;https://www.googleapis.com/auth/yt-analytics.readonly&quot;
+  ],
+  &quot;enabledAdvancedServices&quot;: [
+    {
+      &quot;userSymbol&quot;: &quot;YouTube&quot;,
+      &quot;serviceId&quot;: &quot;youtube&quot;,
+      &quot;version&quot;: &quot;v3&quot;
+    },
+    {
+      &quot;userSymbol&quot;: &quot;YouTubeAnalytics&quot;,
+      &quot;serviceId&quot;: &quot;youtubeAnalytics&quot;,
+      &quot;version&quot;: &quot;v2&quot;
+    }
+  ]
+}</textarea>
+    <button class="secondary" onclick="copyBox('manifestBox', this)">انسخ المانيفست</button>
+    <p style="margin-top:8px;font-size:14px"><a href="appsscript-matbakh-sesem.json" download style="color:#b45309">أو نزّل الملف</a></p>
+  </div>
+
+  <div class="card">
+    <h2>الشيت بعد التثبيت</h2>
+    <ul>
+      <li><b>التشغيل:</b> علّم الخانة = شغال، شيلها = واقف.</li>
+      <li><b>مفتاح Gemini:</b> من aistudio.google.com، مجاني.</li>
+      <li><b>ساعة النشر:</b> ١١ الصبح افتراضي (قبل الغدا).</li>
+      <li><b>الإيميل:</b> اللي توصله التقارير.</li>
+      <li><b>اسم القناة المطلوب:</b> مطبخ سمسم — ده اللي الحماية بتقارن بيه.</li>
+      <li><b>الحالة:</b> آخر حاجة حصلت.</li>
+      <li><b>تبويب «الحلقة الجاية»:</b> الحلقة اللي اتكتبت: المكونات، الخطوات، السكريبت.</li>
+      <li><b>تبويب «إصلاحات من التحليلات»:</b> إيه اللي نصلحه بناءً على أرقام آخر ٢٨ يوم.</li>
+      <li><b>تبويب «السجل»:</b> كل حاجة حصلت وامتى.</li>
+    </ul>
+  </div>
+
+  <footer>مطبخ سمسم - نظام القناة<br>مجاني بالكامل: مفيش سيرفر ولا اشتراك</footer>
+</div>
+<script>
+function copyBox(id, btn) {
+  var el = document.getElementById(id);
+  el.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  if (!ok && navigator.clipboard) {
+    navigator.clipboard.writeText(el.value).then(function(){ flash(btn); }, function(){ alert("مقدرتش أنسخ، دوس جوه الخانة واختار الكل ثم انسخ."); });
+    return;
+  }
+  flash(btn);
+}
+function flash(btn) {
+  var old = btn.textContent;
+  btn.textContent = "اتنسخ ✓";
+  setTimeout(function(){ btn.textContent = old; }, 1600);
+}
+</script>
+</body>
+</html>

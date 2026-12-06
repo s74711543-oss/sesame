@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#20124d">
+<title>تحدي الحساب — ألعاب سمسم</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:radial-gradient(circle at 50% 0%,#3b1d6e,#120a26 75%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:12px;gap:10px;overflow:hidden;user-select:none;touch-action:manipulation}
+header{width:100%;max-width:430px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.title{font-weight:900;font-size:16px}
+.stats{display:flex;gap:12px}
+.stats b{color:#ffd166}
+#bar{width:100%;max-width:430px;height:10px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}
+#barIn{height:100%;width:100%;background:linear-gradient(90deg,#ffd166,#ff8fab);transition:width .25s linear}
+.qbox{width:100%;max-width:430px;background:rgba(255,255,255,.09);border-radius:20px;padding:22px 16px;text-align:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.eq{font-size:clamp(34px,13vw,52px);font-weight:900;letter-spacing:1px;direction:ltr}
+.streak{font-size:13px;opacity:.8;margin-top:6px;height:18px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:430px}
+.opt{font:inherit;font-size:clamp(22px,7.5vw,30px);font-weight:900;padding:18px 0;border-radius:16px;background:#fff;color:#20124d;border:0;cursor:pointer;box-shadow:0 4px 0 #b9b3cc}
+.opt:active{transform:translateY(2px)}
+.opt.right{background:#2ecc71;color:#fff;box-shadow:0 4px 0 #27ae60}
+.opt.wrong{background:#e74c3c;color:#fff;box-shadow:0 4px 0 #c0392b}
+footer{width:100%;max-width:430px;display:flex;justify-content:space-between;font-size:12px;opacity:.75}
+footer a{color:#ffd166;text-decoration:none}
+#over{position:fixed;inset:0;background:rgba(10,5,22,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;z-index:9}
+#over.show{display:flex}
+#over h2{margin:0;font-size:26px;color:#ffd166}
+#over p{margin:0;font-size:16px;line-height:1.7}
+button.big{font:inherit;border:0;border-radius:12px;padding:12px 20px;background:#ffd166;color:#20124d;font-weight:900;cursor:pointer}
+.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffd166}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">⚡ تحدي الحساب</div>
+  <div class="stats"><span>صح <b id="score">0</b></span><span>أعلى <b id="best">0</b></span></div>
+</header>
+<div id="bar"><div id="barIn"></div></div>
+<div class="qbox">
+  <div class="eq" id="eq">٣ + ٤ = ؟</div>
+  <div class="streak" id="streak"></div>
+</div>
+<div class="opts" id="opts"></div>
+<footer><a href="../">← كل الألعاب</a><span>٦٠ ثانية… يلا</span></footer>
+
+<div id="over">
+  <h2 id="overTitle">خلصت الـ٦٠ ثانية</h2>
+  <p id="overMsg"></p>
+  <button class="big" id="again">العب تاني</button>
+  <button class="big ghost" id="share">تحدى صاحبك</button>
+</div>
+
+<script>
+(function(){
+  var eqEl = document.getElementById('eq'), optsEl = document.getElementById('opts');
+  var scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
+  var barIn = document.getElementById('barIn'), streakEl = document.getElementById('streak');
+  var over = document.getElementById('over'), overMsg = document.getElementById('overMsg');
+  var score = 0, streak = 0, timeLeft = 60, timer = null, answer = 0, locked = false;
+  var best = parseInt(localStorage.getItem('simsim_math_best') || '0', 10);
+  bestEl.textContent = best;
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+
+  function makeQuestion(){
+    var level = Math.min(3, Math.floor(score/8));
+    var a, b, op, res;
+    var r = Math.random();
+    if(level === 0){ a = 1+Math.floor(Math.random()*9); b = 1+Math.floor(Math.random()*9); op = r < 0.6 ? '+' : '-'; }
+    else if(level === 1){ a = 2+Math.floor(Math.random()*19); b = 2+Math.floor(Math.random()*19); op = r < 0.5 ? '+' : '-'; }
+    else if(level === 2){ a = 2+Math.floor(Math.random()*9); b = 2+Math.floor(Math.random()*9); op = r < 0.5 ? '×' : '+'; }
+    else { a = 3+Math.floor(Math.random()*12); b = 2+Math.floor(Math.random()*9); op = r < 0.6 ? '×' : '+'; }
+    if(op === '-' && b > a){ var t = a; a = b; b = t; }
+    res = op === '+' ? a+b : (op === '-' ? a-b : a*b);
+    answer = res;
+    eqEl.textContent = ar(a)+' '+op+' '+ar(b)+' = ؟';
+
+    var opts = [res];
+    while(opts.length < 4){
+      var delta = [1,-1,2,-2,3,-3,5,-5,10][Math.floor(Math.random()*9)];
+      var cand = res + delta;
+      if(cand < 0 || opts.indexOf(cand) !== -1) continue;
+      opts.push(cand);
+    }
+    opts.sort(function(){ return Math.random()-0.5; });
+    optsEl.innerHTML = '';
+    opts.forEach(function(v){
+      var b2 = document.createElement('button');
+      b2.className = 'opt';
+      b2.textContent = ar(v);
+      b2.addEventListener('click', function(){ pick(b2, v); });
+      optsEl.appendChild(b2);
+    });
+    locked = false;
+  }
+
+  function pick(btn, v){
+    if(locked) return;
+    if(v === answer){
+      locked = true;
+      btn.classList.add('right');
+      streak++;
+      score++;
+      scoreEl.textContent = ar(score);
+      streakEl.textContent = streak >= 3 ? '🔥 '+ar(streak)+' صح على التوالي' : '';
+      if(score > best){ best = score; bestEl.textContent = ar(best); localStorage.setItem('simsim_math_best', best); }
+      setTimeout(makeQuestion, 220);
+    } else {
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      streak = 0;
+      streakEl.textContent = 'غلط… ركّز';
+    }
+  }
+
+  function start(){
+    score = 0; streak = 0; timeLeft = 60;
+    scoreEl.textContent = '٠';
+    streakEl.textContent = '';
+    over.classList.remove('show');
+    barIn.style.width = '100%';
+    makeQuestion();
+    if(timer) clearInterval(timer);
+    timer = setInterval(function(){
+      timeLeft -= 0.25;
+      barIn.style.width = Math.max(0, (timeLeft/60)*100)+'%';
+      if(timeLeft <= 0) end();
+    }, 250);
+  }
+
+  function end(){
+    clearInterval(timer);
+    locked = true;
+    overMsg.innerHTML = 'حليت <b>'+ar(score)+'</b> مسألة صح في ٦٠ ثانية.<br>أعلى نتيجة ليك: <b>'+ar(best)+'</b>.';
+    over.classList.add('show');
+  }
+
+  document.getElementById('again').addEventListener('click', start);
+  document.getElementById('share').addEventListener('click', function(){
+    var text = 'حليت '+score+' مسألة حساب في ٦٠ ثانية في تحدي الحساب. تقدر تغلبني؟ ';
+    if(navigator.share){ navigator.share({text:text, url:location.href}).catch(function(){}); }
+    else { window.open('https://wa.me/?text='+encodeURIComponent(text+location.href), '_blank'); }
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4f46e5">
+<title>طبيب القناة — إنت فين من المونيتايز وإيه اللي واقفلك</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e4e7ee;--brand:#4f46e5;--good:#0f7b52;--ok:#2f7d32;--weak:#a86a00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:0 14px 56px;-webkit-text-size-adjust:100%}
+h1{font-size:24px;margin:18px 4px 4px}
+.sub{color:var(--muted);margin:0 4px 14px;font-size:15px}
+h2{font-size:18px;margin:26px 4px 8px}
+h3{font-size:16px;margin:18px 4px 6px}
+p{margin:8px 4px}
+a{color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 4px 4px}
+.chip{flex:1 1 auto;min-width:104px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:#eef0ff;border-color:#c7c9ff;color:#3b34c9;font-weight:700}
+.chip .badge{display:block;font-size:12px;color:var(--muted);font-weight:400}
+fieldset{border:0;padding:0;margin:0 0 4px}
+legend{font-weight:700;font-size:15px;color:#3b34c9;padding:0;margin:10px 4px 2px}
+label{display:block;margin:12px 4px 0;font-size:15px;font-weight:600}
+label .h{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+input{width:100%;margin-top:6px;padding:12px;font-size:17px;font-family:inherit;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus{outline:2px solid #c7c9ff;border-color:#a5a8ff}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.btn{display:block;width:100%;margin:16px 0 0;padding:14px;font-size:17px;font-weight:700;font-family:inherit;border:0;border-radius:14px;background:var(--brand);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid #c7c9ff;font-weight:600;font-size:15px;padding:11px;margin-top:10px}
+.btn.mini{width:auto;display:inline-block;padding:9px 14px;font-size:14px;margin:0 0 0 8px}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 4px}
+summary{font-weight:700;cursor:pointer;font-size:15px}
+details ol{padding-inline-start:20px;margin:8px 0 0;font-size:14px;color:#3d4457}
+details li{margin-bottom:6px}
+.score{display:flex;align-items:center;gap:14px}
+.score .n{font-size:34px;font-weight:800;line-height:1}
+.score .n small{font-size:14px;font-weight:400;color:var(--muted)}
+.bar{height:10px;border-radius:8px;background:#eceef5;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;border-radius:8px;background:var(--brand)}
+.bar.g>i{background:var(--good)}.bar.w>i{background:var(--weak)}.bar.b>i{background:var(--bad)}
+.verdict{font-size:16px;font-weight:600;margin:10px 0 0}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#3d4457;margin-top:6px}
+.kv b{font-weight:700;color:var(--ink)}
+.diag{border-inline-start:4px solid var(--line);padding:2px 12px 2px 0;margin:14px 0 0}
+.diag.bad{border-color:var(--bad)}.diag.weak{border-color:var(--weak)}.diag.ok{border-color:var(--ok)}.diag.good{border-color:var(--good)}
+.diag .t{font-weight:700;font-size:15px}
+.diag .w{font-size:14px;color:#3d4457;margin:4px 0}
+.diag ul{margin:6px 0 0;padding-inline-start:20px;font-size:14px}
+.diag li{margin-bottom:5px}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:#eef0ff;color:#3b34c9;margin-inline-start:6px;font-weight:600}
+.pill.bad{background:#fdeceb;color:var(--bad)}.pill.weak{background:#fdf3e3;color:var(--weak)}.pill.good{background:#e8f6ee;color:var(--good)}
+ol.top{padding-inline-start:22px;margin:6px 4px 0}
+ol.top li{margin-bottom:10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.note{font-size:13px;color:var(--muted);margin:8px 4px 0}
+.warn{background:#fff8e6;border:1px solid #f2dfae;border-radius:12px;padding:12px;font-size:14px;margin:10px 4px}
+footer{margin:26px 4px 0;font-size:14px;color:var(--muted)}
+.hide{display:none}
+</style>
+</head><body>
+
+<h1>طبيب القناة</h1>
+<p class="sub">انقل ٨ أرقام من YouTube Studio مرة في الأسبوع، ويطلعلك: إنت فين من المونيتايز، وإيه اللي واقفلك، وإيه أهم ٣ حاجات تعملها.</p>
+
+<h2>١. اختار القناة</h2>
+<div class="chips" id="chips"></div>
+<p class="note">كل قناة ليها أرقامها وسجلها لوحدها. الأرقام بتتحفظ على الموبايل ده بس.</p>
+
+<details>
+<summary>مش عارف تجيب الأرقام منين؟ افتح ده (دقيقتين)</summary>
+<ol>
+<li><b>المشتركون:</b> YouTube Studio ← الإحصاءات ← نظرة عامة، أو من صفحة القناة.</li>
+<li><b>مشتركين جداد:</b> الإحصاءات ← آخر ٢٨ يوم ← المشتركون (صافي التغيير).</li>
+<li><b>ساعات المشاهدة:</b> الإحصاءات ← آخر ٣٦٥ يوم ← ساعات المشاهدة. خد رقم الفيديوهات الطويلة. الشورتس مش بتتحسب في الـ٤٠٠٠ ساعة.</li>
+<li><b>مشاهدات الشورتس:</b> الإحصاءات ← آخر ٩٠ يوم ← نوع المحتوى: Shorts ← المشاهدات.</li>
+<li><b>مرات الظهور ونسبة النقر:</b> الإحصاءات ← الوصول (الانطباعات).</li>
+<li><b>متوسط مدة المشاهدة:</b> الإحصاءات ← التفاعل ← متوسط مدة المشاهدة.</li>
+<li><b>طول الفيديو:</b> مدة الفيديو نفسه بالثواني. دقيقة وربع = ٧٥.</li>
+<li><b>عدد الفيديوهات:</b> من صفحة المحتوى، عدّ اللي نزل آخر ٢٨ يوم.</li>
+</ol>
+</details>
+
+<h2>٢. الأرقام</h2>
+<form class="card" id="form" autocomplete="off">
+<fieldset>
+<legend>المشتركون</legend>
+<label>المشتركون دلوقتي
+<span class="h">الرقم اللي تحت اسم القناة</span>
+<input type="number" inputmode="numeric" id="subs" placeholder="مثال: 340"></label>
+<label>مشتركين جداد آخر ٢٨ يوم
+<span class="h">صافي التغيير. لو ناقص، اكتب 0</span>
+<input type="number" inputmode="numeric" id="newSubs" placeholder="مثال: 22"></label>
+</fieldset>
+
+<fieldset>
+<legend>المونيتايز</legend>
+<label>ساعات المشاهدة آخر ٣٦٥ يوم (فيديوهات طويلة)
+<span class="h">من غير الشورتس. لو مش متأكد اكتب أقرب رقم</span>
+<input type="number" inputmode="numeric" id="hours365" placeholder="مثال: 210"></label>
+<label>مشاهدات الشورتس آخر ٩٠ يوم
+<span class="h">آخر ٩٠ يوم بالظبط، مش ٣٦٥</span>
+<input type="number" inputmode="numeric" id="shorts90" placeholder="مثال: 41000"></label>
+</fieldset>
+
+<fieldset>
+<legend>آخر ٢٨ يوم</legend>
+<div class="row">
+<div>
+<label>مرات الظهور
+<input type="number" inputmode="numeric" id="impressions28" placeholder="21000"></label>
+</div>
+<div>
+<label>نسبة النقر %
+<input type="number" inputmode="decimal" step="0.1" id="ctr" placeholder="2.6"></label>
+</div>
+</div>
+<div class="row">
+<div>
+<label>متوسط المشاهدة (ثانية)
+<input type="number" inputmode="numeric" id="avgSec" placeholder="38"></label>
+</div>
+<div>
+<label>طول الفيديو (ثانية)
+<input type="number" inputmode="numeric" id="lenSec" placeholder="78"></label>
+</div>
+</div>
+<div class="row">
+<div>
+<label>المشاهدات
+<input type="number" inputmode="numeric" id="views28" placeholder="5200"></label>
+</div>
+<div>
+<label>فيديوهات نزلت
+<input type="number" inputmode="numeric" id="uploads28" placeholder="9"></label>
+</div>
+</div>
+</fieldset>
+
+<button class="btn" type="submit">احسب وأقولك إيه اللي واقفلك</button>
+<button class="btn ghost" type="button" id="demo">جرّب بأرقام تجريبية الأول</button>
+</form>
+
+<div id="out"></div>
+
+<div id="cmp"></div>
+
+<h2>٣. السجل</h2>
+<div class="card" id="hist"><p class="note">لسه مفيش أرقام محفوظة. أول ما تحسب مرة، السجل يبدأ.</p></div>
+
+<h2>٤. الحقيقة عن المونيتايز (بالأرقام)</h2>
+<div class="card">
+<p><b>المطلوب عشان تقدم على المونيتايز (YouTube Partner Program):</b></p>
+<ul style="padding-inline-start:20px;margin:6px 0">
+<li>١٠٠٠ مشترك <b>+</b> ٤٠٠٠ ساعة مشاهدة مؤهلة في آخر ١٢ شهر.</li>
+<li><b>أو</b> ١٠٠٠ مشترك <b>+</b> ١٠ مليون مشاهدة شورتس مؤهلة في آخر ٩٠ يوم.</li>
+</ul>
+<p class="note">المصدر: صفحة يوتيوب الرسمية عن شروط البرنامج — support.google.com/youtube/answer/72851 (اتقرأت ٦ ديسمبر ٢٠٢٦).</p>
+<div class="warn">
+<b>حاجتين بيغلطوا فيها كتير:</b>
+<ul style="padding-inline-start:20px;margin:6px 0">
+<li>ساعات مشاهدة الشورتس <b>مش</b> بتتحسب في الـ٤٠٠٠ ساعة.</li>
+<li>الفيديوهات الخاصة وغير المدرجة والمحذوفة وإعلاناتك <b>مش</b> بتتحسب.</li>
+</ul>
+</div>
+<p><b>وكمان لازم:</b> تحقق بخطوتين على حساب جوجل شغال، وحساب AdSense مربوط، ومفيش إنذارات على القناة، والبلد متاح فيها البرنامج (مصر متاحة). والمراجعة بعد ما توصل الأرقام بتاخد حوالي شهر، ومش مضمونة أوتوماتيك.</p>
+<p><b>من ١ فبراير ٢٠٢٧:</b> عشان تاخد نصيبك من أرباح الشورتس كل شهر، لازم يكون عندك ١٠ مليون مشاهدة شورتس مؤهلة في آخر ٩٠ يوم. (support.google.com/youtube/answer/12504220)</p>
+<p><b>الفلوس تقريبًا كام؟</b> دي تقديرات متداولة مش وعود: جمهوره في مصر بياخد حوالي ٠.٢٥ لـ ١.٥ دولار لكل ١٠٠٠ مشاهدة فيديو طويل (متوسط حوالي ٠.٦)، والشورتس حوالي ٠.٠١ دولار لكل ١٠٠٠ مشاهدة. المصدر: rpmzen.com/country/egypt (تقديرات، مش أرقام مضمونة).</p>
+<p><b>معنى ده بالنسبالك:</b> ١٠ مليون مشاهدة شورتس = طريق طويل جدًا. نفس الشغل بفيديوهات طويلة بيحتاج عشرات الآلاف من المشاهدات عشان يعدّي ٤٠٠٠ ساعة. الحسبة دي في النتيجة فوق بتتظبط على أرقامك إنت.</p>
+</div>
+
+<footer>
+<p>الأرقام والمفتاح مش بيتبعتوا لأي حد: كل حاجة بتتحفظ جوه المتصفح على الجهاز ده. الصفحة نفسها بتفتح من غير نت، بس محتاجة نت أول مرة تفتحها.</p>
+<p><a href="/sesame/tools/">← رجوع لكل حاجة عندي</a></p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var CH=[{id:'simsim',n:'عالم سمسم'},{id:'cooking',n:'مطبخ سمسم'},{id:'fruits',n:'فواكه بتتكلم'}];
+var KEYS=['subs','newSubs','hours365','shorts90','impressions28','ctr','avgSec','lenSec','views28','uploads28'];
+var STORE='doctor_v1';
+var S={cur:'simsim',ch:{}};
+
+function load(){
+  try{var o=JSON.parse(localStorage.getItem(STORE));if(o&&o.ch&&o.cur){S=o;}}catch(e){}
+  if(!S.ch[S.cur])S.ch[S.cur]={d:{},hist:[]};
+}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+function cs(id){id=id||S.cur;if(!S.ch[id])S.ch[id]={d:{},hist:[]};return S.ch[id];}
+function num(v){
+  if(v===null||v===undefined)return null;
+  var s=String(v).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);}).replace(/[,\u060C\s]/g,'');
+  if(s==='')return null;
+  var n=parseFloat(s);
+  return isFinite(n)?n:null;
+}
+function f(n,d){
+  if(n===null||n===undefined||!isFinite(n))return '—';
+  var x=(d===undefined?0:d);
+  return Number(n).toFixed(x).replace(/\.0+$/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
+function pct(n){return f(n,1)+'%';}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+
+function chName(id){for(var i=0;i<CH.length;i++)if(CH[i].id===id)return CH[i].n;return id;}
+
+function analyze(d){
+  var A={diags:[],score:100,fails:[]};
+  var ctr=d.ctr,pv=(d.avgSec!==null&&d.lenSec!==null&&d.lenSec>0)?(d.avgSec/d.lenSec*100):null,
+      up=d.uploads28,vw=d.views28,ns=d.newSubs;
+  function add(s,t,w,fx){A.diags.push({s:s,t:t,w:w,fx:fx});}
+
+  if(ctr!==null){
+    if(ctr<2){A.score-=25;add('bad','الصورة المصغرة مش بتوقف حد','نسبة النقر '+pct(ctr)+' والمعدل الطبيعي ٤–٦٪. يعني من كل ١٠٠ مرة الفيديو ظهر فيها، أقل من اتنين دوسوا عليه. الفيديو نفسه ممكن يبقى حلو ومحدش شافه.',['اكتب على الصورة ٣ كلمات كبيرة بس، مش جملة كاملة.','حاجة واحدة كبيرة وواضحة: وش أو شخصية أو الفاكهة نفسها. مفيش كولاج.','العنوان يقول الوعد مش الموضوع: «هيا نعرف الألوان» أقوى من «الألوان للأطفال».','غيّر الصورة المصغرة لفيديو قديم واحد وجرّب، وقارن نسبة النقر بعد أسبوع.']);}
+    else if(ctr<4){A.score-=12;add('weak','الصورة المصغرة شغالة بس ضعيفة','نسبة النقر '+pct(ctr)+'، والطبيعي ٤–٦٪. الفيديو بيظهر لناس كتير وبتعدي.',['قرّب الشخصية أكتر من الكادر، وخلي وشها واضح على شاشة الموبايل.','لو فيه كلام كتير على الصورة، شيله. ٣ كلمات حد أقصى.','جرّب خلفية لون واحد قوي بدل خلفية فيها تفاصيل.']);}
+    else if(ctr<6){add('ok','نسبة النقر في الطبيعي','نسبة النقر '+pct(ctr)+'. ده رقم صحي. لو عايز تزود المشاهدات، الزيادة تيجي من الفيديوهات نفسها والكم، مش من الصورة.',['سيب الصورة المصغرة على حالها دلوقتي، وركّز على الهوك وأول ٣ ثواني.']);}
+    else {A.score+=4;add('good','الصورة المصغرة بتشتغل','نسبة النقر '+pct(ctr)+'، وده أعلى من الطبيعي. الناس عايزة تدوس. المشكلة دلوقتي في اللي بيحصل بعد الدوس.',['خد بالك من أول ٥ ثواني: الناس جاية متحمسة، متخليهاش تزهق.']);}
+  } else { A.fails.push('نسبة النقر'); }
+
+  if(pv!==null){
+    if(pv<25){A.score-=25;add('bad','الناس بتمشي في أول الفيديو','متوسط المشاهدة '+f(d.avgSec)+' ثانية من '+f(d.lenSec)+' ثانية، يعني '+pct(pv)+' بس. الطبيعي ٤٠–٦٠٪.',['ابدأ بأحلى حاجة عندك في أول ٣ ثواني، وبعدين قول اسم القناة. مفيش مقدمة.','شيل أي سطر «أهلاً بيكم في قناة...» من أول الفيديو.','قصّر الفيديو: لو ٧٨ ثانية والناس بتقعد ٣٨، اعمل النسخة الجاية ٤٥ ثانية بنفس المحتوى.','حط سؤال أو مفاجأة في أول ثانية عشان الناس تستنى.']);}
+    else if(pv<40){A.score-=12;add('weak','الاحتفاظ متوسط','الناس بتشوف '+pct(pv)+' من الفيديو. الطبيعي ٤٠–٦٠٪. البداية مش وحشة، بس فيه حاجة بتخليهم يمشوا في النص.',['اقطع أي ٣ ثواني مفيش فيها حركة أو معلومة جديدة.','خلي كل مشهد فيه حاجة جديدة تحصل، مش صورة ثابتة بتتحرك.','حط أقوى معلومة في النص مش في الآخر.']);}
+    else if(pv<60){add('ok','الاحتفاظ في الطبيعي','الناس بتشوف '+pct(pv)+' من الفيديو. كويس. خلّي الفيديوهات الجديدة بنفس الطول ونفس الأسلوب.',['حاول تزوّد ثانية واحدة كل فيديو بدل ما تطوّل فجأة.']);}
+    else {A.score+=4;add('good','الناس بتكمّل الفيديو','الناس بتشوف '+pct(pv)+' من الفيديو، وده أحسن من الطبيعي. الشكل ده شغال، كرره.',['خد الفيديو ده كمرجع: نفس الإيقاع ونفس الطول في اللي بعده.']);}
+  } else { A.fails.push('متوسط المشاهدة وطول الفيديو'); }
+
+  if(up!==null){
+    if(up<4){A.score-=15;add('bad','بتنزل قليل','نزلت '+f(up)+' فيديو في ٢٨ يوم. القناة الجديدة محتاجة ٨–١٢ على الأقل عشان يوتيوب يفهم لمين يوريها.',['حدد ميعاد ثابت: شورت كل يوم + فيديو طويل كل يومين.','جهّز ٥ فيديوهات قبل ما تنزل أول واحد، عشان متقفش.']);}
+    else if(up<8){A.score-=7;add('weak','الكم لسه قليل','نزلت '+f(up)+' فيديو في ٢٨ يوم. الهدف ٨–١٢.',['زوّد شورت واحد كل يوم من نفس الفيديو الطويل بدل ما تعمل حاجة جديدة.']);}
+    else {add('ok','بتنزل بانتظام','نزلت '+f(up)+' فيديو في ٢٨ يوم. ده كفاية، والكم مش مشكلتك.',['متزوّدش الكم على حساب الجودة. الجودة هي اللي هتجيب المشاهدات.']);}
+  } else { A.fails.push('عدد الفيديوهات'); }
+
+  if(ns!==null&&vw!==null&&vw>0){
+    var conv=ns/vw*100;
+    if(conv<0.2){A.score-=10;add('bad','المشاهدين مش بيسيبوا اشتراك','من كل ١٠٠٠ مشاهدة، '+f(ns/vw*1000,1)+' بس اشتركوا. الطبيعي ٥ لكل ١٠٠٠ على الأقل.',['اطلب الاشتراك بصوت واضح مرة واحدة في النص، مش في الآخر.','اعمل سلسلة: «الحلقة الجاية عن كذا» عشان يرجعوا.','حط في آخر الفيديو شاشة فيها فيديو تاني لنفس الموضوع.']);}
+    else if(conv<0.5){A.score-=5;add('weak','الاشتراك ضعيف شوية','من كل ١٠٠٠ مشاهدة، '+f(ns/vw*1000,1)+' اشتركوا. الطبيعي ٥ وأكثر.',['قوي الوعد في أول ٥ ثواني: قولهم هيتعلموا إيه بالظبط.']);}
+    else {add('good','المشاهدين بيشتركوا','من كل ١٠٠٠ مشاهدة، '+f(ns/vw*1000,1)+' اشتركوا. ده كويس جدًا، معناها المحتوى عاجبهم.',['استغل ده: اطلب منهم تعليق أو رأي، والتفاعل بيرفع الفيديو.']);}
+  } else if(ns!==null&&(vw===null||vw===0)){ A.fails.push('المشاهدات'); }
+
+  if(d.shorts90!==null&&d.shorts90>500000&&(d.subs===null||d.subs<1000)){
+    add('weak','الشورتس بتتجري بسرعة ومحدش بيثبت','عندك '+f(d.shorts90)+' مشاهدة شورتس في ٩٠ يوم، والمشتركين لسه '+f(d.subs)+'. الشورتس بتوصل لناس كتير بس مش بتحوّلهم لمتابعين، ومش بتتحسب في الـ٤٠٠٠ ساعة.',['خلي الشورت جزء من سلسلة واحدة ليها شخصية ثابتة، مش فيديوهات منفصلة.','اعمل فيديو طويل لكل موضوع شورت ناجح، وحط اللينك في وصف الشورت.','في آخر كل شورت قول: «الحلقة الكاملة على القناة».']);
+  }
+
+  if(A.score>100)A.score=100;
+  if(A.score<0)A.score=0;
+  return A;
+}
+
+function mono(d){
+  var M={};
+  M.subsP=d.subs!==null?Math.min(100,d.subs/1000*100):0;
+  M.hoursP=d.hours365!==null?Math.min(100,d.hours365/4000*100):0;
+  M.shortsP=d.shorts90!==null?Math.min(100,d.shorts90/1e7*100):0;
+  M.subsLeft=d.subs!==null?Math.max(0,1000-d.subs):null;
+  M.hoursLeft=d.hours365!==null?Math.max(0,4000-d.hours365):null;
+  M.shortsLeft=d.shorts90!==null?Math.max(0,1e7-d.shorts90):null;
+  M.longRoute=Math.max(M.hoursP,0);
+  M.shortRoute=M.shortsP;
+  M.nearest=(M.longRoute>=M.shortRoute)?'long':'short';
+  if(d.avgSec!==null&&d.avgSec>0){
+    M.longViews=Math.round(14400000/d.avgSec);
+    M.mult=Math.round(1e7/M.longViews);
+  }
+  // pace
+  if(d.subs!==null&&d.subs>=1000){M.paceSubs='وصلت الـ١٠٠٠ مشترك. باقي الطريق التاني.';}
+  else if(d.subs!==null&&d.newSubs!==null&&d.newSubs>0){
+    var weeks=(1000-d.subs)/d.newSubs*4;
+    var dt=new Date(Date.now()+weeks*7*864e5);
+    M.paceSubs='بمعدلك الحالي ('+f(d.newSubs)+' مشترك كل ٢٨ يوم) توصل ١٠٠٠ مشترك بعد حوالي '+f(weeks,0)+' أسبوع، يعني حوالي '+dt.toLocaleDateString('ar-EG',{year:'numeric',month:'long'})+'.';
+  } else if(d.subs!==null){M.paceSubs='مفيش نمو مسجل الشهر ده، فمفيش إسقاط. أول حاجة تتصلح هي اللي تحت.';}
+  if(d.hours365!==null&&d.hours365<4000&&d.views28!==null&&d.avgSec!==null&&d.avgSec>0){
+    var mh=d.views28*d.avgSec/3600; // hours per 28 days
+    if(mh>0){var m=(4000-d.hours365)/mh;M.paceHours='بمعدل الشهر ده (حوالي '+f(mh,0)+' ساعة كل ٢٨ يوم، تقديري) الـ٤٠٠٠ ساعة تاخد حوالي '+f(m,0)+' شهر.';}
+  }
+  return M;
+}
+
+function verdict(score){
+  if(score>=80)return {t:'القناة سليمة. مشكلتك في الكم والتوزيع، مش في الجودة.',c:'g'};
+  if(score>=60)return {t:'في حاجة واحدة بتضيّع عليك نص الشغل. صلّحها قبل ما تزوّد فيديوهات.',c:''};
+  if(score>=40)return {t:'الأسس محتاجة تتظبط. لو زوّدت كمية على الشكل ده هتتعب على الفاضي.',c:'w'};
+  return {t:'بنبدأ من الأول: الصورة المصغرة والـ٣ ثواني الأولى. أي حاجة تانية دلوقتي مضيعة وقت.',c:'b'};
+}
+
+function render(){
+  var st=cs(),d=st.d,out=document.getElementById('out');
+  var hasAny=false;KEYS.forEach(function(k){if(d[k]!==null&&d[k]!==undefined)hasAny=true;});
+  if(!hasAny){out.innerHTML='';renderCmp();renderHist();return;}
+  var A=analyze(d),M=mono(d),V=verdict(A.score),name=chName(S.cur);
+
+  var h='';
+  h+='<h2>النتيجة — '+esc(name)+'</h2>';
+  h+='<div class="card"><div class="score"><div class="n">'+A.score+'<small>/100</small></div><div style="flex:1"><div class="bar '+V.c+'"><i style="width:'+A.score+'%"></i></div><div class="verdict">'+V.t+'</div></div></div></div>';
+
+  // monetization
+  h+='<div class="card"><h3 style="margin:0 0 4px">إنت فين من المونيتايز</h3>';
+  h+='<p class="note" style="margin:0 0 6px">الطريقين محتاجين ١٠٠٠ مشترك. واحد بياخد ساعات مشاهدة، والتاني بياخد مشاهدات شورتس.</p>';
+  h+='<div class="kv"><span>الطريق الأول: مشتركون</span><b>'+f(d.subs)+' / 1,000</b></div><div class="bar'+(M.subsP>=100?' g':'')+'"><i style="width:'+M.subsP+'%"></i></div>';
+  h+='<div class="kv"><span>ساعات مشاهدة (١٢ شهر)</span><b>'+f(d.hours365)+' / 4,000</b></div><div class="bar'+(M.hoursP>=100?' g':'')+'"><i style="width:'+M.hoursP+'%"></i></div>';
+  h+='<div class="kv"><span>الطريق التاني: مشاهدات شورتس (٩٠ يوم)</span><b>'+f(d.shorts90)+' / 10,000,000</b></div><div class="bar'+(M.shortsP>=100?' g':'')+'"><i style="width:'+M.shortsP+'%"></i></div>';
+
+  var miss=[];
+  if(M.subsLeft!==null&&M.subsLeft>0)miss.push(f(M.subsLeft)+' مشترك');
+  if(M.hoursLeft!==null&&M.hoursLeft>0)miss.push(f(M.hoursLeft)+' ساعة مشاهدة');
+  h+='<p style="margin-top:12px">'+(miss.length?('<b>ناقصك:</b> '+miss.join(' و')+' (للطريق الأول).'):'<b>وصلت أرقام الطريق الأول.</b>')+'</p>';
+  if(M.shortsLeft!==null&&M.shortsLeft>0)h+='<p>وللطريق التاني ناقصك <b>'+f(M.shortsLeft)+'</b> مشاهدة شورتس، يعني حوالي <b>'+f(M.shortsLeft/90,0)+'</b> مشاهدة شورتس كل يوم لمدة ٩٠ يوم.</p>';
+  if(M.longViews&&M.mult)h+='<p class="warn" style="margin:12px 0 0">بالأرقام دي، الـ١٠ مليون مشاهدة شورتس تعادل حوالي <b>'+f(M.mult)+' ضعف</b> الشغل المطلوب من الفيديوهات الطويلة. بمتوسط مشاهدة '+f(d.avgSec)+' ثانية، الـ٤٠٠٠ ساعة تتعمل بحوالي <b>'+f(M.longViews)+'</b> مشاهدة فيديو طويل.</p>';
+  h+='<p style="margin-top:10px"><b>الطريق الأقرب ليك:</b> '+(M.nearest==='long'?'الفيديوهات الطويلة. ركّز عليها.':'الشورتس (بس خد بالك: الطريق ده محتاج ملايين).')+'</p>';
+  if(M.paceSubs)h+='<p>'+M.paceSubs+'</p>';
+  if(M.paceHours)h+='<p>'+M.paceHours+'</p>';
+  h+='</div>';
+
+  // diagnosis
+  if(A.diags.length){
+    h+='<div class="card"><h3 style="margin:0">التشخيص</h3>';
+    A.diags.forEach(function(g){
+      var cls={bad:'bad',weak:'weak',ok:'ok',good:'good'}[g.s]||'';
+      var tag={bad:'مشكلة',weak:'ضعيف',ok:'طبيعي',good:'كويس'}[g.s]||'';
+      h+='<div class="diag '+cls+'"><div class="t">'+esc(g.t)+'<span class="pill '+cls+'">'+tag+'</span></div><div class="w">'+esc(g.w)+'</div>';
+      if(g.fx&&g.fx.length){h+='<ul>';g.fx.forEach(function(x){h+=('<li>'+esc(x)+'</li>');});h+='</ul>';}
+      h+='</div>';
+    });
+    h+='</div>';
+  }
+
+  // top 3
+  var probs=A.diags.filter(function(g){return g.s==='bad'||g.s==='weak';});
+  probs.sort(function(a,b){return (a.s==='bad'?0:1)-(b.s==='bad'?0:1);});
+  if(probs.length){
+    h+='<div class="card"><h3 style="margin:0">أهم ٣ حاجات تعملها الأسبوع ده</h3><ol class="top">';
+    probs.slice(0,3).forEach(function(g){
+      h+='<li><b>'+esc(g.t)+'.</b> '+esc((g.fx&&g.fx[0])||'')+'</li>';
+    });
+    h+='</ol><p class="note">لو عملت التلاتة دول ومحسبتش تاني بعد أسبوع، مش هتعرف لو نفعوا. ارجع هنا وحط الأرقام الجديدة.</p></div>';
+  } else {
+    h+='<div class="card"><p style="margin:0"><b>مفيش حاجة باينة تتصلح.</b> زوّد الكم شوية، وارجع حط الأرقام بعد أسبوعين.</p></div>';
+  }
+
+  // tools
+  h+='<div class="card"><h3 style="margin:0 0 6px">الأدوات اللي تساعدك</h3><p class="note" style="margin:0">'+
+     '<a href="/sesame/titles/">العناوين والثمبنيل</a> — لو المشكلة نسبة النقر.<br>'+
+     '<a href="/sesame/ideas/">أفكار وسكربتات</a> — لو المشكلة الاحتفاظ.<br>'+
+     '<a href="/sesame/shorts/">أداة الشورتس</a> — لو بتشتغل على الشورتس.<br>'+
+     '<a href="/sesame/plan/">خطة ٣٠ يوم</a> — لو مشكلتك إنك مش بتنزل بانتظام.</p></div>';
+
+  out.innerHTML=h;
+  renderCmp();renderHist();
+}
+
+function renderCmp(){
+  var el=document.getElementById('cmp'),rows=[];
+  CH.forEach(function(c){
+    var st=S.ch[c.id];if(!st||!st.d)return;
+    var any=false;KEYS.forEach(function(k){if(st.d[k]!==null&&st.d[k]!==undefined)any=true;});
+    if(!any)return;
+    var A=analyze(st.d),M=mono(st.d);
+    rows.push({n:c.n,score:A.score,near:Math.max(M.longRoute,M.shortRoute),route:M.nearest,subs:st.d.subs});
+  });
+  if(rows.length<2){el.innerHTML='';return;}
+  rows.sort(function(a,b){return b.score-a.score;});
+  var best=rows[0];
+  var h='<h2>أي قناة تدفعها؟</h2><div class="card"><table><tr><th>القناة</th><th>صحة</th><th>قربها من المونيتايز</th></tr>';
+  rows.forEach(function(r){h+='<tr><td>'+esc(r.n)+'</td><td>'+r.score+'</td><td>'+f(r.near,1)+'%</td></tr>';});
+  h+='</table><p style="margin:10px 0 0"><b>أدفع '+esc(best.n)+'.</b> أعلى صحة قناة عندك ('+best.score+'/100) وأقرب واحدة للفلوس. القنوات التانية كمّلها بنفس النظام بعدين، مش في نفس الوقت.</p></div>';
+  el.innerHTML=h;
+}
+
+function renderHist(){
+  var el=document.getElementById('hist'),st=cs(),hist=(st.hist||[]).slice(-6).reverse();
+  if(!hist.length){el.innerHTML='<p class="note">لسه مفيش أرقام محفوظة. أول ما تحسب مرة، السجل يبدأ.</p>';return;}
+  var h='<table><tr><th>التاريخ</th><th>مشتركين</th><th>مشاهدات ٢٨ يوم</th><th>نقر</th><th>مشاهدة</th></tr>';
+  hist.forEach(function(r){
+    var d=r.d;
+    h+='<tr><td>'+new Date(r.t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+'</td><td>'+f(d.subs)+'</td><td>'+f(d.views28)+'</td><td>'+(d.ctr!==null?pct(d.ctr):'—')+'</td><td>'+(d.avgSec!==null?f(d.avgSec)+'ث':'—')+'</td></tr>';
+  });
+  h+='</table>';
+  if(hist.length>1){
+    var a=hist[0].d,b=hist[1].d,dd=[];
+    if(a.subs!==null&&b.subs!==null&&a.subs!==b.subs)dd.push('المشتركين '+(a.subs>b.subs?'+':'')+f(a.subs-b.subs));
+    if(a.views28!==null&&b.views28!==null&&a.views28!==b.views28)dd.push('المشاهدات '+(a.views28>b.views28?'+':'')+f(a.views28-b.views28));
+    if(a.ctr!==null&&b.ctr!==null&&a.ctr!==b.ctr)dd.push('النقر '+(a.ctr>b.ctr?'+':'')+f(a.ctr-b.ctr,1)+' نقطة');
+    if(dd.length)h+='<p class="note">آخر مرة مقابل اللي قبلها: '+esc(dd.join(' · '))+'</p>';
+  }
+  h+='<button class="btn ghost mini" type="button" id="clr">امسح سجل القناة دي</button>';
+  el.innerHTML=h;
+  var c=document.getElementById('clr');
+  if(c)c.onclick=function(){if(confirm('تمسح سجل القناة دي؟')){cs().hist=[];save();renderHist();}};
+}
+
+function fillForm(){
+  var d=cs().d;
+  KEYS.forEach(function(k){
+    var el=document.getElementById(k);
+    if(el)el.value=(d[k]===null||d[k]===undefined)?'':d[k];
+  });
+}
+function readForm(){
+  var d={};
+  KEYS.forEach(function(k){var el=document.getElementById(k);d[k]=el?num(el.value):null;});
+  return d;
+}
+function renderChips(){
+  var el=document.getElementById('chips'),h='';
+  CH.forEach(function(c){
+    var st=S.ch[c.id],badge='لسه فاضية';
+    if(st&&st.d){
+      var any=false;KEYS.forEach(function(k){if(st.d[k]!==null&&st.d[k]!==undefined)any=true;});
+      if(any){var A=analyze(st.d);badge='صحة '+A.score+'/100';}
+    }
+    h+='<button class="chip" type="button" data-id="'+c.id+'" aria-pressed="'+(c.id===S.cur)+'">'+esc(c.n)+'<span class="badge">'+badge+'</span></button>';
+  });
+  el.innerHTML=h;
+  Array.prototype.forEach.call(el.querySelectorAll('.chip'),function(b){
+    b.onclick=function(){
+      S.cur=b.getAttribute('data-id');cs();save();renderChips();fillForm();render();
+    };
+  });
+}
+
+document.getElementById('form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var d=readForm(),st=cs();
+  st.d=d;
+  var last=(st.hist||[])[st.hist.length-1];
+  var same=last&&KEYS.every(function(k){return last.d[k]===d[k];});
+  if(!same){
+    st.hist=st.hist||[];
+    st.hist.push({t:Date.now(),d:JSON.parse(JSON.stringify(d))});
+    if(st.hist.length>20)st.hist=st.hist.slice(-20);
+  }
+  save();renderChips();render();
+  var y=document.getElementById('out');
+  if(y&&y.scrollIntoView)y.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+document.getElementById('demo').onclick=function(){
+  var demo={subs:340,newSubs:22,hours365:210,shorts90:41000,impressions28:21000,ctr:2.6,avgSec:38,lenSec:78,views28:5200,uploads28:9};
+  KEYS.forEach(function(k){var el=document.getElementById(k);if(el)el.value=demo[k];});
+  renderDemo(demo);
+};
+function renderDemo(d){
+  var keep=S.cur,st={d:d,hist:[]};
+  var real=S.ch[S.cur];S.ch[S.cur]=st;
+  var out=document.getElementById('out');
+  var banner='<div class="warn">ده <b>مثال</b> بأرقام على الشكل بتاعك، مش أرقام قناتك. مفيش حاجة اتحفظت. حط أرقامك إنت واضغط احسب.</div>';
+  render();
+  out.innerHTML=banner+out.innerHTML;
+  S.ch[keep]=real;S.cur=keep;
+  renderCmp();renderHist();
+  if(out.scrollIntoView)out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+load();cs();renderChips();fillForm();render();
+})();
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>رادار الترند | سيمزم</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#fff8ef;color:#2b2118;line-height:1.7}
+header{background:#e8590c;color:#fff;padding:18px 16px}h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:14px;opacity:.95}
+main{padding:14px;max-width:760px;margin:auto}select{width:100%;padding:10px;font-size:16px;border-radius:10px;border:1px solid #d9c4ad;background:#fff;margin-bottom:12px}
+.card{background:#fff;border:1px solid #efdcc6;border-radius:14px;padding:14px;margin:0 0 12px}.tag{display:inline-block;background:#ffe3cc;color:#a8420a;border-radius:8px;padding:1px 10px;font-size:13px;font-weight:600}
+.k{font-size:13px;color:#7a6652;margin-top:6px}.use{background:#fff3e6;border-radius:10px;padding:8px 10px;margin-top:8px}
+h2{font-size:18px;margin:22px 0 8px}ul{padding-inline-start:20px;margin:6px 0}a{color:#c2410c;word-break:break-word}.v{font-size:13px;margin:4px 0;border-bottom:1px dashed #eadbc8;padding-bottom:4px}.sg span{display:inline-block;background:#f1e7d9;border-radius:8px;padding:0 8px;margin:2px;font-size:13px}
+.warn{background:#fff0f0;border:1px solid #f0c4c4}.bad li{color:#8a2a2a}
+</style></head><body>
+<header><h1>رادار الترند اليومي</h1><p>إشارات حقيقية من يوتيوب وجوجل لمجالاتك. لا شيء منشور تلقائياً.</p></header>
+<main><select id="d" aria-label="اختار اليوم"></select><div id="out">جاري التحميل...</div></main>
+<script>
+const $=id=>document.getElementById(id),e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Number(n).toLocaleString("ar-EG");
+async function load(day){const r=await fetch("data/"+day+".json?"+Date.now());const d=await r.json();let h="";
+h+=`<p class="k">تقرير ${e(d.date)} (تم الجمع ${e(d.generated.slice(0,16).replace("T"," "))} UTC)</p>`;
+h+="<h2>توصيات اليوم</h2>";
+(d.picks||[]).forEach(p=>{h+=`<div class="card"><span class="tag">${e(p.niche)}</span><p>${e(p.signal)}</p><div class="use"><b>إزاي تستخدمه:</b> ${e(p.use)}</div><div class="k">المصدر: ${e(p.source)}<br>التحقق: ${e(p.verified)}</div></div>`});
+h+="<h2>الأسرع مشاهدة لكل مجال (آخر أسبوع)</h2>";
+Object.values(d.niches).forEach(n=>{h+=`<div class="card"><b>${e(n.name)}</b>`;n.rising_videos.slice(0,4).forEach(v=>{h+=`<div class="v"><a href="${e(v.url)}" target="_blank" rel="noopener">${e(v.title.slice(0,80))}</a><br><span class="k">${e(v.channel)} | ${fmt(v.views)} مشاهدة | من ${v.age_days<1?"أقل من يوم":fmt(v.age_days)+" يوم"} | ${fmt(v.per_day)} في اليوم</span></div>`});
+h+=`<div class="sg k" style="margin-top:8px">اقتراحات البحث:<br>${n.suggestions.slice(0,10).map(s=>"<span>"+e(s)+"</span>").join("")}</div></div>`});
+h+=`<h2>تريند جوجل مصر الآن</h2><div class="card">${(d.google_trends_eg||[]).map(t=>e(t.term)).join(" • ")}</div>`;
+h+=`<h2>ملاحظات</h2><div class="card warn"><ul>${(d.notes||[]).map(x=>"<li>"+e(x)+"</li>").join("")}</ul></div>`;
+if(d.reach)h+=`<h2>المصادر</h2><div class="card"><b>قرأته:</b><ul>${d.reach["قرأته"].map(x=>"<li>"+e(x)+"</li>").join("")}</ul><b>ما قدرتش أقرأه:</b><ul class="bad">${d.reach["ما قدرتش أقرأه"].map(x=>"<li>"+e(x)+"</li>").join("")}</ul></div>`;
+$("out").innerHTML=h}
+fetch("data/index.json?"+Date.now()).then(r=>r.json()).then(i=>{const s=$("d");i.dates.slice().reverse().forEach(x=>s.add(new Option(x,x)));s.onchange=()=>load(s.value);load(s.value)}).catch(x=>$("out").textContent="تعذر التحميل")
+</script></body></html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>صفحات بيع على واتساب</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f5f6fa;color:#1d2433;line-height:1.6;padding:0 14px 40px}
+h1{font-size:24px;margin:20px 4px 4px}.sub{color:#6b7385;margin:0 4px 10px;font-size:15px}h2{font-size:18px;margin:22px 4px 6px}
+.card{background:#fff;border:1px solid #e4e7ee;border-radius:14px;padding:12px 14px;margin:0 0 10px}
+label{display:block;font-size:14px;color:#4a5266;margin:8px 0 3px}input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #d5d9e3;border-radius:10px;background:#fff;color:inherit}textarea{min-height:90px}
+button,.btn{font-family:inherit;font-size:15px;padding:10px 14px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font-weight:700;margin:6px 0 0;margin-inline-end:6px;text-decoration:none;display:inline-block}
+button.g{background:#eef0ff;color:#3b34c9}button.r{background:#fdeceb;color:#b3261e}.row{display:flex;gap:8px}.row>*{flex:1}
+.note{font-size:13px;color:#6b7385;margin:8px 4px}.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:#eef0ff;color:#3b34c9;margin-inline-end:6px}
+pre{white-space:pre-wrap;word-break:break-word;background:#f0f2f8;border-radius:10px;padding:10px;font:inherit;font-size:14px;margin:6px 0}
+.ok{background:#e8f6ee;color:#0f7b52}.no{background:#fdeceb;color:#b3261e}.bar{height:10px;background:#e4e7ee;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#4f46e5;width:0}</style></head><body>
+<h1>صفحات بيع على واتساب</h1><p class="sub">رسالة عرض وأسئلة جاهزة ولينك طلب لأي منتج رقمي.</p>
+<div class="card"><label>اسم المنتج</label><input id="n" placeholder="كتاب تلوين الحيوانات"><label>السعر (جنيه)</label><input id="p" type="number" inputmode="decimal"><label>اللي جواه (سطر لكل نقطة)</label><textarea id="f"></textarea><label>رقم واتساب (بصيغة 20xxxxxxxxxx)</label><input id="w" inputmode="numeric" placeholder="20..."><button onclick="go()">اعمل رسائل ولينك</button></div><div id="o"></div>
+<p class="note">اللينك بيفتح واتساب برسالة جاهزة، والزبون هو اللي يبعتها. مفيش حاجة بتتبعت من هنا. لو المنتج هيتباع بفلوس، اتأكد الأول من قواعد المنصة.</p>
+<p class="note"><a href="../control/">← لوحة التحكم</a> · <a href="../tools/">كل حاجة عندي</a></p>
+<script>function go(){var n=document.getElementById('n').value.trim(),p=document.getElementById('p').value,f=document.getElementById('f').value.trim().split('\n').filter(Boolean),w=document.getElementById('w').value.replace(/\D/g,'');if(!n)return alert('اكتب اسم المنتج');
+var offer='*'+n+'*\n'+f.map(function(x){return '✔ '+x}).join('\n')+(p?'\nالسعر: '+p+' جنيه':'')+'\nلو مهتم ابعتلي «عايز» وأرد عليك.';
+var faq='س: اتسلم إزاي؟\nج: بتوصلك نسخة رقمية على واتساب.\n\nس: ينفع أطبعه؟\nج: أيوه، مقاس A4.\n\nس: الدفع إزاي؟\nج: هقولك الطرق المتاحة في الرد.';
+var msg=encodeURIComponent('أهلا، عايز '+n),lk=w?'https://wa.me/'+w+'?text='+msg:'(اكتب الرقم عشان يطلع اللينك)';
+document.getElementById('o').innerHTML='<div class="card"><b>رسالة العرض</b><pre id="a"></pre></div><div class="card"><b>أسئلة شائعة</b><pre id="b"></pre></div><div class="card"><b>لينك الطلب</b><pre id="c"></pre></div>';
+document.getElementById('a').textContent=offer;document.getElementById('b').textContent=faq;document.getElementById('c').textContent=lk;
+document.querySelectorAll('#o pre').forEach(function(q){var b=document.createElement('button');b.className='g';b.textContent='انسخ';b.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(q.textContent);b.textContent='اتنسخ ✓'};q.after(b)})}</script></body></html>

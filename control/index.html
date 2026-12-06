@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>لوحة التحكم</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f5f6fa;color:#1d2433;line-height:1.6;padding:0 14px 40px}
+h1{font-size:24px;margin:20px 4px 4px}.sub{color:#6b7385;margin:0 4px 10px;font-size:15px}h2{font-size:18px;margin:24px 4px 6px}
+.sum{display:flex;gap:8px;margin:8px 0}.sum div{flex:1;background:#fff;border:1px solid #e4e7ee;border-radius:12px;padding:10px;text-align:center;font-size:13px;color:#6b7385}.sum b{display:block;font-size:22px;color:#1d2433}
+.card{background:#fff;border:1px solid #e4e7ee;border-radius:14px;padding:12px 14px;margin:0 0 10px}.card a.t{font-size:17px;font-weight:700;color:#4f46e5;text-decoration:none}
+.card p{margin:4px 0 6px;color:#4a5266;font-size:14px}.tags span{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;margin-inline-end:6px;background:#eef0ff;color:#3b34c9}
+.tags .ok{background:#e8f6ee;color:#0f7b52}.tags .no{background:#fdeceb;color:#b3261e}.tags .wip{background:#fdf3e3;color:#a86a00}.tags .idea{background:#eceef5;color:#4a5266}
+.f{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.f button{font-family:inherit;font-size:14px;padding:8px 12px;border:1px solid #e4e7ee;background:#fff;border-radius:20px}.f button[aria-pressed=true]{background:#eef0ff;border-color:#c7c9ff;color:#3b34c9;font-weight:700}
+.big{display:block;background:#4f46e5;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:14px;font-weight:700;margin:12px 0}.note{font-size:13px;color:#6b7385;margin:6px 4px}</style></head><body>
+<h1>لوحة التحكم</h1><p class="sub">كل أنظمتك في مكان واحد. «بيفتح؟» بتتفحص دلوقتي من الصفحة نفسها، مش مكتوبة بإيدي.</p>
+<div class="sum"><div><b id="n1">–</b>جاهز</div><div><b id="n2">–</b>قيد البناء</div><div><b id="n3">–</b>أفكار</div></div>
+<a class="big" href="ideas.html">ترتيب الأنظمة اللي تستاهل تتبني</a>
+<div class="f" id="f"></div><div id="list"></div>
+<p class="note">«قيد البناء» و«فكرة» حالتهم بتتحدث لما نضيف النظام. الحالة الحقيقية للينكات بتتفحص كل مرة تفتح الصفحة. <a href="../tools/">رجوع لكل حاجة عندي</a></p>
+<script>
+var S=[
+{n:'طبيب القناة',d:'أرقامك من يوتيوب: إنت فين من المونيتايز وإيه اللي واقفلك.',u:'/sesame/doctor/',g:'متابعة',s:'ok'},
+{n:'شغلي على الـAI',d:'كل أنظمتك وتطبيقاتك وحالتها وحدودها المجانية.',u:'/sesame/tracker/',g:'متابعة',s:'ok'},
+{n:'سيمزم',d:'بتسأل وهو يختار أحسن موديل مجاني ويجاوب.',u:'/sesame/',g:'أدوات',s:'ok'},
+{n:'العناوين والثمبنيل',d:'١٠ عناوين ونص ثمبنيل وهوك لأي فيديو.',u:'/sesame/titles/',g:'أدوات',s:'ok'},
+{n:'أداة الشورتس',d:'أفكار وسكربتات شورتس.',u:'/sesame/shorts/',g:'أدوات',s:'ok'},
+{n:'ردود الكومنتات',d:'ردود جاهزة على المتابعين.',u:'/sesame/comments/',g:'أدوات',s:'ok'},
+{n:'فيديو واحد، تلات بوستات',d:'حوّل فيديو لتلات بوستات.',u:'/sesame/repurpose/',g:'أدوات',s:'ok'},
+{n:'أفكار وسكربتات عالم سمسم',d:'عشر أفكار وسكربت كامل.',u:'/sesame/ideas/',g:'عالم سمسم',s:'ok'},
+{n:'خطة ٣٠ يوم',d:'موضوع لكل يوم لعالم سمسم.',u:'/sesame/plan/',g:'عالم سمسم',s:'ok'},
+{n:'مطبخ سمسم',d:'باك قناة الطبخ: دليل وخطة ٦٠ يوم وأدوات.',u:'/sesame/cooking/',g:'قنوات',s:'ok'},
+{n:'فواكه بتتكلم',d:'١٤ شخصية وخطة ٦٠ حلقة وأدوات.',u:'/sesame/fruits/',g:'قنوات',s:'ok'},
+{n:'نظام القناة',d:'صفحة نظام الرفع والجدولة.',u:'/sesame/system/',g:'قنوات',s:'ok'},
+{n:'مصنع الصفحات',d:'بيبني صفحات ويب جاهزة.',u:'/sesame/pagemaker.html',g:'مصانع',s:'ok'},
+{n:'مصنع التطبيقات',d:'بيبني تطبيق يتفتح من لينك.',u:'/sesame/factory/',g:'مصانع',s:'ok'},
+{n:'أمازون مصر',d:'قايمة تجهيز وحاسبة ربح.',u:'/sesame/amazon/',g:'بيع',s:'ok'},
+{n:'الألعاب',d:'معركة الفرق، نجم الكورة، جري لا نهائي.',u:'/sesame/games/',g:'ألعاب',s:'ok'},
+{n:'ألعاب جديدة صغيرة',d:'ذاكرة الحيوانات، 2048، الثعبان وغيرها. اتبنت وبتنتظر النشر.',u:'',g:'ألعاب',s:'wip'},
+{n:'كتاب تلوين كل يوم',d:'كتاب جاهز للطباعة كل يوم في طابور تراجعه. النشر على KDP لما الحساب يتفعل.',u:'',g:'بيع',s:'wip'},
+{n:'رادار الترند',d:'تقرير يومي بالترند تدخله على سيستم المحتوى.',u:'',g:'متابعة',s:'idea'},
+{n:'لوحة حلقة النهاردة',d:'صفحة واحدة بتقولك إيه اللي يتعمل النهاردة لكل قناة.',u:'',g:'متابعة',s:'idea'}];
+var L={ok:'جاهز',wip:'قيد البناء',idea:'فكرة'},cur='الكل',res={};
+function draw(){var h='';S.forEach(function(x,i){if(cur!=='الكل'&&x.g!==cur)return;var c=res[i];
+h+='<div class="card">'+(x.u?'<a class="t" href="'+x.u+'">'+x.n+'</a>':'<span class="t" style="font-size:17px;font-weight:700">'+x.n+'</span>')+'<p>'+x.d+'</p><div class="tags"><span class="'+x.s+'">'+L[x.s]+'</span><span>'+x.g+'</span>'+(x.u?(c===undefined?'<span>بيتفحص...</span>':c?'<span class="ok">بيفتح ✓</span>':'<span class="no">مش بيفتح ✗</span>'):'')+'</div></div>'});
+document.getElementById('list').innerHTML=h;
+['ok','wip','idea'].forEach(function(k,j){document.getElementById('n'+(j+1)).textContent=S.filter(function(x){return x.s===k}).length})}
+function chips(){var g=['الكل'];S.forEach(function(x){if(g.indexOf(x.g)<0)g.push(x.g)});var f=document.getElementById('f');f.innerHTML='';
+g.forEach(function(t){var b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',t===cur);b.onclick=function(){cur=t;chips();draw()};f.appendChild(b)})}
+S.forEach(function(x,i){if(!x.u)return;fetch(x.u,{cache:'no-store'}).then(function(r){res[i]=r.ok;draw()}).catch(function(){res[i]=false;draw()})});
+chips();draw();
+</script></body></html>

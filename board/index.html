@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>لوحة حلقة النهاردة</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f5f6fa;color:#1d2433;line-height:1.6;padding:0 14px 40px}
+h1{font-size:24px;margin:20px 4px 4px}.sub{color:#6b7385;margin:0 4px 10px;font-size:15px}h2{font-size:18px;margin:22px 4px 6px}
+.card{background:#fff;border:1px solid #e4e7ee;border-radius:14px;padding:12px 14px;margin:0 0 10px}
+label{display:block;font-size:14px;color:#4a5266;margin:8px 0 3px}input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #d5d9e3;border-radius:10px;background:#fff;color:inherit}textarea{min-height:90px}
+button,.btn{font-family:inherit;font-size:15px;padding:10px 14px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font-weight:700;margin:6px 0 0;margin-inline-end:6px;text-decoration:none;display:inline-block}
+button.g{background:#eef0ff;color:#3b34c9}button.r{background:#fdeceb;color:#b3261e}.row{display:flex;gap:8px}.row>*{flex:1}
+.note{font-size:13px;color:#6b7385;margin:8px 4px}.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:#eef0ff;color:#3b34c9;margin-inline-end:6px}
+pre{white-space:pre-wrap;word-break:break-word;background:#f0f2f8;border-radius:10px;padding:10px;font:inherit;font-size:14px;margin:6px 0}
+.ok{background:#e8f6ee;color:#0f7b52}.no{background:#fdeceb;color:#b3261e}.bar{height:10px;background:#e4e7ee;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#4f46e5;width:0}</style></head><body>
+<h1>لوحة حلقة النهاردة</h1><p class="sub">إيه اللي يتعمل النهاردة لكل قناة، وعلّم اللي خلص.</p>
+<div class="card"><label>التاريخ</label><input type="date" id="d"><div class="bar" style="margin-top:10px"><i id="pb"></i></div><p class="note" id="pt"></p></div><div id="ch"></div>
+<button class="g" onclick="cp()">انسخ ملخص النهاردة</button><p class="note">اللي تعلّمه بيتحفظ على تليفونك لكل يوم لوحده. مفيش حاجة بتتنشر من هنا.</p>
+<p class="note"><a href="../control/">← لوحة التحكم</a> · <a href="../tools/">كل حاجة عندي</a></p>
+<script>var C=[{n:'عالم سمسم',s:['اختار موضوع النهاردة من خطة ٣٠ يوم','سكربت بالمصري (٦٠–٩٠ ثانية)','توليد المشاهد والصوت','تجميع الفيديو وفحصه (صوت، كلام مكتوب، مفيش حقوق)','ثمبنيل وعنوان ووصف بمصادر الصور','علّم «للأطفال» وجدول النشر','قص شورت من الفيديو وحطله لينك الطويل']},
+{n:'مطبخ سمسم',s:['اختار وصفة النهاردة','سكربت وقائمة مقادير','لقطات وصوت','تجميع وفحص','عنوان ووصف ووسوم','جدولة النشر']},
+{n:'فواكه بتتكلم',s:['اختار الشخصية والحلقة من خطة ٦٠ حلقة','سكربت حواري قصير','صور وصوت لكل شخصية','تجميع وفحص','عنوان ووصف ووسوم','جدولة النشر']}];
+var d=document.getElementById('d');d.value=new Date().toISOString().slice(0,10);
+function K(){return 'board-'+d.value}function ld(){try{return JSON.parse(localStorage.getItem(K())||'{}')}catch(e){return{}}}
+function sv(o){localStorage.setItem(K(),JSON.stringify(o))}
+function draw(){var o=ld(),h='',t=0,dn=0;C.forEach(function(c,i){var top=(o['t'+i]||'');h+='<div class="card"><b>'+c.n+'</b><label>موضوع النهاردة</label><input data-t="'+i+'" value="'+top.replace(/"/g,'&quot;')+'" placeholder="مثال: الألوان">';
+c.s.forEach(function(s,j){var k=i+'_'+j,on=o[k];t++;if(on)dn++;h+='<label style="display:flex;gap:10px;align-items:center;color:#1d2433;font-size:15px"><input type="checkbox" style="width:22px;height:22px" data-k="'+k+'"'+(on?' checked':'')+'>'+s+'</label>'});h+='</div>'});
+document.getElementById('ch').innerHTML=h;document.getElementById('pb').style.width=(dn/t*100)+'%';document.getElementById('pt').textContent=dn+' من '+t+' خلصوا';
+document.querySelectorAll('[data-k]').forEach(function(e){e.onchange=function(){var o=ld();o[e.dataset.k]=e.checked;sv(o);draw()}});
+document.querySelectorAll('[data-t]').forEach(function(e){e.onchange=function(){var o=ld();o['t'+e.dataset.t]=e.value;sv(o);draw()}})}
+function cp(){var o=ld(),r='لوحة '+d.value+'\n';C.forEach(function(c,i){var n=0;c.s.forEach(function(s,j){if(o[i+'_'+j])n++});r+=c.n+(o['t'+i]?' ('+o['t'+i]+')':'')+': '+n+'/'+c.s.length+'\n'});
+if(navigator.clipboard)navigator.clipboard.writeText(r);alert(r)}
+d.onchange=draw;draw();</script></body></html>

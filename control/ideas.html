@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>الأنظمة اللي تستاهل تتبني</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f5f6fa;color:#1d2433;line-height:1.7;padding:0 14px 40px}
+h1{font-size:24px;margin:20px 4px 4px}.sub{color:#6b7385;margin:0 4px 12px;font-size:15px}
+.card{background:#fff;border:1px solid #e4e7ee;border-radius:14px;padding:12px 14px;margin:0 0 10px;display:flex;gap:12px}
+.n{font-size:22px;font-weight:800;color:#4f46e5;min-width:30px}.card b{font-size:16px}.card p{margin:2px 0;font-size:14px;color:#4a5266}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:#eceef5;color:#4a5266}.tag.ok{background:#e8f6ee;color:#0f7b52}.tag.wip{background:#fdf3e3;color:#a86a00}
+.note{font-size:13px;color:#6b7385;margin:10px 4px}a{color:#4f46e5}</style></head><body>
+<h1>الأنظمة اللي تستاهل تتبني</h1><p class="sub">مرتبة من الأهم. الترتيب بيعتمد على: بيوفر كام ساعة أو بيجيب فلوس، وبيتبني في يوم أو اتنين.</p>
+<div id="l"></div>
+<p class="note">الترتيب رأينا مش حقيقة ثابتة. أي رقم دخل جاي مش مضمون: الفلوس من يوتيوب محتاجة مونيتايز الأول، وKDP محتاج حساب متفعل.</p>
+<p class="note"><a href="./">← لوحة التحكم</a></p>
+<script>
+var I=[
+['طبيب القناة','بيعوض التخمين: يقولك إيه اللي واقف المونيتايز.','ok'],
+['كتاب تلوين كل يوم (طابور مراجعة)','بيعوض ساعات تصميم كل كتاب. أقرب نظام للدخل المباشر لما KDP يتفعل.','wip'],
+['لوحة حلقة النهاردة','بتعوض سؤال «أعمل إيه النهاردة؟» لكل قناة من خططك الجاهزة.',''],
+['رادار الترند اليومي','بيعوض التصفح اليدوي على السوشيال، ويدخّل الأفكار على السكربتات.',''],
+['تقويم نشر موحد للقنوات التلاتة','بيعوض الخلط بين مواعيد النشر ويمنع الفراغات.',''],
+['مصنع أوراق نشاط للأطفال PDF','بيحوّل دروس عالم سمسم لمنتج يتباع على KDP وكمان بيرفع المشاهدات.',''],
+['مولّد وصف ووسوم ومصادر','بيعوض كتابة الوصف وكتلة المصادر لكل فيديو ويقلل الأغلاط.',''],
+['متتبع الدخل والمصروفات بالجنيه','بيعوض الحساب اليدوي ويجهزك لتقرير AdSense.',''],
+['ألعاب صغيرة ببوابة واحدة','تجذب زوار للقنوات. دخلها قليل ومحتاج إعلانات، فمش أولوية.','wip'],
+['صفحات بيع على واتساب','بتعوض الرد على نفس الأسئلة لو بدأت تبيع منتجات رقمية.','']];
+var h='';I.forEach(function(x,i){h+='<div class="card"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><p>'+x[1]+'</p>'+(x[2]?'<span class="tag '+x[2]+'">'+(x[2]==='ok'?'اتبنى':'قيد البناء')+'</span>':'<span class="tag">فكرة</span>')+'</div></div>'});
+document.getElementById('l').innerHTML=h;
+</script></body></html>

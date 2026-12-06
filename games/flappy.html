@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#87ceeb">
+<title>الطير — ألعاب سمسم</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:linear-gradient(#7ec8e3,#c9f0ff 60%,#e8fbe8);color:#123;display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px;overflow:hidden;user-select:none;touch-action:none}
+header{width:100%;max-width:430px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.title{font-weight:900;font-size:16px}
+.stats{display:flex;gap:12px}
+.stats b{color:#e8590c}
+.wrap{position:relative;width:100%;max-width:430px;flex:1;display:flex;align-items:center;justify-content:center}
+canvas{border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:block;touch-action:none;background:#bde9ff}
+#over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:rgba(255,255,255,.9);border-radius:16px}
+#over.show{display:flex}
+#over h2{margin:0;font-size:24px;color:#e8590c}
+#over p{margin:0;font-size:15px;line-height:1.6;color:#123}
+button{font:inherit;border:0;border-radius:12px;padding:10px 18px;background:#e8590c;color:#fff;font-weight:900;cursor:pointer}
+footer{width:100%;max-width:430px;display:flex;justify-content:space-between;font-size:12px;color:#3b5a6b}
+footer a{color:#e8590c;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">🐤 الطير</div>
+  <div class="stats"><span>عدّيت <b id="score">0</b></span><span>الأفضل <b id="best">0</b></span></div>
+</header>
+<div class="wrap">
+  <canvas id="cv"></canvas>
+  <div id="over"><h2 id="overTitle">خبطت</h2><p id="overMsg"></p><button id="again">العب تاني</button></div>
+</div>
+<footer><a href="../">← كل الألعاب</a><span>اضغط في أي مكان عشان تطير</span></footer>
+
+<script>
+(function(){
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
+  var over = document.getElementById('over'), overTitle = document.getElementById('overTitle'), overMsg = document.getElementById('overMsg');
+  var W = 360, H = 520, dpr = 1;
+  var bird, pipes, score, frames, raf, running, best;
+  best = parseInt(localStorage.getItem('simsim_flappy_best') || '0', 10);
+  bestEl.textContent = best;
+
+  function resize(){
+    var wrap = cv.parentElement;
+    var scale = Math.min(wrap.clientWidth / W, wrap.clientHeight / H);
+    dpr = window.devicePixelRatio || 1;
+    cv.style.width = (W*scale)+'px';
+    cv.style.height = (H*scale)+'px';
+    cv.width = W*dpr; cv.height = H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+
+  function reset(){
+    bird = {x:80, y:H/2, v:0, r:14};
+    pipes = [];
+    score = 0; frames = 0; running = true;
+    scoreEl.textContent = '0';
+    over.classList.remove('show');
+    if(raf) cancelAnimationFrame(raf);
+    loop();
+  }
+
+  function flap(){
+    if(!running) return;
+    bird.v = -5.6;
+  }
+
+  function spawn(){
+    var gap = 150, top = 60 + Math.random()*(H - 260 - gap);
+    pipes.push({x:W, top:top, gap:gap, w:62, passed:false});
+  }
+
+  function loop(){
+    if(!running) return;
+    frames++;
+    if(frames % 95 === 0) spawn();
+
+    bird.v += 0.34;
+    bird.y += bird.v;
+    if(bird.y + bird.r > H - 40){ bird.y = H - 40 - bird.r; die(); }
+    if(bird.y - bird.r < 0){ bird.y = bird.r; bird.v = 0; }
+
+    pipes.forEach(function(p){ p.x -= 2.6; });
+    pipes = pipes.filter(function(p){ return p.x + p.w > -10; });
+
+    for(var i=0;i<pipes.length;i++){
+      var p = pipes[i];
+      if(bird.x + bird.r > p.x && bird.x - bird.r < p.x + p.w){
+        if(bird.y - bird.r < p.top || bird.y + bird.r > p.top + p.gap){ die(); }
+      }
+      if(!p.passed && p.x + p.w < bird.x - bird.r){
+        p.passed = true; score++;
+        scoreEl.textContent = score;
+        if(score > best){ best = score; bestEl.textContent = best; localStorage.setItem('simsim_flappy_best', best); }
+      }
+    }
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function die(){
+    if(!running) return;
+    running = false;
+    cancelAnimationFrame(raf);
+    overTitle.textContent = 'خبطت!';
+    overMsg.innerHTML = 'عدّيت <b>'+score+'</b> أنبوبة.<br>أحسن رقم ليك: <b>'+best+'</b>.';
+    over.classList.add('show');
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // sky
+    var g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#9fdcf5'); g.addColorStop(.7,'#d8f3ff'); g.addColorStop(1,'#eafbe7');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    // clouds
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    [[60,90,30],[250,60,22],[180,170,26],[300,240,20]].forEach(function(c){
+      ctx.beginPath(); ctx.arc(c[0],c[1],c[2],0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(c[0]+c[2]*0.8,c[1]+4,c[2]*0.7,0,Math.PI*2); ctx.fill();
+    });
+    // ground
+    ctx.fillStyle = '#8bd17c'; ctx.fillRect(0,H-40,W,40);
+    ctx.fillStyle = '#6cbf5d'; ctx.fillRect(0,H-40,W,8);
+
+    if(pipes){
+      pipes.forEach(function(p){
+        ctx.fillStyle = '#3aa655';
+        ctx.fillRect(p.x,0,p.w,p.top);
+        ctx.fillRect(p.x,p.top+p.gap,p.w,H-40-(p.top+p.gap));
+        ctx.fillStyle = '#2f8c47';
+        ctx.fillRect(p.x-4,p.top-18,p.w+8,18);
+        ctx.fillRect(p.x-4,p.top+p.gap,p.w+8,18);
+      });
+    }
+    if(bird){
+      ctx.save();
+      ctx.translate(bird.x, bird.y);
+      ctx.rotate(Math.max(-0.5, Math.min(0.9, bird.v/12)));
+      ctx.fillStyle = '#ffd43b';
+      ctx.beginPath(); ctx.ellipse(0,0,bird.r+3,bird.r,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#f59f00';
+      ctx.beginPath(); ctx.moveTo(bird.r+2,-2); ctx.lineTo(bird.r+12,2); ctx.lineTo(bird.r+2,6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(4,-4,5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#222';
+      ctx.beginPath(); ctx.arc(6,-4,2.4,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function press(e){ e.preventDefault(); if(running) flap(); else reset(); }
+  cv.addEventListener('touchstart', press, {passive:false});
+  cv.addEventListener('mousedown', press);
+  document.addEventListener('keydown', function(e){ if(e.key===' '){ e.preventDefault(); if(running) flap(); else reset(); } });
+  document.getElementById('again').addEventListener('click', function(e){ e.stopPropagation(); reset(); });
+  window.addEventListener('resize', resize);
+  resize(); reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>أفكار وسكربت كامل - مطبخ سمسم</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body { background: linear-gradient(165deg, #fff7ed 0%, #fef3c7 45%, #f1f8e9 100%); min-height: 100vh; padding: 14px; color: #2f2a26; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header { padding: 10px 0 4px; }
+  header .back { display: inline-block; text-decoration: none; color: #8a6a52; font-size: 14px; background: #fff; border: 1px solid #f0e2d2; padding: 6px 12px; border-radius: 999px; margin-bottom: 12px; }
+  header h1 { font-size: 24px; color: #b45309; line-height: 1.35; }
+  header p { color: #7a6a5c; font-size: 14px; margin-top: 6px; line-height: 1.7; }
+  .card { background: #fff; border-radius: 18px; padding: 16px; margin: 12px 0; box-shadow: 0 4px 14px rgba(120,80,30,0.07); }
+  .card h2 { font-size: 17px; color: #4d7c0f; margin-bottom: 10px; }
+  .hint { font-size: 13px; color: #8a8078; margin-bottom: 8px; line-height: 1.75; }
+  label.lbl { display: block; font-size: 14px; color: #6b5f55; margin: 10px 0 6px; font-weight: bold; }
+  input[type=text], input[type=password], textarea, select {
+    width: 100%; padding: 13px; border: 2px solid #eee4d8; border-radius: 12px; font-size: 16px; margin-bottom: 8px; background: #fdfbf8; color: #2f2a26;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: #b45309; background: #fff; }
+  textarea { min-height: 100px; resize: vertical; line-height: 1.8; }
+  button { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 17px; font-weight: bold; cursor: pointer; background: #b45309; color: #fff; }
+  button:active { transform: scale(0.99); }
+  button.secondary { background: #4d7c0f; }
+  button.small { width: auto; padding: 7px 14px; font-size: 13px; border-radius: 9px; }
+  button.ghost { background: #f3ede6; color: #6b5f55; }
+  .saved-key { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .saved-key span { color: #2b8a3e; font-weight: bold; font-size: 15px; }
+  .hidden { display: none; }
+  .result-item { background: #fffaf3; border: 1px solid #f4e8d8; border-radius: 12px; padding: 11px 13px; margin-bottom: 9px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .result-item p { font-size: 15.5px; line-height: 1.8; flex: 1; }
+  .num { background: #b45309; color: #fff; border-radius: 50%; min-width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; margin-left: 6px; }
+  .hook-box { background: #fff4e6; border: 2px dashed #f08c00; border-radius: 12px; padding: 13px; font-size: 16.5px; line-height: 1.9; }
+  .thumb-box { background: #eef6e4; border-radius: 12px; padding: 12px; font-size: 19px; font-weight: bold; text-align: center; margin-bottom: 10px; color: #3f6212; }
+  .msg { text-align: center; padding: 13px; font-size: 15px; border-radius: 12px; margin: 10px 0; line-height: 1.8; }
+  .msg.error { background: #ffe3e3; color: #c92a2a; }
+  .msg.loading { background: #fff3e0; color: #b45309; }
+  .section-title { font-size: 16px; font-weight: bold; color: #b45309; margin: 0 0 10px; }
+  .part { background: #fdfbf8; border: 1px solid #f0e6d9; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .part b { display: block; color: #4d7c0f; font-size: 15px; margin-bottom: 6px; }
+  .part li, .part p { font-size: 15.5px; line-height: 1.9; }
+  .part ul { padding-right: 18px; }
+  .step { display: flex; gap: 10px; margin-bottom: 9px; }
+  .step .n { background: #4d7c0f; color: #fff; border-radius: 8px; min-width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+  .step .why { display: block; color: #8a8078; font-size: 13.5px; margin-top: 3px; }
+  .copybar { text-align: center; margin-top: 8px; }
+  footer { text-align: center; color: #a99a8c; font-size: 12px; padding: 16px 0; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./">رجوع لأدوات مطبخ سمسم</a>
+    <h1>أفكار وسكربت كامل</h1>
+    <p>اكتب اسم الأكلة، وتطلعلك خمس زوايا، سكريبت كامل، مكونات، وخطوات جاهزة للتصوير</p>
+  </header>
+
+  <div class="card" id="keyCard">
+    <h2>مفتاح جيميني</h2>
+    <div id="keyForm">
+      <p class="hint">مجاني من aistudio.google.com - بيتحفظ على جهازك بس، ومحدش بيشوفه غيرك. لو حطيته قبل كده في أداة تانية، هيتعرف لوحده.</p>
+      <input type="password" id="keyInput" placeholder="AIza..." autocomplete="off">
+      <button class="secondary" onclick="saveKey()">حفظ المفتاح</button>
+    </div>
+    <div id="keySaved" class="saved-key hidden">
+      <span>المفتاح محفوظ ✓</span>
+      <button class="small ghost" onclick="changeKey()">تغيير</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>الفيديو اللي في دماغك</h2>
+    <label class="lbl">اسم الأكلة أو الفكرة</label>
+    <textarea id="dish" placeholder="مثال: مكرونة بالبشاميل / شوربة عدس للشتا / أكل أسبوع بـ ١٠٠٠ جنيه"></textarea>
+    <label class="lbl">نوع الفيديو</label>
+    <select id="kind">
+      <option>وصفة كاملة (٦-١٠ دقايق)</option>
+      <option>شورت (٣٠-٤٥ ثانية)</option>
+      <option>أكلة اقتصادية على قد الإيد</option>
+      <option>ليه بتبوظ؟ (حل مشكلة في المطبخ)</option>
+      <option>تحضير الأسبوع</option>
+    </select>
+    <label class="lbl">الفيديو لكام شخص؟</label>
+    <input type="text" id="people" value="٤" placeholder="٤">
+    <button onclick="generate()">طلّع الأفكار والسكربت</button>
+    <p class="hint" style="margin-top:10px">التوليد محتاج نت. الأداة نفسها بتفتح من غير نت.</p>
+  </div>
+
+  <div id="msgArea"></div>
+  <div id="results"></div>
+
+  <footer>بيشتغل كله على جهازك - مفيش حساب ولا سيرفر ولا اشتراك<br>الأداة دي جزء من «مطبخ سمسم»</footer>
+</div>
+<script>
+var KEY_STORE = "sesame_gemini_key";
+var MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+
+function saveKey() {
+  var k = document.getElementById("keyInput").value.trim();
+  if (k.length < 10) { showMsg("error", "المفتاح قصير أوي، اتأكد إنك نسخته كامل."); return; }
+  localStorage.setItem(KEY_STORE, k);
+  renderKey();
+  showMsg("loading", "اتحفظ ✓ دلوقتي كمّل تحت.");
+}
+function changeKey() {
+  document.getElementById("keyForm").classList.remove("hidden");
+  document.getElementById("keySaved").classList.add("hidden");
+  document.getElementById("keyInput").value = localStorage.getItem(KEY_STORE) || "";
+}
+function renderKey() {
+  var has = !!localStorage.getItem(KEY_STORE);
+  document.getElementById("keyForm").classList.toggle("hidden", has);
+  document.getElementById("keySaved").classList.toggle("hidden", !has);
+}
+function showMsg(type, text) {
+  document.getElementById("msgArea").innerHTML = '<div class="msg ' + type + '">' + text + '</div>';
+}
+function clearMsg() { document.getElementById("msgArea").innerHTML = ""; }
+function esc(s) { var d = document.createElement("div"); d.textContent = (s === undefined || s === null) ? "" : String(s); return d.innerHTML; }
+
+function copyText(t, btn) {
+  function done() { var old = btn.textContent; btn.textContent = "اتنسخ ✓"; setTimeout(function(){ btn.textContent = old; }, 1500); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t); done(); });
+  } else { fallbackCopy(t); done(); }
+}
+function fallbackCopy(t) {
+  var ta = document.createElement("textarea");
+  ta.value = t; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function callGemini(prompt, key) {
+  var body = JSON.stringify({
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.85, maxOutputTokens: 3072 }
+  });
+  var i = 0, lastErr = null;
+  function tryNext() {
+    if (i >= MODELS.length) throw lastErr || new Error("all_failed");
+    var m = MODELS[i++];
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(key), {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: body
+    }).then(function(res) {
+      if (res.ok) return res.json();
+      return res.json().catch(function(){ return {}; }).then(function(j) {
+        var msg = (j && j.error && j.error.message) || ("HTTP " + res.status);
+        var e = new Error(msg); e.status = res.status;
+        if (res.status === 404 || res.status === 429 || res.status >= 500) { lastErr = e; return tryNext(); }
+        throw e;
+      });
+    }).then(function(data) {
+      var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+                data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
+                data.candidates[0].content.parts[0].text;
+      if (!txt) { lastErr = new Error("empty"); return tryNext(); }
+      return txt;
+    });
+  }
+  return tryNext();
+}
+
+function parseJson(txt) {
+  var cleaned = String(txt).replace(/```json|```/g, "").trim();
+  var start = cleaned.indexOf("{"), end = cleaned.lastIndexOf("}");
+  if (start >= 0 && end > start) cleaned = cleaned.slice(start, end + 1);
+  return JSON.parse(cleaned);
+}
+
+function askJSON(prompt) {
+  var key = localStorage.getItem(KEY_STORE);
+  if (!key) { showMsg("error", "الصق مفتاح جيميني الأول فوق ودوس حفظ."); return Promise.reject(new Error("nokey")); }
+  return callGemini(prompt, key).then(parseJson).catch(function(e) {
+    var m = "حصلت مشكلة، جرب تاني.";
+    if (e && e.status === 400) m = "المفتاح مش شغال، اتأكد إنك نسخته صح من aistudio.google.com";
+    else if (e && e.status === 403) m = "المفتاح مرفوض، اتأكد إنه متفعل من aistudio.google.com";
+    else if (e && e.status === 429) m = "الكوتا المجانية خلصت مؤقتًا، استنى دقيقة وجرب تاني.";
+    else if (e && e.message === "nokey") m = "";
+    else if (e && !e.status) m = "مفيش نت، وصّل النت وجرب تاني.";
+    if (m) showMsg("error", m);
+    throw e;
+  });
+}
+
+function btnCopy(text, label) {
+  return '<div class="copybar"><button class="small ghost" onclick="copyText(decodeURIComponent(this.dataset.t), this)" data-t="' + encodeURIComponent(text) + '">' + label + '</button></div>';
+}
+
+function listBlock(items, numbered) {
+  var html = "";
+  (items || []).forEach(function(t, i) {
+    html += '<div class="result-item"><p>' + (numbered ? '<span class="num">' + (i + 1) + '</span>' : '') + esc(t) + '</p>' +
+            '<button class="small secondary" onclick="copyText(decodeURIComponent(this.dataset.t), this)" data-t="' + encodeURIComponent(t) + '">انسخ</button></div>';
+  });
+  return html;
+}
+
+function generate() {
+  var dish = document.getElementById("dish").value.trim();
+  if (!dish) { showMsg("error", "اكتب اسم الأكلة أو الفكرة الأول."); return; }
+  var kind = document.getElementById("kind").value;
+  var people = document.getElementById("people").value.trim() || "٤";
+
+  document.getElementById("results").innerHTML = "";
+  showMsg("loading", "ثانية واحدة، بجهّز الأفكار والسكربت...");
+
+  var prompt =
+    "أنت كاتب محتوى محترف لقناة يوتيوب مصرية اسمها «مطبخ سمسم»، أكل بيت مصري بسيط بالعامية المصرية، الجمهور ستات بيطبخوا كل يوم.\n" +
+    "الفكرة: «" + dish + "»\n" +
+    "نوع الفيديو: " + kind + "\n" +
+    "عدد الأشخاص: " + people + "\n\n" +
+    "المذيعة اسمها «نور»: ست مصرية في أول التلاتينات، صوت دافي هادي، بتتكلم زي صاحبة البيت. السكريبت كله كلامها.\n" +
+    "لازم تبدأ بالجملة الثابتة: «أهلاً بيكي في مطبخ سمسم، أنا نور. النهاردة بنعمل …» وتنتهي بـ: «لو الوصفة عجبتك، اكتبيلي في الكومنتات، وأشوفك في وصفة تانية بكرة.»\n\n" +
+    "المطلوب بالظبط:\n" +
+    "١) خمس زوايا مختلفة لنفس الفكرة، كل زاوية جملة واحدة تقول إيه اللي هيخليها مختلفة ومفيدة.\n" +
+    "٢) عنوان فيديو جذاب للزاوية الأحسن (طبيعي، من غير مبالغة، من غير كلام مخيف).\n" +
+    "٣) سكريبت كامل بالعامية المصرية للفيديو، مقسم لأجزاء: الهوك (أول ٣ ثواني)، المقدمة، المكونات، الخطوات، النصيحة، الخاتمة. كل جزء فيه جمل تتقال بصوت عالي، جمل قصيرة زي الكلام الطبيعي، مفيش كلام فخم.\n" +
+    "٤) المكونات بالكميات المظبوطة (كوب، معلقة، جرام، كيلو) على قد " + people + " أشخاص.\n" +
+    "٥) الخطوات مرقمة، وكل خطوة معاها سبب قصير ليه بنعمل كده.\n" +
+    "٦) نصيحة واحدة بتفرق في الطبق فعلاً.\n" +
+    "٧) وصف الفيديو: سطرين عن الطبق + الوصفة مختصرة في سطور + جملة اشتراك.\n" +
+    "٨) سبع هاشتاجات مناسبة.\n" +
+    "٩) ست لقطات هتصورها بالترتيب (اللقطة بجملة واحدة).\n\n" +
+    "ممنوع تمامًا: أي كلام عن فوايد صحية أو علاج أو تخسيس، أي مبالغة زي «أحلى طبق في مصر»، أي مكون غالي أو مش موجود في البيوت المصرية.\n" +
+    "كل حاجة بالعامية المصرية.\n" +
+    'رد JSON فقط بالشكل ده: {"angles":["...","...","...","...","..."],"title":"...","script":[{"part":"الهوك","lines":["..."]}],"ingredients":["..."],"steps":[{"step":"...","why":"..."}],"tip":"...","description":"...","hashtags":["#..."],"shots":["..."]}';
+
+  askJSON(prompt).then(function(d) {
+    clearMsg();
+    render(d);
+  }).catch(function(){});
+}
+
+function render(d) {
+  var html = "";
+
+  if (d.angles && d.angles.length) {
+    html += '<div class="card"><div class="section-title">خمس زوايا للفكرة</div>' + listBlock(d.angles, true) + '</div>';
+  }
+
+  if (d.title) {
+    html += '<div class="card"><div class="section-title">عنوان الفيديو</div><div class="thumb-box">' + esc(d.title) + '</div>' + btnCopy(d.title, "انسخ العنوان") + '</div>';
+  }
+
+  if (d.script && d.script.length) {
+    html += '<div class="card"><div class="section-title">السكريبت كامل</div>';
+    var all = "";
+    d.script.forEach(function(p) {
+      var lines = p.lines || [];
+      all += p.part + ":\n" + lines.join("\n") + "\n\n";
+      html += '<div class="part"><b>' + esc(p.part) + '</b><ul>' + lines.map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("") + '</ul></div>';
+    });
+    html += btnCopy(all, "انسخ السكريبت كله") + '</div>';
+  }
+
+  if (d.ingredients && d.ingredients.length) {
+    html += '<div class="card"><div class="section-title">المكونات</div>' + listBlock(d.ingredients, false) + btnCopy(d.ingredients.join("\n"), "انسخ المكونات") + '</div>';
+  }
+
+  if (d.steps && d.steps.length) {
+    html += '<div class="card"><div class="section-title">الخطوات</div>';
+    var stepTxt = "";
+    d.steps.forEach(function(s, i) {
+      stepTxt += (i + 1) + ". " + s.step + "\n";
+      html += '<div class="step"><span class="n">' + (i + 1) + '</span><p>' + esc(s.step) + '<span class="why">ليه: ' + esc(s.why) + '</span></p></div>';
+    });
+    html += btnCopy(stepTxt, "انسخ الخطوات") + '</div>';
+  }
+
+  if (d.tip) {
+    html += '<div class="card"><div class="section-title">النصيحة اللي بتفرق</div><div class="hook-box">' + esc(d.tip) + '</div>' + btnCopy(d.tip, "انسخ النصيحة") + '</div>';
+  }
+
+  if (d.description || (d.hashtags && d.hashtags.length)) {
+    var desc = (d.description || "") + "\n\n" + (d.hashtags || []).join(" ");
+    html += '<div class="card"><div class="section-title">الوصف والهاشتاجات</div><div class="part"><p style="white-space:pre-wrap">' + esc(d.description || "") + '</p></div>';
+    if (d.hashtags && d.hashtags.length) html += '<div class="part"><p>' + d.hashtags.map(esc).join(" ") + '</p></div>';
+    html += btnCopy(desc, "انسخ الوصف كله") + '</div>';
+  }
+
+  if (d.shots && d.shots.length) {
+    html += '<div class="card"><div class="section-title">اللقطات اللي هتصورها</div>' + listBlock(d.shots, true) + '</div>';
+  }
+
+  document.getElementById("results").innerHTML = html;
+  window.scrollTo(0, document.getElementById("results").offsetTop - 10);
+}
+
+renderKey();
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820">
+<title>الثعبان — ألعاب سمسم</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:radial-gradient(circle at 50% 0%,#173a2a,#0a1410 75%);color:#eafff2;display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px;overflow:hidden;user-select:none;touch-action:none}
+header{width:100%;max-width:430px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.title{font-weight:900;font-size:16px}
+.stats{display:flex;gap:12px}
+.stats b{color:#7bed9f}
+.wrap{position:relative;width:100%;max-width:430px;flex:1;display:flex;align-items:center;justify-content:center}
+canvas{background:#0d1b15;border-radius:16px;box-shadow:0 0 0 3px #1f4a36, 0 10px 30px rgba(0,0,0,.5);touch-action:none;display:block}
+#over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:rgba(6,14,10,.88);border-radius:16px}
+#over.show{display:flex}
+#over h2{margin:0;font-size:24px;color:#7bed9f}
+#over p{margin:0;font-size:15px;line-height:1.6}
+button{font:inherit;border:0;border-radius:12px;padding:10px 18px;background:#7bed9f;color:#0a1410;font-weight:900;cursor:pointer}
+footer{width:100%;max-width:430px;display:flex;justify-content:space-between;font-size:12px;opacity:.75}
+footer a{color:#7bed9f;text-decoration:none}
+.hint{font-size:12px;opacity:.7}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">🐍 الثعبان</div>
+  <div class="stats"><span>نقاط <b id="score">0</b></span><span>الأفضل <b id="best">0</b></span></div>
+</header>
+<div class="wrap">
+  <canvas id="cv"></canvas>
+  <div id="over"><h2 id="overTitle">خبطت!</h2><p id="overMsg"></p><button id="again">العب تاني</button></div>
+</div>
+<footer><a href="../">← كل الألعاب</a><span class="hint">اسحب بإصبعك عشان تلف</span></footer>
+
+<script>
+(function(){
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
+  var over = document.getElementById('over'), overTitle = document.getElementById('overTitle'), overMsg = document.getElementById('overMsg');
+  var N = 17, snake, dir, nextDir, food, score, alive, timer, tick;
+  var best = parseInt(localStorage.getItem('simsim_snake_best') || '0', 10);
+  bestEl.textContent = best;
+
+  function resize(){
+    var wrap = cv.parentElement;
+    var size = Math.min(wrap.clientWidth, wrap.clientHeight);
+    var dpr = window.devicePixelRatio || 1;
+    cv.style.width = size+'px'; cv.style.height = size+'px';
+    cv.width = size*dpr; cv.height = size*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+
+  function reset(){
+    snake = [{x:8,y:8},{x:8,y:9},{x:8,y:10}];
+    dir = {x:0,y:-1}; nextDir = {x:0,y:-1};
+    score = 0; alive = true; tick = 200;
+    scoreEl.textContent = '0';
+    over.classList.remove('show');
+    placeFood();
+    if(timer) clearInterval(timer);
+    timer = setInterval(step, tick);
+    draw();
+  }
+
+  function placeFood(){
+    var free = [];
+    for(var y=0;y<N;y++) for(var x=0;x<N;x++){
+      if(!snake.some(function(s){ return s.x===x && s.y===y; })) free.push({x:x,y:y});
+    }
+    food = free[Math.floor(Math.random()*free.length)] || {x:0,y:0};
+  }
+
+  function step(){
+    if(!alive) return;
+    if(nextDir.x !== -dir.x || nextDir.y !== -dir.y) dir = nextDir;
+    var head = {x:snake[0].x+dir.x, y:snake[0].y+dir.y};
+    if(head.x<0 || head.y<0 || head.x>=N || head.y>=N || snake.some(function(s){ return s.x===head.x && s.y===head.y; })){
+      return die();
+    }
+    snake.unshift(head);
+    if(head.x===food.x && head.y===food.y){
+      score += 10; scoreEl.textContent = score;
+      if(score > best){ best = score; bestEl.textContent = best; localStorage.setItem('simsim_snake_best', best); }
+      placeFood();
+      if(tick > 90 && score % 50 === 0){
+        tick -= 10; clearInterval(timer); timer = setInterval(step, tick);
+      }
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  function die(){
+    alive = false; clearInterval(timer);
+    overTitle.textContent = 'خبطت!';
+    overMsg.innerHTML = 'عملت <b>'+score+'</b> نقطة.<br>أطول ثعبان لحد دلوقتي: <b>'+best+'</b>.';
+    over.classList.add('show');
+  }
+
+  function draw(){
+    var size = cv.clientWidth, cell = size/N;
+    ctx.clearRect(0,0,size,size);
+    // grid
+    ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1;
+    for(var i=1;i<N;i++){
+      ctx.beginPath(); ctx.moveTo(i*cell,0); ctx.lineTo(i*cell,size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,i*cell); ctx.lineTo(size,i*cell); ctx.stroke();
+    }
+    if(!food) return;
+    // food
+    ctx.fillStyle = '#ff6b6b';
+    ctx.beginPath(); ctx.arc(food.x*cell+cell/2, food.y*cell+cell/2, cell*0.34, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    ctx.beginPath(); ctx.arc(food.x*cell+cell*0.4, food.y*cell+cell*0.36, cell*0.08, 0, Math.PI*2); ctx.fill();
+    // snake
+    snake.forEach(function(s,i){
+      var t = i/Math.max(snake.length-1,1);
+      ctx.fillStyle = i===0 ? '#b8ffd0' : 'rgba(123,237,159,'+(0.95-t*0.45)+')';
+      var pad = cell*0.08;
+      var r = cell*0.32;
+      roundRect(s.x*cell+pad, s.y*cell+pad, cell-pad*2, cell-pad*2, r);
+      ctx.fill();
+    });
+    // eyes
+    var h = snake[0];
+    ctx.fillStyle = '#0a1410';
+    var ex = h.x*cell+cell/2, ey = h.y*cell+cell/2;
+    var ox = dir.y !== 0 ? cell*0.18 : 0, oy = dir.x !== 0 ? cell*0.18 : 0;
+    ctx.beginPath(); ctx.arc(ex-ox, ey-oy, cell*0.07, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex+ox, ey+oy, cell*0.07, 0, Math.PI*2); ctx.fill();
+  }
+
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  var sx=0, sy=0, tracking=false;
+  cv.addEventListener('touchstart', function(e){ var t=e.touches[0]; sx=t.clientX; sy=t.clientY; tracking=true; }, {passive:true});
+  cv.addEventListener('touchend', function(e){
+    if(!tracking) return; tracking=false;
+    var t=e.changedTouches[0]; var dx=t.clientX-sx, dy=t.clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy)) < 20) return;
+    if(Math.abs(dx) > Math.abs(dy)) nextDir = {x: dx>0?1:-1, y:0};
+    else nextDir = {x:0, y: dy>0?1:-1};
+  }, {passive:true});
+
+  document.addEventListener('keydown', function(e){
+    var k=e.key;
+    if(k==='ArrowLeft') nextDir={x:-1,y:0};
+    else if(k==='ArrowRight') nextDir={x:1,y:0};
+    else if(k==='ArrowUp') nextDir={x:0,y:-1};
+    else if(k==='ArrowDown') nextDir={x:0,y:1};
+    else return;
+    e.preventDefault();
+  });
+
+  document.getElementById('again').addEventListener('click', reset);
+  window.addEventListener('resize', resize);
+  resize(); reset();
+})();
+</script>
+</body>
+</html>

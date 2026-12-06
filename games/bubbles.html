@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1a1030">
+<title>فقاعات — ألعاب سمسم</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:radial-gradient(circle at 50% 0%,#2b1a55,#120b22 75%);color:#f4eeff;display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px;overflow:hidden;user-select:none;touch-action:manipulation}
+header{width:100%;max-width:430px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.title{font-weight:900;font-size:16px}
+.stats{display:flex;gap:12px}
+.stats b{color:#ffd166}
+.wrap{position:relative;width:100%;max-width:430px;flex:1;display:flex;align-items:center;justify-content:center}
+canvas{border-radius:16px;background:#1a1130;box-shadow:0 0 0 3px #3b2a6b,0 10px 30px rgba(0,0,0,.5);display:block;touch-action:manipulation}
+#over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:rgba(12,7,24,.9);border-radius:16px}
+#over.show{display:flex}
+#over h2{margin:0;font-size:23px;color:#ffd166}
+#over p{margin:0;font-size:15px;line-height:1.6}
+button{font:inherit;border:0;border-radius:12px;padding:10px 18px;background:#ffd166;color:#2b1a55;font-weight:900;cursor:pointer}
+footer{width:100%;max-width:430px;display:flex;justify-content:space-between;font-size:12px;opacity:.78}
+footer a{color:#ffd166;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">🫧 فقاعات</div>
+  <div class="stats"><span>نقاط <b id="score">0</b></span><span>الأفضل <b id="best">0</b></span></div>
+</header>
+<div class="wrap">
+  <canvas id="cv"></canvas>
+  <div id="over"><h2 id="overTitle">خلصت الحركات</h2><p id="overMsg"></p><button id="again">العب تاني</button></div>
+</div>
+<footer><a href="../">← كل الألعاب</a><span>اضغط على ٣ فقاعات أو أكتر من نفس اللون</span></footer>
+
+<script>
+(function(){
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
+  var over = document.getElementById('over'), overTitle = document.getElementById('overTitle'), overMsg = document.getElementById('overMsg');
+  var COLS = 8, ROWS = 10;
+  var COLORS = ['#ff6b6b','#ffd166','#4ecdc4','#a06bff','#ff9f43'];
+  var grid = [], score = 0, moves = 40, cell = 0, pad = 6, over_flag = false;
+  var best = parseInt(localStorage.getItem('simsim_bubble_best') || '0', 10);
+  bestEl.textContent = best;
+
+  function resize(){
+    var wrap = cv.parentElement;
+    var w = Math.min(wrap.clientWidth, 430);
+    var h = Math.min(wrap.clientHeight, w * 1.25);
+    cell = Math.min((w - pad*2)/COLS, (h - pad*2)/ROWS);
+    var dpr = window.devicePixelRatio || 1;
+    cv.style.width = (cell*COLS + pad*2)+'px';
+    cv.style.height = (cell*ROWS + pad*2)+'px';
+    cv.width = (cell*COLS + pad*2)*dpr;
+    cv.height = (cell*ROWS + pad*2)*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+
+  function newGame(){
+    grid = [];
+    for(var r=0;r<ROWS;r++){
+      grid[r] = [];
+      for(var c=0;c<COLS;c++) grid[r][c] = COLORS[Math.floor(Math.random()*COLORS.length)];
+    }
+    score = 0; moves = 40; over_flag = false;
+    scoreEl.textContent = '0';
+    over.classList.remove('show');
+    draw();
+  }
+
+  function group(r,c){
+    var color = grid[r][c];
+    if(!color) return [];
+    var seen = {}, stack = [[r,c]], out = [];
+    while(stack.length){
+      var cur = stack.pop(), key = cur[0]+','+cur[1];
+      if(seen[key]) continue;
+      if(cur[0]<0||cur[1]<0||cur[0]>=ROWS||cur[1]>=COLS) continue;
+      if(grid[cur[0]][cur[1]] !== color) continue;
+      seen[key] = 1; out.push(cur);
+      stack.push([cur[0]+1,cur[1]],[cur[0]-1,cur[1]],[cur[0],cur[1]+1],[cur[0],cur[1]-1]);
+    }
+    return out;
+  }
+
+  function pop(r,c){
+    if(over_flag) return;
+    var g = group(r,c);
+    if(g.length < 3) return;
+    g.forEach(function(p){ grid[p[0]][p[1]] = null; });
+    score += g.length * g.length;
+    scoreEl.textContent = score;
+    if(score > best){ best = score; bestEl.textContent = best; localStorage.setItem('simsim_bubble_best', best); }
+    collapse();
+    moves--;
+    if(moves <= 0) endGame();
+    draw();
+  }
+
+  function collapse(){
+    for(var c=0;c<COLS;c++){
+      var write = ROWS-1;
+      for(var r=ROWS-1;r>=0;r--){
+        if(grid[r][c]){ grid[write][c] = grid[r][c]; if(write!==r) grid[r][c] = null; write--; }
+      }
+      for(var r2=write;r2>=0;r2--) grid[r2][c] = COLORS[Math.floor(Math.random()*COLORS.length)];
+    }
+  }
+
+  function anyMove(){
+    for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++) if(group(r,c).length >= 3) return true;
+    return false;
+  }
+
+  function endGame(){
+    over_flag = true;
+    overTitle.textContent = 'خلصت الحركات';
+    overMsg.innerHTML = 'عملت <b>'+score+'</b> نقطة.<br>أحسن نتيجة ليك: <b>'+best+'</b>.';
+    over.classList.add('show');
+  }
+
+  function draw(){
+    var W = cell*COLS + pad*2, H = cell*ROWS + pad*2;
+    ctx.clearRect(0,0,W,H);
+    for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
+      var col = grid[r] && grid[r][c];
+      if(!col) continue;
+      var cx = pad + c*cell + cell/2, cy = pad + r*cell + cell/2;
+      var rad = cell*0.42;
+      var g = ctx.createRadialGradient(cx-rad*0.3, cy-rad*0.35, rad*0.15, cx, cy, rad);
+      g.addColorStop(0,'rgba(255,255,255,.85)');
+      g.addColorStop(.35, col);
+      g.addColorStop(1, col);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2); ctx.fill();
+    }
+  }
+
+  cv.addEventListener('click', function(e){
+    var rect = cv.getBoundingClientRect();
+    var x = e.clientX - rect.left - pad, y = e.clientY - rect.top - pad;
+    var c = Math.floor(x/cell), r = Math.floor(y/cell);
+    if(r<0||c<0||r>=ROWS||c>=COLS) return;
+    pop(r,c);
+  });
+  cv.addEventListener('touchend', function(e){
+    if(e.changedTouches.length !== 1) return;
+    var rect = cv.getBoundingClientRect();
+    var t = e.changedTouches[0];
+    var x = t.clientX - rect.left - pad, y = t.clientY - rect.top - pad;
+    var c = Math.floor(x/cell), r = Math.floor(y/cell);
+    if(r<0||c<0||r>=ROWS||c>=COLS) return;
+    e.preventDefault();
+    pop(r,c);
+  }, {passive:false});
+
+  document.getElementById('again').addEventListener('click', newGame);
+  window.addEventListener('resize', resize);
+  resize(); newGame();
+})();
+</script>
+</body>
+</html>

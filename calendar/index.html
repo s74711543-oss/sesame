@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>تقويم النشر الموحد</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f5f6fa;color:#1d2433;line-height:1.6;padding:0 14px 40px}
+h1{font-size:24px;margin:20px 4px 4px}.sub{color:#6b7385;margin:0 4px 10px;font-size:15px}h2{font-size:18px;margin:22px 4px 6px}
+.card{background:#fff;border:1px solid #e4e7ee;border-radius:14px;padding:12px 14px;margin:0 0 10px}
+label{display:block;font-size:14px;color:#4a5266;margin:8px 0 3px}input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #d5d9e3;border-radius:10px;background:#fff;color:inherit}textarea{min-height:90px}
+button,.btn{font-family:inherit;font-size:15px;padding:10px 14px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font-weight:700;margin:6px 0 0;margin-inline-end:6px;text-decoration:none;display:inline-block}
+button.g{background:#eef0ff;color:#3b34c9}button.r{background:#fdeceb;color:#b3261e}.row{display:flex;gap:8px}.row>*{flex:1}
+.note{font-size:13px;color:#6b7385;margin:8px 4px}.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:#eef0ff;color:#3b34c9;margin-inline-end:6px}
+pre{white-space:pre-wrap;word-break:break-word;background:#f0f2f8;border-radius:10px;padding:10px;font:inherit;font-size:14px;margin:6px 0}
+.ok{background:#e8f6ee;color:#0f7b52}.no{background:#fdeceb;color:#b3261e}.bar{height:10px;background:#e4e7ee;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#4f46e5;width:0}</style></head><body>
+<h1>تقويم النشر الموحد</h1><p class="sub">القنوات التلاتة في مكان واحد، وبيقولك الأيام الفاضية.</p>
+<div class="card"><div class="row"><div><label>التاريخ</label><input type="date" id="d"></div><div><label>الساعة</label><input type="time" id="tm" value="18:00"></div></div>
+<label>القناة</label><select id="c"><option>عالم سمسم</option><option>مطبخ سمسم</option><option>فواكه بتتكلم</option></select>
+<label>النوع</label><select id="ty"><option>فيديو طويل</option><option>شورت</option></select><label>العنوان</label><input id="t" placeholder="عنوان الفيديو">
+<button onclick="add()">أضف للتقويم</button></div><div id="w"></div><div class="card"><button class="g" onclick="ex()">انسخ كل المواعيد</button><button class="g" onclick="im()">استورد من نسخة</button></div>
+<p class="note">التقويم بيتحفظ على تليفونك بس. الجدولة الفعلية على يوتيوب بتتعمل في Studio، هنا ترتيب بس.</p>
+<p class="note"><a href="../control/">← لوحة التحكم</a> · <a href="../tools/">كل حاجة عندي</a></p>
+<script>var d=document.getElementById('d');d.value=new Date().toISOString().slice(0,10);
+function L(){try{return JSON.parse(localStorage.getItem('cal')||'[]')}catch(e){return[]}}function S(a){localStorage.setItem('cal',JSON.stringify(a))}
+function add(){var t=document.getElementById('t').value.trim();if(!t)return alert('اكتب العنوان');var a=L();a.push({d:d.value,tm:document.getElementById('tm').value,c:document.getElementById('c').value,ty:document.getElementById('ty').value,t:t});S(a);document.getElementById('t').value='';draw()}
+function del(i){var a=L();a.splice(i,1);S(a);draw()}
+function draw(){var a=L().map(function(x,i){x.i=i;return x}).sort(function(p,q){return (p.d+p.tm)<(q.d+q.tm)?-1:1}),g={},h='';a.forEach(function(x){(g[x.d]=g[x.d]||[]).push(x)});
+var days=Object.keys(g),cnt={};a.forEach(function(x){cnt[x.d]=(cnt[x.d]||0)+1});
+if(!a.length)h='<div class="card">مفيش مواعيد لسه.</div>';
+days.forEach(function(k){var wd=new Date(k+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});h+='<h2>'+wd+'</h2>';
+g[k].forEach(function(x){h+='<div class="card"><span class="pill">'+x.c+'</span><span class="pill">'+x.ty+'</span> '+x.tm+'<br><b></b><button class="r" style="float:left" onclick="del('+x.i+')">امسح</button></div>'});});
+document.getElementById('w').innerHTML=h;var bs=document.querySelectorAll('#w .card b');var n=0;a.forEach(function(x){bs[n++].textContent=x.t});
+var tmin=a.length?a[0].d:null;if(a.length){var s=new Date(a[0].d),e=new Date(a[a.length-1].d),gaps=[];for(var z=new Date(s);z<=e;z.setDate(z.getDate()+1)){var ks=z.toISOString().slice(0,10);if(!cnt[ks])gaps.push(ks)}
+if(gaps.length)document.getElementById('w').insertAdjacentHTML('afterbegin','<div class="card no">أيام فاضية: '+gaps.join('، ')+'</div>')}}
+function ex(){var r=L().sort(function(p,q){return (p.d+p.tm)<(q.d+q.tm)?-1:1}).map(function(x){return x.d+' '+x.tm+' | '+x.c+' | '+x.ty+' | '+x.t}).join('\n');if(navigator.clipboard)navigator.clipboard.writeText(r);prompt('اتنسخ. النسخة:',r)}
+function im(){var r=prompt('الصق السطور (تاريخ ساعة | قناة | نوع | عنوان)');if(!r)return;var a=L();r.split('\n').forEach(function(l){var p=l.split('|').map(function(s){return s.trim()});if(p.length<4)return;var m=p[0].split(' ');a.push({d:m[0],tm:m[1]||'18:00',c:p[1],ty:p[2],t:p[3]})});S(a);draw()}
+draw();</script></body></html>

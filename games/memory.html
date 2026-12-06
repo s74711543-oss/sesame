@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1626">
+<title>ذاكرة الحيوانات — ألعاب سمسم</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:radial-gradient(circle at 50% 0%,#1e3a5f,#0b1626 70%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px;overflow:hidden;user-select:none;touch-action:manipulation}
+header{width:100%;max-width:430px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.title{font-weight:800;font-size:16px}
+.stats{display:flex;gap:12px;opacity:.92}
+.stats b{color:#ffd166}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:430px;flex:1;max-height:70vh}
+.card{position:relative;perspective:600px;cursor:pointer}
+.card .in{position:absolute;inset:0;transition:transform .3s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;font-size:clamp(22px,8.5vw,38px)}
+.back{background:linear-gradient(160deg,#2f7cf6,#1e4fa3);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);color:#cfe6ff;font-size:clamp(16px,5.5vw,24px)}
+.front{background:#fff;transform:rotateY(180deg);box-shadow:inset 0 0 0 3px #ffd166}
+.card.done .front{background:#e6fff0;box-shadow:inset 0 0 0 3px #2ecc71;opacity:.8}
+.card.done{pointer-events:none}
+footer{width:100%;max-width:430px;display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.8}
+footer a{color:#ffd166;text-decoration:none}
+button{font:inherit;border:0;border-radius:12px;padding:10px 16px;background:#ffd166;color:#20303f;font-weight:800;cursor:pointer}
+#win{position:fixed;inset:0;background:rgba(6,14,24,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;z-index:9}
+#win.show{display:flex}
+#win h2{margin:0;font-size:26px;color:#ffd166}
+#win p{margin:0;font-size:16px;line-height:1.7}
+.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffd166}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">🧠 ذاكرة الحيوانات</div>
+  <div class="stats"><span>حركات <b id="mv">0</b></span><span>وقت <b id="tm">0</b></span></div>
+</header>
+<div id="board"></div>
+<footer><a href="../">← كل الألعاب</a><span>لُعب <b id="best">0</b> مرة</span></footer>
+
+<div id="win">
+  <h2>خلّصتها! 🎉</h2>
+  <p id="winMsg"></p>
+  <button id="again">العب تاني</button>
+  <button class="ghost" id="share">شارك النتيجة</button>
+</div>
+
+<script>
+(function(){
+  var ANIMALS = ['🦁','🐢','🐘','🐰','🐸','🦊','🐼','🐝'];
+  var board = document.getElementById('board');
+  var mvEl = document.getElementById('mv'), tmEl = document.getElementById('tm');
+  var bestEl = document.getElementById('best');
+  var win = document.getElementById('win'), winMsg = document.getElementById('winMsg');
+  var first = null, lock = false, moves = 0, found = 0, secs = 0, timer = null;
+
+  var played = parseInt(localStorage.getItem('simsim_memory_played') || '0', 10);
+  bestEl.textContent = played;
+
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function build(){
+    board.innerHTML = '';
+    first = null; lock = false; moves = 0; found = 0; secs = 0;
+    mvEl.textContent = '0'; tmEl.textContent = '0';
+    win.classList.remove('show');
+    var deck = shuffle(ANIMALS.concat(ANIMALS));
+    deck.forEach(function(emo){
+      var c = document.createElement('div');
+      c.className = 'card';
+      c.innerHTML = '<div class="in"><div class="face back">؟</div><div class="face front">'+emo+'</div></div>';
+      c.dataset.emo = emo;
+      c.addEventListener('click', function(){ flip(c); });
+      board.appendChild(c);
+    });
+    if(timer) clearInterval(timer);
+    timer = setInterval(function(){ if(found < 8){ secs++; tmEl.textContent = secs; } }, 1000);
+  }
+
+  function flip(c){
+    if(lock || c.classList.contains('flip') || c.classList.contains('done')) return;
+    c.classList.add('flip');
+    if(!first){ first = c; return; }
+    moves++; mvEl.textContent = moves;
+    if(first.dataset.emo === c.dataset.emo){
+      first.classList.add('done'); c.classList.add('done');
+      first = null; found++;
+      if(found === 8) finish();
+    } else {
+      lock = true;
+      var a = first, b = c;
+      first = null;
+      setTimeout(function(){ a.classList.remove('flip'); b.classList.remove('flip'); lock = false; }, 700);
+    }
+  }
+
+  function finish(){
+    clearInterval(timer);
+    played++; localStorage.setItem('simsim_memory_played', played); bestEl.textContent = played;
+    winMsg.innerHTML = 'خلصت الـ8 أزواج في <b>'+moves+'</b> حركة و<b>'+secs+'</b> ثانية.<br>لو عايز تتحدى حد، ابعتله اللعبة.';
+    win.classList.add('show');
+  }
+
+  document.getElementById('again').addEventListener('click', build);
+  document.getElementById('share').addEventListener('click', function(){
+    var text = 'لعبت ذاكرة الحيوانات في ألعاب سمسم وخلصتها في '+moves+' حركة و'+secs+' ثانية. جرّب تغلبني: ';
+    var url = location.href;
+    if(navigator.share){ navigator.share({text:text, url:url}).catch(function(){}); }
+    else { window.open('https://wa.me/?text='+encodeURIComponent(text+url), '_blank'); }
+  });
+
+  build();
+})();
+</script>
+</body>
+</html>

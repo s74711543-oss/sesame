@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>كود نظام قناة عالم سمسم</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ef;color:#1c1917;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:17px;line-height:1.65;padding:14px}
+.wrap{max-width:760px;margin:0 auto}h1{font-size:23px;margin:4px 0 8px}h2{font-size:19px;margin:0 0 6px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card.warn{background:#fff7ed;border:1.5px solid #fed7aa}.card.warn h2{color:#9a3412}
+ol{padding-inline-start:22px;margin:8px 0}li{margin:6px 0}
+.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:19px;border:0;border-radius:14px;padding:16px;background:#0f766e;color:#fff;cursor:pointer;margin:10px 0}
+.btn.done{background:#15803d}.btn:active{filter:brightness(.92)}
+textarea{width:100%;height:260px;direction:ltr;text-align:left;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1.5px solid #e5e0d8;border-radius:12px;padding:10px;background:#fafaf9;color:#1c1917;resize:vertical}
+.fine{font-size:14px;color:#6b6560}.msg{min-height:22px;font-size:15px;color:#15803d;font-weight:600}
+</style></head><body><div class="wrap">
+<h1>كود نظام قناة «عالم سمسم»</h1>
+
+<div class="card warn"><h2>النسخة القديمة اتشالت</h2>
+<p>الصفحة دي كان فيها كود قديم بيدوّر على أي فيديو في فولدر درايف، يرفعه على القناة، ويجدوله ينشر لوحده. الكود ده اتشال خلاص.</p>
+<p>الكود اللي تحت هو النسخة اللي متسطبة وشغالة: <b>ما بيرفعش ولا بينشر أي فيديو</b>. بيكتب مسودة الحلقة الجاية وبياناتها في الشيت، وبيبعت التقرير الأسبوعي. الرفع والجدولة والنشر بتتعمل بإيدك من YouTube Studio.</p>
+<p class="fine">المزوّد بقى <b>Groq</b> (مجاني) بدل Gemini. المفتاح بيتحط في خانة المفتاح في الشيت، واسمها لسه «مفتاح Gemini المجاني» — هي نفس الخانة اللي الكود بيقرا منها المفتاح.</p>
+</div>
+
+<div class="card"><h2>الطريقة</h2><ol>
+<li>دوس زرار <b>انسخ الكود</b> اللي تحت.</li>
+<li>افتح <b>script.google.com</b> وافتح المشروع بتاعك. افتح ملف <b>Code.gs</b>، امسح اللي فيه كله، والصق.</li>
+<li>بعد كده الصق ملف <b>appsscript.json</b>: من الإعدادات (الترس) فعّل «Show appsscript.json manifest file in editor»، افتحه، امسح اللي فيه، والصق.</li>
+<li>دوس حفظ.</li>
+<li>شغّل دالة <b>setup</b> مرة واحدة ووافق على الصلاحيات.</li>
+<li>افتح شيت <b>«عالم سمسم - التحكم»</b> وحط مفتاح <b>Groq</b> المجاني (من console.groq.com) في خانة المفتاح.</li>
+<li>علّم خانة <b>التشغيل</b> في الشيت عشان السيستم يشتغل.</li>
+</ol>
+<p class="fine">لو الزرار ما نسخش: دوس جوه الخانة، اختار الكل (دوسة طويلة ثم Select all)، ثم Copy.</p></div>
+
+<div class="card"><h2>1) Code.gs</h2>
+<button class="btn" type="button" data-t="code">انسخ الكود</button><div class="msg" id="m-code" role="status"></div>
+<textarea id="code" readonly spellcheck="false">/*****************************************************************
+ *  نظام قناة «عالم سمسم» — أدوات كتابة وتحليل على Apps Script
+ *  ------------------------------------------------------------
+ *  ينشئ شيت تحكم، يقرأ إحصائيات القناة، ويكتب مسودة سكريبت وبيانات وصفية،
+ *  ويرسل تقريرًا أسبوعيًا عند تشغيله. يحتاج مفتاح Gemini واتصال الإنترنت.
+ *  لا ينشئ أو يرندر فيديو، ولا يرفع أو يجدول أي فيديو.
+ *  التشغيل يبدأ متوقفًا، ولا يعمل إلا بعد تفعيل خانة التشغيل في الشيت.
+ *****************************************************************/
+
+const CFG = {
+  CONTROL_SHEET_NAME: 'عالم سمسم - التحكم',
+  TAB_CONTROL: 'التحكم',
+  TAB_NEXT:    'الحلقة الجاية',
+  TAB_LEARN:   'إصلاحات من التحليلات',
+  TAB_LOG:     'السجل',
+
+  GEMINI_MODELS: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'],
+  GROQ_URL: 'https://api.groq.com/openai/v1/chat/completions',
+  GROQ_MODELS: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b'],
+  GEMINI_DAILY_LIMIT: 200,        // سقف محلي احترازي؛ حدود جوجل المجانية قد تختلف
+  YT_QUOTA_BUDGET: 9000,          // سقف محلي احترازي لقراءات التحليلات
+  MAX_VIDEOS_CONTEXT: 15,
+  DEFAULT_PUBLISH_HOUR: 15,       // 3 عصرًا بتوقيت القاهرة
+
+  // هوية المحتوى: الشخصيات وأسلوب الحلقة الأولى (الصندوق السحري)
+  SERIES_BIBLE: [
+    'القناة: «عالم سمسم» — فيديوهات وشورتس كرتون حيوانات ثري دي وأغاني للأطفال الصغيرين (٢-٥ سنين) بالعامية المصرية.',
+    'السلسلة الأولى: «فلفول وأصدقائه».',
+    'الشخصيات: فلفول (البطل، فضولي وشجاع)، زوزو (النشيط اللي بيشجع)، لولو (الخجولة الحنينة)، بندق (العقلاني الطيب)، الراوي (صوت هادي بيحكي)، والكل (لما كلهم يقولوا جملة مع بعض).',
+    'أسلوب السكريبت: جمل قصيرة جدًا، تكرار لطيف، درس أخلاقي بسيط في الآخر (مشاركة، شجاعة، شكر)، وكل متكلم اسمه في أول السطر قبل النقطتين.',
+    'مثال على الأسلوب من الحلقة الأولى «الصندوق السحري»:',
+    'الراوي: في يوم من الأيام، لقى فلفول صندوق كبير في نص الغابة.',
+    'فلفول: إيه ده؟ صندوق؟ ومكتوب عليه كلام غريب!',
+    'زوزو: افتحه يا فلفول، خلينا نشوف جواه إيه.',
+    'لولو: أنا خايفة شوية. لو طلع منه حاجة؟',
+    'بندق: متخافيش يا لولو، إحنا كلنا مع بعض.',
+    'الراوي: فتح فلفول الصندوق ببطء، وفجأة طلع منه نور.',
+    'الكل: الصندوق السحري، أحلى صندوق في الغابة!'
+  ].join('\n')
+};
+
+/* ================== تتبع نتيجة التشغيل ================== */
+let RUN_ISSUES = [];
+function noteIssue_(msg) {
+  try { RUN_ISSUES.push(String(msg)); } catch (e) {}
+}
+function shortIssue_(s) {
+  s = String(s || '');
+  return s.length &gt; 140 ? s.slice(0, 140) + '…' : s;
+}
+
+/* ================== التثبيت والمفاتيح ================== */
+
+/** شغّلها مرة واحدة. تنشئ الشيت وتجهز مؤقت الكتابة والتقرير، مع بقاء النظام متوقفًا. */
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  const email = Session.getEffectiveUser().getEmail();
+  if (email) props.setProperty('OWNER_EMAIL', email);
+
+  const ss = getOrCreateControlSheet_();
+  ScriptApp.getProjectTriggers().forEach(t =&gt; {
+    const handler = t.getHandlerFunction();
+    if (handler === 'dailyMain' || handler === 'weeklyReport') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('dailyMain').timeBased().everyDays(1).atHour(9).nearMinute(15).create();
+  ScriptApp.newTrigger('weeklyReport').timeBased().onWeekDay(ScriptApp.WeekDay.FRIDAY).atHour(10).nearMinute(0).create();
+
+  setSwitch_(false);
+  setStatus_('اتثبت بنجاح، متوقف حاليًا. أضف مفتاح Gemini ثم فعّل خانة التشغيل عند الاستعداد. لا يوجد رفع أو جدولة فيديو.');
+  log_('SETUP', 'تم التثبيت: الشيت ومؤقت الكتابة اليومي والتقرير الأسبوعي جاهزان، والسيستم متوقف.');
+  SpreadsheetApp.openById(ss.getId());
+}
+
+/** تشغيل السيستم أو إيقافه من خانة التحكم في الشيت. */
+function شغل_السيستم() { setSwitch_(true); }
+/** إيقاف السيستم. */
+function وقف_السيستم() { setSwitch_(false); }
+
+/** زرار التشغيل/الإيقاف */
+function setSwitch_(on) {
+  const ss = getControlSheet_();
+  if (!ss) throw new Error('شغّل setup الأول');
+  ss.getSheetByName(CFG.TAB_CONTROL).getRange('B2').setValue(on);
+  setStatus_(on ? 'شغال' : 'واقف');
+  log_('SWITCH', on ? 'اتشغّل' : 'اتوقف');
+}
+
+/* ================== التشغيل اليومي ================== */
+
+function dailyMain() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    const ctx = getContext_();
+    if (!ctx) return; // الشيت مش موجود أو السويتش مقفول — سكوت
+    RUN_ISSUES = [];
+    resetCountersIfNewDay_();
+
+    // ١) التعلم من تحليلات الفيديوهات اللي فاتت
+    let learnText = getProp_('LAST_LEARN', '');
+    try {
+      learnText = learnFromAnalytics_(ctx) || learnText;
+    } catch (e) { handleStepError_('التحليلات', e); }
+
+    // ٢) كتابة مسودة الحلقة وبياناتها (من غير إنشاء أو رفع فيديو)
+    try {
+      writeNextEpisode_(ctx, learnText);
+    } catch (e) { handleStepError_('كتابة الحلقة', e); }
+
+    if (RUN_ISSUES.length) {
+      setStatus_('فشل: ' + shortIssue_(RUN_ISSUES[0]) + (RUN_ISSUES.length &gt; 1 ? ' (+' + (RUN_ISSUES.length - 1) + ' كمان)' : '') + ' — ' + new Date().toLocaleString('ar-EG'));
+    } else {
+      setStatus_('تمام: اتعمل كل حاجة — ' + new Date().toLocaleString('ar-EG'));
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ================== ١) التعلم من التحليلات ================== */
+
+function learnFromAnalytics_(ctx) {
+  const videos = getRecentVideos_();
+  if (!videos.length) {
+    const msg = 'القناة لسه مفيهاش فيديوهات. هنشتغل بأسلوب السلسلة لحد ما تنزل أول فيديوهات.';
+    writeLearnTab_(msg, '');
+    return msg;
+  }
+
+  let table = [];
+  let retentionNote = '';
+  if (ytQuotaOk_(50)) {
+    try {
+      const end = todayStr_();
+      const start = daysAgoStr_(28);
+      const res = YouTubeAnalytics.Reports.query('channel==MINE', start, end,
+        'views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,shares',
+        { dimensions: 'video', sort: '-views', maxResults: CFG.MAX_VIDEOS_CONTEXT });
+      addYtUnits_(10);
+      table = res.rows || [];
+
+      // منحنى الاحتفاظ بالمشاهدين لأنجح فيديو: فين بيسيبوه؟
+      if (table.length) {
+        const topId = String(table[0][0]);
+        const ret = YouTubeAnalytics.Reports.query('channel==MINE', start, end,
+          'audienceWatchRatio,relativeRetentionPerformance',
+          { dimensions: 'elapsedVideoTimeRatio', filters: 'video==' + topId, sort: 'elapsedVideoTimeRatio' });
+        addYtUnits_(10);
+        retentionNote = describeRetention_(ret.rows || []);
+      }
+    } catch (e) {
+      if (isQuotaError_(e)) { stopForQuota_('حصة يوتيوب المجانية خلصت النهارده — هنكمّل بكرة.'); throw e; }
+      retentionNote = '(التحليلات مش متاحة بعد — طبيعي لو القناة جديدة)';
+    }
+  }
+
+  const numbered = videos.map((v, i) =&gt; (i + 1) + '. ' + v.title).join('\n');
+  const statsText = table.length
+    ? table.map(r =&gt; 'فيديو ' + r[0] + ': مشاهدات=' + r[1] + '، دقائق مشاهدة=' + r[2] +
+        '، متوسط مدة المشاهدة=' + Math.round(r[3]) + ' ثانية، نسبة إكمال=' + Math.round(r[4]) +
+        '%، لايكات=' + r[5] + '، تعليقات=' + r[6]).join('\n')
+    : '(مفيش بيانات كفاية بعد)';
+
+  const prompt = [
+    'أنت مدير محتوى قناة أطفال يوتيوب. دي قائمة أحدث فيديوهات القناة:',
+    numbered,
+    '',
+    'ودي إحصائيات آخر ٢٨ يوم لكل فيديو:',
+    statsText,
+    '',
+    retentionNote ? 'ملاحظة عن الاحتفاظ بالمشاهدين: ' + retentionNote : '',
+    '',
+    'اكتب بالعامية المصرية قائمة قصيرة (٣-٥ نقاط) اسمها «صلّح إيه في الحلقة الجاية»:',
+    'فين المشاهدين بيسيبوا الفيديو، إيه اللي مسكهم لحد الآخر، إمتى اللايكات بتيجي، وإيه القرار العملي الواحد في كل نقطة.',
+    'لو مفيش بيانات، اكتب إننا لسه بنجمع بيانات وهنطبق قواعد قنوات الأطفال الأساسية (هوك في أول ٣ ثواني، أغنية متكررة، طول ٦٠-٩٠ ثانية للشورت).'
+  ].join('\n');
+
+  const out = gemini_(ctx, prompt, false);
+  if (!out) return null;
+  writeLearnTab_(out, retentionNote);
+  setProp_('LAST_LEARN', out);
+  return out;
+}
+
+function describeRetention_(rows) {
+  if (!rows || rows.length &lt; 3) return '';
+  let worstDrop = 0, worstAt = 0;
+  for (let i = 1; i &lt; rows.length; i++) {
+    const drop = Number(rows[i - 1][1]) - Number(rows[i][1]);
+    if (drop &gt; worstDrop) { worstDrop = drop; worstAt = Number(rows[i][0]); }
+  }
+  const pct = Math.round(worstAt * 100);
+  const avgRatio = rows.reduce((s, r) =&gt; s + Number(r[1]), 0) / rows.length;
+  return 'أكبر نزول في المشاهدة عند ' + pct + '% من الفيديو (نزل ' + Math.round(worstDrop * 100) +
+    ' نقطة). متوسط الاحتفاظ على طول الفيديو ' + Math.round(avgRatio * 100) + '%.';
+}
+
+/* ================== ٢) كتابة الحلقة الجاية ================== */
+
+function writeNextEpisode_(ctx, learnText) {
+  const videos = getRecentVideos_();
+  const epNum = Number(getProp_('EPISODE_NUM', '2'));
+  const prevTitles = videos.length
+    ? videos.map(v =&gt; '- ' + v.title).join('\n')
+    : '(لسه مفيش فيديوهات منشورة — أول حلقة كانت «الصندوق السحري»)';
+
+  const prompt = [
+    'أنت كاتب سكريبت قناة أطفال. هوية القناة والأسلوب:',
+    CFG.SERIES_BIBLE,
+    '',
+    'الحلقات/الفيديوهات الموجودة (ماتكررش نفس الفكرة):',
+    prevTitles,
+    '',
+    'دروس متعلمة من التحليلات لازم تراعيها:',
+    learnText || '(لسه مفيش)',
+    '',
+    'المطلوب: اكتب حلقة جديدة رقم ' + epNum + ' من سلسلة «فلفول وأصدقائه» تكمّل نفس الخط.',
+    'ارجع JSON بالشكل ده بالظبط (من غير أي كلام زيادة):',
+    '{',
+    '  "episode_title": "اسم الحلقة بالعربي",',
+    '  "video_title": "بالصيغة دي بالظبط: &lt;الموضوع&gt; &lt;إيموجي مناسب&gt; | سلسلة فلفول وأصدقائه (الحلقة ' + epNum + ') | كرتون وأغاني أطفال | عالم سمسم",',
+    '  "hook": "جملة واحدة بصوت الراوي أو فلفول تتقال في أول ٣ ثواني، فيها حركة أو دهشة، مش سؤال نظري ولا وصف",',
+    '  "description": "وصف الفيديو: سطرين عن الحلقة + جملة اشتراك + الهاشتاجات في الآخر",',
+    '  "hashtags": ["#عالم_سمسم", "#فلفول_وأصدقائه", "#كرتون_أطفال", "#أغاني_أطفال"],',
+    '  "script": [{"speaker": "الراوي", "line": "..."}, {"speaker": "فلفول", "line": "..."}],',
+    '  "song": "كوبليه أغنية قصير عن فكرة الحلقة نفسها (مش كلام عام)، سهل يتكرر ٣-٤ مرات"',
+    '}',
+    'السكريبت من ١٢ لـ ٢٠ سطر، بأسماء المتكلمين الستة بس (الراوي، فلفول، زوزو، لولو، بندق، الكل)، بالعامية المصرية، وفيه درس بسيط في الآخر. ممنوع تكرار فكرة حلقة قديمة، والدرس يظهر من التصرف مش من خطبة. ممنوع أي كلمة إنجليزية في السكريبت أو العنوان، عربي مصري بس. والهوك لازم يكون مختلف عن أول سطر في السكريبت.'
+  ].join('\n');
+
+  const data = gemini_(ctx, prompt, true);
+  if (!data) return;
+
+  const ss = ctx.ss;
+  const tab = ss.getSheetByName(CFG.TAB_NEXT);
+  tab.clear();
+  tab.getRange('A1').setValue('الحلقة ' + epNum + ': ' + (data.episode_title || '')).setFontWeight('bold').setFontSize(13);
+  tab.getRange('A2').setValue('اتكتبت: ' + new Date().toLocaleString('ar-EG'));
+  const rows = [
+    ['عنوان الفيديو', data.video_title || ''],
+    ['الهوك (أول ٣ ثواني)', data.hook || ''],
+    ['الوصف', data.description || ''],
+    ['الهاشتاجات', (data.hashtags || []).join(' ')],
+    ['الأغنية', data.song || ''],
+    ['', ''],
+    ['السكريبت', '']
+  ];
+  (data.script || []).forEach(l =&gt; rows.push([l.speaker + ':', l.line]));
+  rows.push(['', '']);
+  rows.push(['حالة الفيديو', 'السيستم لا ينشئ أو يرفع فيديو']);
+  tab.getRange(3, 1, rows.length, 2).setValues(rows);
+  tab.setColumnWidth(1, 140);
+  tab.setColumnWidth(2, 600);
+
+  setProp_('EPISODE_NUM', String(epNum + 1));
+  log_('EPISODE', 'اتكتبت الحلقة ' + epNum + ': ' + (data.episode_title || ''));
+}
+
+/* ================== التقرير الأسبوعي ================== */
+
+function weeklyReport() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    const ctx = getContext_();
+    if (!ctx) return;
+
+    let stats = null;
+    if (ytQuotaOk_(20)) {
+      try {
+        const res = YouTubeAnalytics.Reports.query('channel==MINE', daysAgoStr_(7), todayStr_(),
+          'views,estimatedMinutesWatched,averageViewDuration,likes,comments,shares,subscribersGained,subscribersLost', {});
+        addYtUnits_(10);
+        stats = (res.rows &amp;&amp; res.rows[0]) || null;
+      } catch (e) { stats = null; }
+    }
+
+    const videos = getRecentVideos_().slice(0, 5);
+    const prompt = [
+      'اكتب تقرير أسبوعي ودود بالعامية المصرية لصاحب قناة أطفال اسمها «عالم سمسم».',
+      stats
+        ? 'إحصائيات آخر ٧ أيام: مشاهدات=' + stats[0] + '، دقائق مشاهدة=' + stats[1] +
+          '، متوسط مدة المشاهدة=' + Math.round(stats[2]) + ' ثانية، لايكات=' + stats[3] +
+          '، تعليقات=' + stats[4] + '، مشاركات=' + stats[5] + '، مشتركين جداد=' + stats[6] + '، خسرنا=' + stats[7]
+        : '(القناة لسه جديدة ومفيش أرقام كفاية — طمّنه إن ده طبيعي في الأول).',
+      'أحدث الفيديوهات: ' + (videos.map(v =&gt; v.title).join(' | ') || 'لسه مفيش'),
+      '',
+      'التقرير: ٣ جمل حصل إيه، ٣ نقط نعمل إيه الأسبوع الجاي، وجملة تشجيع في الآخر.'
+    ].join('\n');
+
+    const body = gemini_(ctx, prompt, false) || 'التقرير الأسبوعي: القناة شغالة، والتفاصيل في الشيت.';
+    sendMail_(ctx, '📊 تقرير عالم سمسم الأسبوعي', body);
+    log_('WEEKLY', 'اتبعت التقرير الأسبوعي.');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ================== يوتيوب ================== */
+
+function getRecentVideos_() {
+  try {
+    if (!ytQuotaOk_(10)) return [];
+    const ch = YouTube.Channels.list('contentDetails', { mine: true });
+    addYtUnits_(1);
+    if (!ch.items || !ch.items.length) return [];
+    const uploads = ch.items[0].contentDetails.relatedPlaylists.uploads;
+    const pl = YouTube.PlaylistItems.list('snippet', { playlistId: uploads, maxResults: CFG.MAX_VIDEOS_CONTEXT });
+    addYtUnits_(1);
+    return (pl.items || []).map(it =&gt; ({
+      id: it.snippet.resourceId.videoId,
+      title: it.snippet.title,
+      published: it.snippet.publishedAt
+    }));
+  } catch (e) {
+    log_('ERROR', 'قراءة الفيديوهات: ' + e);
+    return [];
+  }
+}
+
+/* ================== المزوّد: Groq (مجاني) ================== */
+
+function gemini_(ctx, prompt, asJson) {
+  let count = Number(getProp_('GEMINI_COUNT', '0'));
+  if (count &gt;= CFG.GEMINI_DAILY_LIMIT) {
+    stopForQuota_('حصة المزوّد المجانية خلصت النهارده — السيستم مستني تجديد بكرة.');
+    return null;
+  }
+  if (!ctx.apiKey) {
+    stopForQuota_('مفتاح Groq مش موجود في الشيت. هاته مجانًا من console.groq.com');
+    return null;
+  }
+
+  for (let m = 0; m &lt; CFG.GROQ_MODELS.length; m++) {
+    const model = CFG.GROQ_MODELS[m];
+    const payload = {
+      model: model,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.9,
+      max_tokens: 4096
+    };
+    if (asJson) payload.response_format = { type: 'json_object' };
+
+    let resp;
+    try {
+      resp = UrlFetchApp.fetch(CFG.GROQ_URL, {
+        method: 'post',
+        contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + ctx.apiKey },
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true
+      });
+    } catch (e) { continue; }
+
+    const code = resp.getResponseCode();
+    setProp_('GEMINI_COUNT', String(++count));
+
+    if (code === 200) {
+      const body = JSON.parse(resp.getContentText());
+      const text = (((body.choices || [])[0] || {}).message || {}).content || '';
+      const clean = String(text).trim();
+      if (!clean) return null;
+      if (asJson) {
+        try { return JSON.parse(extractJson_(clean)); }
+        catch (e) { log_('ERROR', 'JSON من المزوّد مش مفهوم'); return null; }
+      }
+      return clean;
+    }
+    if (code === 429) {
+      stopForQuota_('المزوّد قال الحد المجاني خلص — هنكمّل بكرة.');
+      return null;
+    }
+    if (code === 401 || code === 403) {
+      stopForQuota_('مفتاح Groq مرفوض (' + code + ') — راجع المفتاح في الشيت.');
+      return null;
+    }
+    // 400/404/5xx: جرّب الموديل اللي بعده
+  }
+  stopForQuota_('مفيش موديل مجاني رد — هنحاول بكرة.');
+  return null;
+}
+
+
+
+function extractJson_(text) {
+  const s = text.indexOf('{');
+  const e = text.lastIndexOf('}');
+  if (s === -1 || e === -1 || e &lt;= s) throw new Error('no json');
+  return text.substring(s, e + 1);
+}
+
+/* ================== الشيت والفولدرات ================== */
+
+function getContext_(ignoreSwitch) {
+  const ss = getControlSheet_();
+  if (!ss) { log_('ERROR', 'شيت التحكم مش موجود — شغّل setup'); return null; }
+  const tab = ss.getSheetByName(CFG.TAB_CONTROL);
+  const on = tab.getRange('B2').getValue() === true || tab.getRange('B2').getValue() === 'TRUE';
+  if (!on &amp;&amp; !ignoreSwitch) { setStatus_('واقف'); return null; }
+  return {
+    ss: ss,
+    apiKey: String(tab.getRange('B3').getValue() || '').trim(),
+    email: String(tab.getRange('B5').getValue() || '').trim() || getProp_('OWNER_EMAIL', '')
+  };
+}
+
+function getOrCreateControlSheet_() {
+  const props = PropertiesService.getScriptProperties();
+  const saved = props.getProperty('SHEET_ID');
+  if (saved) { try { return SpreadsheetApp.openById(saved); } catch (e) {} }
+
+  const it = DriveApp.getFilesByName(CFG.CONTROL_SHEET_NAME);
+  let ss = null;
+  while (it.hasNext()) {
+    const f = it.next();
+    if (f.getMimeType() === MimeType.GOOGLE_SHEETS) { ss = SpreadsheetApp.openById(f.getId()); break; }
+  }
+  if (!ss) {
+    ss = SpreadsheetApp.create(CFG.CONTROL_SHEET_NAME);
+    const c = ss.getSheets()[0].setName(CFG.TAB_CONTROL);
+    c.getRange('A1').setValue('لوحة تحكم عالم سمسم').setFontWeight('bold').setFontSize(14);
+    const rows = [
+      ['التشغيل (علّم = شغال)', false],
+      ['مفتاح Gemini المجاني', ''],
+      ['النشر التلقائي', 'غير متاح'],
+      ['الإيميل اللي توصله التقارير', Session.getEffectiveUser().getEmail()],
+      ['', ''],
+      ['الحالة', 'لسه متثبت']
+    ];
+    c.getRange(2, 1, rows.length, 2).setValues(rows);
+    c.getRange('B2').insertCheckboxes();
+    c.setColumnWidth(1, 220);
+    c.setColumnWidth(2, 420);
+    ss.insertSheet(CFG.TAB_NEXT);
+    ss.insertSheet(CFG.TAB_LEARN);
+    ss.insertSheet(CFG.TAB_LOG).getRange('A1:C1').setValues([['الوقت', 'النوع', 'التفاصيل']]).setFontWeight('bold');
+  }
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+
+function getControlSheet_() {
+  try { return getOrCreateControlSheet_(); } catch (e) { return null; }
+}
+
+function getFolder_(name) {
+  const it = DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : null;
+}
+
+function getOrCreateFolder_(name) {
+  return getFolder_(name) || DriveApp.createFolder(name);
+}
+
+function writeLearnTab_(text, retentionNote) {
+  const ss = getControlSheet_();
+  if (!ss) return;
+  const tab = ss.getSheetByName(CFG.TAB_LEARN);
+  tab.clear();
+  tab.getRange('A1').setValue('صلّح إيه في الحلقة الجاية — ' + new Date().toLocaleString('ar-EG')).setFontWeight('bold').setFontSize(13);
+  tab.getRange('A2').setValue(text);
+  tab.getRange('A2').setWrap(true);
+  tab.setColumnWidth(1, 700);
+  if (retentionNote) tab.getRange('A4').setValue('تفاصيل الاحتفاظ: ' + retentionNote);
+}
+
+/* ================== عدادات الحصة المجانية ================== */
+
+function resetCountersIfNewDay_() {
+  const today = todayStr_();
+  if (getProp_('GEMINI_DAY', '') !== today) { setProp_('GEMINI_DAY', today); setProp_('GEMINI_COUNT', '0'); }
+  if (getProp_('YT_DAY', '') !== today) { setProp_('YT_DAY', today); setProp_('YT_COUNT', '0'); }
+}
+
+function ytQuotaOk_(needed) {
+  return Number(getProp_('YT_COUNT', '0')) + needed &lt;= CFG.YT_QUOTA_BUDGET;
+}
+
+function addYtUnits_(n) {
+  setProp_('YT_COUNT', String(Number(getProp_('YT_COUNT', '0')) + n));
+}
+
+function isQuotaError_(e) {
+  return /quota|limit exceeded|403|429/i.test(String(e));
+}
+
+function stopForQuota_(msg) {
+  noteIssue_(msg);
+  setStatus_('واقف مؤقتًا: ' + msg);
+  log_('QUOTA', msg);
+}
+
+function handleStepError_(step, e) {
+  const msg = String(e);
+  log_('ERROR', step + ': ' + msg);
+  if (isQuotaError_(msg)) stopForQuota_(step + ': الحصة خلصت — هنحاول بكرة.');
+  else { noteIssue_(step + ': ' + msg); setStatus_(step + ': في مشكلة، هنحاول تاني بكرة.'); }
+}
+
+/* ================== أدوات صغيرة ================== */
+
+function setStatus_(msg) {
+  const ss = getControlSheet_();
+  if (ss) ss.getSheetByName(CFG.TAB_CONTROL).getRange('B7').setValue(msg);
+}
+
+function log_(type, details) {
+  const ss = getControlSheet_();
+  if (!ss) return;
+  const tab = ss.getSheetByName(CFG.TAB_LOG);
+  if (tab) tab.appendRow([new Date().toLocaleString('ar-EG'), type, details]);
+}
+
+function sendMail_(ctx, subject, body) {
+  const to = ctx.email || getProp_('OWNER_EMAIL', '');
+  if (to) GmailApp.sendEmail(to, subject, body);
+}
+
+function todayStr_() {
+  return Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd');
+}
+
+function daysAgoStr_(n) {
+  return Utilities.formatDate(new Date(Date.now() - n * 86400000), 'Africa/Cairo', 'yyyy-MM-dd');
+}
+
+function getProp_(k, d) {
+  const v = PropertiesService.getScriptProperties().getProperty(k);
+  return v === null ? d : v;
+}
+
+function setProp_(k, v) {
+  PropertiesService.getScriptProperties().setProperty(k, v);
+}</textarea></div>
+
+<div class="card"><h2>2) appsscript.json</h2>
+<button class="btn" type="button" data-t="man">انسخ الملف</button><div class="msg" id="m-man" role="status"></div>
+<textarea id="man" readonly spellcheck="false" style="height:200px">{
+  "timeZone": "Africa/Cairo",
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.scriptapp",
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/drive",
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/yt-analytics.readonly"
+  ],
+  "dependencies": {
+    "enabledAdvancedServices": [
+      {
+        "userSymbol": "YouTube",
+        "serviceId": "youtube",
+        "version": "v3"
+      },
+      {
+        "userSymbol": "YouTubeAnalytics",
+        "serviceId": "youtubeAnalytics",
+        "version": "v2"
+      }
+    ]
+  }
+}
+</textarea></div>
+</div>
+<script>
+document.querySelectorAll('.btn').forEach(function(b){b.onclick=function(){
+ var id=b.dataset.t, ta=document.getElementById(id), m=document.getElementById('m-'+id), label=b.textContent;
+ function ok(){b.textContent='اتنسخ \u2713';b.classList.add('done');m.textContent='تمام، دلوقتي روح الصق في Apps Script.';setTimeout(function(){b.textContent=label;b.classList.remove('done')},4000);}
+ function fallback(){ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);var r=false;try{r=document.execCommand('copy');}catch(e){}
+  if(r)ok();else{m.style.color='#b42318';m.textContent='المتصفح منع النسخ. الخانة اتحددت، دوس Copy من القائمة.';}}
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(ta.value).then(ok,fallback);}else fallback();
+};});
+</script></body></html>

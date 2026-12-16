@@ -327,6 +327,57 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .ckask.done{background:rgba(120,220,160,.09);border-color:rgba(120,220,160,.26)}
 .ckask.done>.ckasktitle{color:#8fe3b0}
 .ckask.done .ckasknote b{color:#8fe3b0}
+/* ---------- أدوات ---------- */
+.keys{grid-template-columns:repeat(7,1fr);gap:6px}
+.key{height:48px}
+.key svg{width:19px;height:19px}
+.key span{font-size:9px;letter-spacing:0}
+.clip .ttags{position:absolute;top:3px;left:4px;font-size:9px;line-height:1;padding:2px 3px;border-radius:5px;background:rgba(0,0,0,.62);letter-spacing:-1px}
+
+.tools{
+  position:fixed;inset:0;z-index:78;display:flex;flex-direction:column;
+  background:rgba(6,9,15,.965);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  transform:translateX(102%);transition:transform .3s cubic-bezier(.22,.9,.24,1);
+  padding-top:var(--safe-t);
+}
+.tools.open{transform:translateX(0)}
+.th-head{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid var(--line-soft);flex:0 0 auto}
+.th-head .tt{flex:1;min-width:0}
+.th-head .tt b{display:block;font-size:15px;font-weight:600}
+.th-head .tt span{display:block;font-size:10.5px;color:var(--dim);margin-top:2px;line-height:1.4}
+.tbody{flex:1;overflow-y:auto;padding:14px 14px calc(26px + var(--safe-b));-webkit-overflow-scrolling:touch}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tcard{
+  position:relative;display:flex;flex-direction:column;gap:5px;padding:12px 11px 11px;border-radius:16px;text-align:right;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+  border:1px solid var(--line-soft);min-height:100px;
+}
+.tcard:active{background:rgba(255,255,255,.12)}
+.tcard .ti{font-size:19px;line-height:1;margin-top:6px}
+.tcard b{font-size:12.5px;font-weight:600}
+.tcard em{font-style:normal;font-size:10px;color:var(--dim);line-height:1.5}
+.tcard .tb{position:absolute;top:8px;left:8px;font-size:8.5px;padding:2px 6px;border-radius:6px;font-weight:600}
+.tcard.live{border-color:rgba(255,194,102,.42);background:linear-gradient(180deg,rgba(255,194,102,.15),rgba(255,194,102,.04))}
+.tcard.live .tb{background:rgba(255,194,102,.2);color:#ffd79b;border:1px solid rgba(255,194,102,.35)}
+.tcard.soon{opacity:.6}
+.tcard.soon .tb{background:rgba(255,255,255,.07);color:var(--faint);border:1px solid var(--line-soft)}
+.tcard.ai{border-color:rgba(127,212,255,.28)}
+.tcard.ai .tb{background:rgba(127,212,255,.13);color:#9fdcff;border:1px solid rgba(127,212,255,.3)}
+.tsect{margin:15px 0 7px;font-size:10.5px;color:var(--faint);letter-spacing:.02em}
+.thint{font-size:11.5px;color:var(--dim);line-height:1.75;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line-soft)}
+.thint b{color:#ffd79b}
+.trow{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.trow:last-child{border-bottom:0}
+.trow .lab{width:64px;flex:0 0 auto;font-size:12px}
+.trow .val{width:42px;flex:0 0 auto;text-align:left;font-size:11px;color:var(--accent);direction:ltr;font-variant-numeric:tabular-nums}
+.chips2{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.ch2{padding:7px 10px;border-radius:999px;font-size:11px;color:var(--dim);background:rgba(255,255,255,.05);border:1px solid var(--line-soft)}
+.ch2.on{background:rgba(255,194,102,.18);border-color:rgba(255,194,102,.5);color:#ffd79b;font-weight:600}
+.curvebox{background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:12px;padding:6px;margin:4px 0 8px}
+.curvebox canvas{display:block;width:100%;height:56px}
+.brow{display:flex;align-items:center;gap:6px;padding:6px 0;flex-wrap:wrap;border-bottom:1px solid var(--line-soft)}
+.brow:last-child{border-bottom:0}
+.brow .bn{font-size:10.5px;color:var(--faint);flex:0 0 auto;min-width:34px}
 </style>
 </head>
 <body>
@@ -378,6 +429,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   </section>
 
   <div class="chips" id="chips">
+    <button class="chip" id="toolsChip">🧰 أدوات</button>
     <button class="chip" data-cmd="افحص الفيديو">🔎 افحص الفيديو</button>
     <button class="chip" data-cmd="احذف السكوت">✂️ احذف السكوت</button>
     <button class="chip" data-cmd="قص أول 5 ثواني">قص أول 5 ثواني</button>
@@ -412,6 +464,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
       <button class="key" id="cutKey">
         <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 4 8.6 15.4M8.6 8.6 20 20"/></svg>
         <span>تقطيع</span>
+      </button>
+      <button class="key" id="toolsKey">
+        <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="1.9"/><circle cx="9" cy="12" r="1.9"/><circle cx="15" cy="17" r="1.9"/></svg>
+        <span>أدوات</span>
       </button>
       <button class="key" id="checkKey">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/><path d="M8.4 11h5.2"/></svg>
@@ -477,7 +533,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <p class="sub" id="clipSub"></p>
   <div class="row"><span class="lab">البداية</span><input type="range" id="inRange" min="0" max="100" value="0" step="0.05"><span class="val" id="inVal">0:00</span></div>
   <div class="row"><span class="lab">النهاية</span><input type="range" id="outRange" min="0" max="100" value="100" step="0.05"><span class="val" id="outVal">0:00</span></div>
-  <div class="row"><span class="lab">السرعة</span><input type="range" id="rateRange" min="0.5" max="2" value="1" step="0.05"><span class="val" id="rateVal">1.0×</span></div>
+  <div class="row"><span class="lab">السرعة</span><input type="range" id="rateRange" min="0.25" max="3" value="1" step="0.05"><span class="val" id="rateVal">1.0×</span></div>
   <div class="row"><span class="lab">الصوت</span><input type="range" id="volRange" min="0" max="1" value="1" step="0.02"><span class="val" id="volVal">100%</span></div>
   <div class="btnrow">
     <button class="btn" id="splitBtn">اقسم عند المؤشر</button>
@@ -499,6 +555,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <div class="row"><span class="lab">من</span><input type="range" id="capStart" min="0" max="100" value="0" step="0.05"><span class="val" id="capStartVal">0:00</span></div>
   <div class="row"><span class="lab">لـ</span><input type="range" id="capEnd" min="0" max="100" value="100" step="0.05"><span class="val" id="capEndVal">0:00</span></div>
   <div class="row"><span class="lab">مكان النص</span><input type="range" id="capPos" min="8" max="92" value="82" step="1"><span class="val" id="capPosVal">تحت</span></div>
+  <p class="sub" style="margin:12px 0 4px">حركة الدخول</p>
+  <div class="chips2" id="capInRow"></div>
+  <p class="sub" style="margin:0 0 4px">حركة الخروج</p>
+  <div class="chips2" id="capOutRow"></div>
   <div class="btnrow">
     <button class="btn primary" id="capSave">حفظ</button>
     <button class="btn danger hidden" id="capDelete">امسح</button>
@@ -559,6 +619,30 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   </div>
 </div>
 
+<!-- ================= أدوات ================= -->
+<section class="tools" id="toolsPage" aria-label="أدوات">
+  <div class="th-head">
+    <button class="iconbtn" id="toolsBack" aria-label="رجوع" style="display:none">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="tt"><b id="toolsTitle">أدوات</b><span id="toolsSub">الدفعة الأولى</span></div>
+    <button class="iconbtn" id="toolsClose" aria-label="اقفل">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="tbody" id="toolsBody"></div>
+</section>
+
+<div class="overlay" id="asrOverlay">
+  <div class="card">
+    <h3 id="asrTitle">بفرّغ الكلام…</h3>
+    <p id="asrNote">أول مرة بينزّل الموديل، وبعدها بيبقى محفوظ في المتصفح.</p>
+    <div class="bar"><i id="asrBar"></i></div>
+    <div class="pct" id="asrPct">0%</div>
+    <button class="btn" id="asrCancel" style="margin-top:14px">وقف</button>
+  </div>
+</div>
+
 <input type="file" id="fileVideo" accept="video/*,image/*" multiple class="vh" tabindex="-1" aria-hidden="true">
 <input type="file" id="fileAudio" accept="audio/*" class="vh" tabindex="-1" aria-hidden="true">
 <input type="file" id="fileMusic" accept="audio/*" class="vh" tabindex="-1" aria-hidden="true">
@@ -606,7 +690,7 @@ function toast(msg, warn) {
 /* ---------- undo ---------- */
 function snapshot() {
   S.history.push(JSON.stringify({
-    clips: S.clips.map(c => ({ id: c.id, kind: c.kind, name: c.name, segments: c.segments, rate: c.rate, vol: c.vol, isImage: c.isImage })),
+    clips: S.clips.map(c => ({ id: c.id, kind: c.kind, name: c.name, segments: c.segments, rate: c.rate, vol: c.vol, isImage: c.isImage, adj: c.adj || null, trans: c.trans || null, ramp: c.ramp || null })),
     captions: S.captions,
     music: S.music ? { name: S.music.name, vol: S.music.vol, url: S.music.url } : null,
     order: S.clips.map(c => c.id)
@@ -623,6 +707,7 @@ function undo() {
     const old = S.clips.find(x => x.id === c.id) || S.pool[c.id];
     if (!old) return null;
     old.segments = c.segments; old.rate = c.rate; old.vol = c.vol;
+    old.adj = c.adj || null; old.trans = c.trans || null; old.ramp = c.ramp || null;
     return old;
   }).filter(Boolean);
   S.captions = d.captions;
@@ -995,7 +1080,7 @@ function syncPlayheadUI() {
 }
 
 /* ---------- timeline ---------- */
-function rebuild() {
+function rebuildBase() {
   const strip = $("#strip");
   strip.innerHTML = "";
   S.clips.forEach((c, i) => {
@@ -1066,6 +1151,7 @@ function applyTrim() {
   const dur = c.nat || 5;
   let s = parseFloat($("#inRange").value), e = parseFloat($("#outRange").value);
   if (e - s < 0.3) { e = Math.min(dur, s + 0.3); }
+  c.ramp = null;
   c.segments = [{ s, e }];
   $("#clipSub").textContent = c.name.slice(0, 40) + " · مدة المقطع " + fmt(e - s);
   rebuild(); S.playhead = clamp(S.playhead, 0, totalDur()); renderFrame(); syncPlayheadUI();
@@ -1075,6 +1161,7 @@ $("#outRange").addEventListener("input", () => { $("#outVal").textContent = fmtP
 $("#rateRange").addEventListener("input", () => {
   const c = editingClip; if (!c) return;
   c.rate = parseFloat($("#rateRange").value);
+  if (c.ramp) clearRamp(c);
   $("#rateVal").textContent = c.rate.toFixed(2) + "×";
   if (c.el && c.kind !== "image") c.el.playbackRate = c.rate;
   rebuild(); renderFrame(); syncPlayheadUI();
@@ -1132,6 +1219,9 @@ function openCaption(cap) {
   $("#capEndVal").textContent = fmtP(en);
   $("#capPosVal").textContent = posLabel(cap ? cap.pos : 82);
   $("#capDelete").classList.toggle("hidden", !cap);
+  capIn = cap ? (cap.in || "fade") : "fade";
+  capOut = cap ? (cap.out || "fade") : "fade";
+  refreshCapChips();
   openSheet("#sheetCaption");
   setTimeout(() => $("#capText").focus(), 320);
 }
@@ -1145,8 +1235,8 @@ $("#capSave").addEventListener("click", () => {
   const start = parseFloat($("#capStart").value), end = parseFloat($("#capEnd").value), pos = parseFloat($("#capPos").value);
   if (end <= start + 0.2) { toast("وقت النهاية لازم يكون بعد البداية", true); return; }
   snapshot();
-  if (editingCap) { Object.assign(editingCap, { text, start, end, pos }); }
-  else { S.captions.push({ id: uid(), text, start, end, pos }); }
+  if (editingCap) { Object.assign(editingCap, { text, start, end, pos, in: capIn, out: capOut }); }
+  else { S.captions.push({ id: uid(), text, start, end, pos, in: capIn, out: capOut }); }
   rebuild(); renderFrame(); closeSheets();
   toast(editingCap ? "حدّثت الكابشن" : "ضفت كابشن");
   botSay("حطيت الكابشن من " + fmt(start) + " لـ " + fmt(end) + ". بيظهر على البلاير دلوقتي، وهيتحرق في الفيديو وقت التصدير.");
@@ -1294,7 +1384,7 @@ async function cutSilence(targets) {
     if (dur - cur > 0.18) segs.push({ s: cur, e: dur });
     if (!segs.length) continue;
     const kept = segs.reduce((a, s) => a + (s.e - s.s), 0);
-    if (kept < dur - 0.3) { c.segments = segs; removed += dur - kept; touched++; }
+    if (kept < dur - 0.3) { c.ramp = null; c.segments = segs; removed += dur - kept; touched++; }
   }
   if (touched) {
     snapshot(); rebuild();
@@ -1387,6 +1477,7 @@ async function doExport() {
   pause();
   S.exporting = true;
   ensureAudio();
+  for (const c of S.clips) { if (c.el && c.kind !== "image") attachAudio(c.el, c.vol || 1); }
   S.playhead = 0;
   syncMedia(true);
   renderFrame();
@@ -1485,6 +1576,7 @@ function sel() { return S.clips.find(c => c.id === S.sel) || S.clips[0] || null;
 function trimFirst(n, keepOnly) {
   const c = sel(); if (!c) return noClips();
   const dur = c.nat;
+  c.ramp = null;
   if (keepOnly) { c.segments = [{ s: 0, e: Math.min(n, dur) }]; }
   else { c.segments = [{ s: Math.min(n, dur - 0.3), e: dur }]; }
   after();
@@ -1496,6 +1588,7 @@ function trimFirst(n, keepOnly) {
 function trimLast(n, keepOnly) {
   const c = sel(); if (!c) return noClips();
   const dur = c.nat;
+  c.ramp = null;
   if (keepOnly) { c.segments = [{ s: Math.max(0, dur - n), e: dur }]; }
   else { c.segments = [{ s: 0, e: Math.max(0.3, dur - n) }]; }
   after();
@@ -1506,6 +1599,7 @@ function trimRange(a, b) {
   const c = sel(); if (!c) return noClips();
   const dur = c.nat;
   const s = clamp(a, 0, dur - 0.3), e = clamp(b, s + 0.3, dur);
+  c.ramp = null;
   c.segments = [{ s, e }];
   after();
   return "خليت المقطع من " + fmt(s) + " لـ " + fmt(e) + ".";
@@ -1517,6 +1611,9 @@ function noClips() { toast("ضيف مقطع الأول", true); return "لسه �
 function interpret(raw) {
   const t = norm(raw);
   const has = (re) => re.test(t);
+
+  if (has(/(ادوات|أدوات|tools)/)) return { say: "فتحت صفحة الأدوات.", run: () => openTools() };
+  if (has(/(فرغ|تفريغ|كابشن تلقائي)/)) return { say: "بفرّغ الكلام وأحطه كابشن…", run: () => transcribeClip(ckClip(), false) };
 
   if (has(/(بتعرف|تعرف تعمل|مساعده|ساعدني|help|ايه اللي بتعمله|بتعمل ايه)/)) return { say: helpText() };
   if (has(/(افحص|فحص|حلل|تحليل|راجع الفيديو|عيوب|check|review)/)) return { say: "بفحص الفيديو وبطلعلك المشاكل بالأرقام، وبعدها بسألك تعالجها ولا لأ — لو قلت أعالج بصلح كل حاجة ليها حل مرة واحدة.", run: () => runCheck() };
@@ -1603,8 +1700,8 @@ function interpret(raw) {
 
 function helpText() {
   return "أنا SM1، بشتغل جوّه الملف ده على جهازك، من غير نت ولا حساب.<br><br>" +
-    "<b>بعمله فعلاً:</b><br>• استيراد فيديو وصور وصوت من الموبايل<br>• قص وترتيب وتقسيم المقاطع<br>• حذف السكوت بتحليل حقيقي للصوت<br>• كابشن ونص بيتحرق في الفيديو<br>• موسيقى خلفية بصوت تظبطه<br>• <b>فحص الفيديو</b>: مقاس، صوت، بداية، مشاهد، إضاءة — بأرقام حقيقية، وبعدها بسألك تعالج المشاكل ولا لأ<br>• تصدير فيديو كامل من المتصفح<br><br>" +
-    "<b>مش بعمله:</b><br>• مش بفهم محتوى الفيديو (القصة، النكتة، لو الكلام مفهوم) — ده محتاج موديل ذكاء اصطناعي، ومفيش منه حاجة مجانية بتشتغل جوّه المتصفح<br>• تفريغ الكلام تلقائي (محتاج خدمة على النت، وأنا شغال أوفلاين)<br>• انتقالات ومؤثرات متقدمة<br>• التصدير بالوقت الحقيقي: فيديو دقيقته بياخد دقيقة";
+    "<b>بعمله فعلاً:</b><br>• استيراد فيديو وصور وصوت من الموبايل<br>• قص وترتيب وتقسيم المقاطع<br>• حذف السكوت بتحليل حقيقي للصوت<br>• كابشن ونص بيتحرق في الفيديو<br>• موسيقى خلفية بصوت تظبطه<br>• <b>فحص الفيديو</b>: مقاس، صوت، بداية، مشاهد، إضاءة — بأرقام حقيقية، وبعدها بسألك تعالج ولا لأ<br>• <b>أدوات</b>: سرعة ورامب، ألوان وفلاتر، انتقالات، نص متحرك<br>• تصدير فيديو كامل من المتصفح<br><br>" +
+    "<b>مش بعمله:</b><br>• مش بفهم محتوى الفيديو (القصة، النكتة، لو الكلام مفهوم) — ده محتاج موديل ذكاء اصطناعي، ومفيش منه حاجة مجانية بتشتغل جوّه المتصفح<br>• تفريغ الكلام تلقائي (محتاج خدمة على النت، وأنا شغال أوفلاين)<br>• مؤثرات متقدمة (نيون، جليتش، VHS)، قوالب جاهزة، إزالة خلفية، تفريغ كلام تلقائي — دي في دفعات جاية<br>• التصدير بالوقت الحقيقي: فيديو دقيقته بياخد دقيقة";
 }
 
 /* ---------- chat UI ---------- */
@@ -1689,8 +1786,8 @@ function startVoice(btn) {
 /* ---------- info sheet ---------- */
 function fillInfo() {
   $("#infoBody").innerHTML =
-    '<div class="row"><span class="lab"><b>شغال فعلاً</b><br>استيراد فيديو/صورة/صوت من الموبايل وتايم لاين بصور مصغّرة<br>قص، تقسيم، ترتيب، سرعة، صوت لكل مقطع<br>حذف السكوت بتحليل الصوت نفسه (RMS)<br>فحص الفيديو: مقاس، مستوى الصوت والتشويش، بداية سودة أو ساكتة، طول المشاهد والإيقاع، الإضاءة — وبعدها بسألك تعالج المشاكل كلها مرة واحدة<br>كابشن ونص بيتحرق في الفيديو<br>موسيقى خلفية بصوت مستقل<br>تصدير فيديو من المتصفح بـ MediaRecorder<br>مايك عربي (ar-EG) وكتابة بالكلام</span></div>' +
-    '<div class="row"><span class="lab"><b>مش شغال</b><br>فهم محتوى الفيديو (القصة، النكتة، وضوح الكلام) — محتاج موديل ذكاء اصطناعي<br>تفريغ الكلام تلقائي — محتاج خدمة على النت، والتطبيق ده أوفلاين بالكامل<br>انتقالات ومؤثرات وفلاتر متقدمة<br>تصدير أسرع من الوقت الحقيقي<br>حفظ المشروع بعد ما تقفل الصفحة (المتصفح مش بيسيب ملفاتك)</span></div>' +
+    '<div class="row"><span class="lab"><b>شغال فعلاً</b><br>استيراد فيديو/صورة/صوت من الموبايل وتايم لاين بصور مصغّرة<br>قص، تقسيم، ترتيب، سرعة، صوت لكل مقطع<br>حذف السكوت بتحليل الصوت نفسه (RMS)<br>فحص الفيديو: مقاس، مستوى الصوت والتشويش، بداية سودة أو ساكتة، طول المشاهد والإيقاع، الإضاءة — وبعدها بسألك تعالج المشاكل كلها مرة واحدة<br>كابشن ونص بيتحرق في الفيديو مع حركة دخول وخروج<br>موسيقى خلفية بصوت مستقل<br>أدوات: سرعة ثابتة ورامب، ألوان وفلاتر ولوكس، انتقالات (تلاشي/مسح/زوم)<br>تصدير فيديو من المتصفح بـ MediaRecorder<br>مايك عربي (ar-EG) وكتابة بالكلام</span></div>' +
+    '<div class="row"><span class="lab"><b>مش شغال</b><br>فهم محتوى الفيديو (القصة، النكتة، وضوح الكلام) — محتاج موديل ذكاء اصطناعي<br>تفريغ الكلام تلقائي — محتاج خدمة على النت، والتطبيق ده أوفلاين بالكامل<br>مؤثرات متقدمة (نيون/جليتش/VHS)، قوالب جاهزة، إزالة خلفية<br>تصدير أسرع من الوقت الحقيقي<br>حفظ المشروع بعد ما تقفل الصفحة (المتصفح مش بيسيب ملفاتك)</span></div>' +
     '<div class="row"><span class="lab"><b>ملاحظات</b><br>الصيغة: MP4 لو المتصفح بيدعمه، وإلا WebM<br>الملفات الكبيرة (4K أو أطول من ١٠ دقايق) بتتقل على الموبايل<br>كل حاجة بتحصل على جهازك — مفيش رفع ولا سيرفر</span></div>' +
     '<div class="row" style="border:0"><span class="lab" style="font-size:11.5px;color:var(--dim)">صورة الأرض: NASA / Apollo 17 — ملكية عامة. الخطوط: Noto (SIL OFL).</span></div>';
 }
@@ -1943,7 +2040,7 @@ async function ckFrames(clip, tick) {
 }
 
 /* ---------- 3) التقرير ---------- */
-function ckProblems(res) {
+function ckProblemsBase(res) {
   const out = [];
   const a = res.audio, v = res.video;
   const ar = res.w / Math.max(1, res.h);
@@ -2191,6 +2288,7 @@ async function ckFixDead(res) {
     let segs = c.segments.map(s => ({ s: s.s, e: s.e }));
     if (segs.length) segs[0].s = Math.min(segs[0].e - 0.3, segs[0].s + lead);
     segs = segs.filter(s => s.e - s.s > 0.3);
+    c.ramp = null;
     c.segments = segs.length ? segs : [{ s: Math.min(lead, Math.max(0, c.nat - 0.5)), e: c.nat }];
     rebuild(); S.playhead = 0; syncMedia(true); ckRepaint(c); syncPlayheadUI();
   }
@@ -2265,6 +2363,948 @@ $("#ckCancel").addEventListener("click", () => { CK.cancel = true; });
 $("#checkAgain").addEventListener("click", () => runCheck());
 $("#checkKey").addEventListener("click", () => runCheck());
 
+/* ============================================================
+   محرّك الأدوات: أجزاء بسرعة متغيرة، انتقالات، فلاتر، حركة نص
+   (بيحل محل النسخ البسيطة اللي فوق)
+   ============================================================ */
+function segRate(c, s) { return (s && s.r) || c.rate || 1; }
+function clipDur(c) {
+  if (!c.segments.length) return 0;
+  let t = 0;
+  for (const s of c.segments) t += (s.e - s.s) / segRate(c, s);
+  return t;
+}
+function transOf(c) {
+  const t = c && c.trans;
+  if (!t || !t.type || t.type === "none") return null;
+  return t;
+}
+/* التايم لاين: كل جزء بمكانه في الزمن النهائي، والانتقال بين مقطعين بيداخلهم */
+function timeline() {
+  const segs = [];
+  let prevEnd = 0;
+  S.clips.forEach((c, i) => {
+    const dur = clipDur(c);
+    const tr = i > 0 ? transOf(c) : null;
+    let T = 0;
+    if (tr) {
+      T = Math.min(tr.dur || 0.5, clipDur(S.clips[i - 1]) * 0.8, dur * 0.8);
+      if (T < 0.08) T = 0;
+    }
+    const start = i === 0 ? 0 : prevEnd - T;
+    let tt = start;
+    for (const s of c.segments) {
+      const r = segRate(c, s);
+      const d = (s.e - s.s) / r;
+      segs.push({ clip: c, ci: i, s: s.s, e: s.e, r: r, start: tt, dur: d, cStart: start, cEnd: start + dur, T: T });
+      tt += d;
+    }
+    prevEnd = start + dur;
+  });
+  return { segs: segs, total: prevEnd };
+}
+function totalDur() { return timeline().total; }
+function segmentMap() { return timeline().segs; }
+function activeAt(t, tl) {
+  tl = tl || timeline();
+  const out = [];
+  for (let i = 0; i < tl.segs.length; i++) {
+    const sg = tl.segs[i];
+    if (t >= sg.start - 0.0005 && t < sg.start + sg.dur - 0.0005) out.push(sg);
+  }
+  if (!out.length && tl.segs.length) {
+    const last = tl.segs[tl.segs.length - 1];
+    if (t >= last.start + last.dur - 0.06) out.push(last);
+  }
+  return out;
+}
+function atTime(t) {
+  const a = activeAt(t);
+  if (a.length) return a[a.length - 1];
+  const tl = timeline();
+  return tl.segs.length ? tl.segs[tl.segs.length - 1] : null;
+}
+
+/* ---------- الصوت ---------- */
+function setClipGain(c, g) {
+  const n = nodes.get(c.el);
+  if (n) n.gain.gain.value = g;
+  else if (c.el && c.kind !== "image") { try { c.el.volume = clamp(g, 0, 1); } catch (e) {} }
+}
+function syncMedia(force) {
+  const t = S.playhead;
+  const tl = timeline();
+  const act = activeAt(t, tl);
+  const map = new Map();
+  for (const sg of act) if (!map.has(sg.clip)) map.set(sg.clip, sg);
+  for (const c of S.clips) {
+    const el = c.el;
+    if (!el || c.kind === "image") continue;
+    const sg = map.get(c);
+    if (sg && S.playing) {
+      const target = sg.s + (t - sg.start) * sg.r;
+      if (force || Math.abs(el.currentTime - target) > 0.3) { try { el.currentTime = target; } catch (e) {} }
+      if (el.playbackRate !== sg.r) { try { el.playbackRate = sg.r; } catch (e) {} }
+      if (el.paused) el.play().catch(() => {});
+    } else {
+      if (!el.paused) el.pause();
+      if (force && sg) { try { el.currentTime = sg.s; } catch (e) {} }
+    }
+  }
+  /* الانتقال بيعمل كروس فيد للصوت كمان */
+  for (let i = 0; i < S.clips.length; i++) {
+    const c = S.clips[i];
+    if (!c.el || c.kind === "image") continue;
+    let g = c.vol || 1;
+    const sg = map.get(c);
+    const tr = transOf(c);
+    if (tr && sg && sg.T && t < sg.cStart + sg.T) g = (c.vol || 1) * clamp((t - sg.cStart) / sg.T, 0, 1);
+    const next = S.clips[i + 1];
+    const ntr = next ? transOf(next) : null;
+    if (ntr) {
+      const nT = Math.min(ntr.dur || 0.5, clipDur(c) * 0.8, clipDur(next) * 0.8);
+      const endT = sg ? sg.cEnd : 0;
+      if (nT > 0 && t > endT - nT) g = (c.vol || 1) * clamp((endT - t) / nT, 0, 1);
+    }
+    setClipGain(c, g);
+  }
+  if (S.music && S.music.el) {
+    if (S.playing) { if (S.music.el.paused) S.music.el.play().catch(() => {}); }
+    else if (!S.music.el.paused) S.music.el.pause();
+  }
+}
+
+/* ---------- فلاتر ودرجة لون ---------- */
+function adjOf(c) { return c.adj || null; }
+function adjFilter(a) {
+  if (!a) return "none";
+  const p = [];
+  if (a.b) p.push("brightness(" + Math.max(0, 1 + a.b / 100).toFixed(3) + ")");
+  if (a.c) p.push("contrast(" + Math.max(0, 1 + a.c / 100).toFixed(3) + ")");
+  if (a.s) p.push("saturate(" + Math.max(0, 1 + a.s / 100).toFixed(3) + ")");
+  if (a.sep) p.push("sepia(" + (Math.min(100, a.sep) / 100).toFixed(3) + ")");
+  return p.length ? p.join(" ") : "none";
+}
+let shCv = null, shCx = null;
+function sharpPass(k) {
+  if (!shCv) { shCv = document.createElement("canvas"); shCx = shCv.getContext("2d"); }
+  if (shCv.width !== cv.width || shCv.height !== cv.height) { shCv.width = cv.width; shCv.height = cv.height; }
+  const ga = ctx.globalAlpha;
+  shCx.setTransform(1, 0, 0, 1, 0, 0);
+  shCx.globalCompositeOperation = "source-over";
+  shCx.filter = "none";
+  shCx.globalAlpha = 1;
+  shCx.clearRect(0, 0, shCv.width, shCv.height);
+  shCx.drawImage(cv, 0, 0);
+  shCx.globalCompositeOperation = "difference";
+  shCx.filter = "blur(2.4px)";
+  shCx.drawImage(cv, 0, 0);
+  shCx.filter = "none";
+  shCx.globalCompositeOperation = "source-over";
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = Math.min(0.8, ga * (k / 100) * 1.1);
+  ctx.drawImage(shCv, 0, 0);
+  ctx.restore();
+}
+function warmPass(w) {
+  if (!w) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "soft-light";
+  const amt = Math.min(1, Math.abs(w) / 100) * 0.85;
+  ctx.fillStyle = w > 0 ? "rgba(255,146,44," + amt.toFixed(3) + ")" : "rgba(64,150,255," + amt.toFixed(3) + ")";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.restore();
+}
+function drawClipSeg(sg) {
+  const c = sg.clip;
+  const a = adjOf(c);
+  const f = adjFilter(a);
+  ctx.save();
+  if (f !== "none") ctx.filter = f;
+  if (c.kind === "video" && c.el && c.el.videoWidth) drawFit(c.el, c.w, c.h);
+  else if (c.kind === "image" && c.el) drawFit(c.el, c.w, c.h);
+  else drawAudioCard(c);
+  ctx.restore();
+  if (a) { if (a.w) warmPass(a.w); if (a.sh) sharpPass(a.sh); }
+}
+function drawTransition(A, B, mix) {
+  const type = (B.clip.trans && B.clip.trans.type) || "fade";
+  const W = cv.width, H = cv.height;
+  const m = clamp(mix, 0, 1);
+  drawClipSeg(A);
+  ctx.save();
+  if (type === "wipe") { ctx.beginPath(); ctx.rect(0, 0, W * m, H); ctx.clip(); }
+  else if (type === "wipeUp") { ctx.beginPath(); ctx.rect(0, H * (1 - m), W, H * m + 2); ctx.clip(); }
+  else if (type === "zoom") {
+    const s = 1 + 0.35 * m;
+    ctx.globalAlpha = m;
+    ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.translate(-W / 2, -H / 2);
+  } else ctx.globalAlpha = m;
+  drawClipSeg(B);
+  ctx.restore();
+}
+function drawFrame() {
+  const t = S.playhead;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.filter = "none";
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cv.width, cv.height);
+  const act = activeAt(t);
+  if (act.length >= 2) {
+    const A = act[0], B = act[act.length - 1];
+    const T = B.T || 0;
+    const mix = T ? clamp((t - B.cStart) / T, 0, 1) : 1;
+    drawTransition(A, B, mix);
+  } else if (act.length === 1) {
+    drawClipSeg(act[0]);
+  }
+  drawCaptions();
+}
+
+/* ---------- حركة النص ---------- */
+function capAnim(cap, t) {
+  const dIn = Math.max(0.08, cap.inDur || 0.45), dOut = Math.max(0.08, cap.outDur || 0.45);
+  const lt = t - cap.start, rt = cap.end - t;
+  const pin = clamp(lt / dIn, 0, 1), pout = clamp(rt / dOut, 0, 1);
+  const ease = (p) => 1 - Math.pow(1 - p, 3);
+  const o = { alpha: 1, scale: 1, dx: 0, dy: 0, reveal: 1 };
+  const aIn = cap.in || "fade", aOut = cap.out || "fade";
+  if (aIn !== "none" && pin < 1) {
+    const p = ease(pin);
+    o.alpha *= p;
+    if (aIn === "rise") o.dy = (1 - p) * 0.5;
+    else if (aIn === "pop") o.scale = 0.62 + 0.38 * p + Math.sin(p * Math.PI) * 0.1;
+    else if (aIn === "slide") o.dx = (1 - p) * 0.9;
+    else if (aIn === "type") o.reveal = pin;
+  }
+  if (aOut !== "none" && rt < dOut) {
+    const p = ease(pout);
+    o.alpha *= p;
+    if (aOut === "rise") o.dy = (1 - p) * -0.5;
+    else if (aOut === "pop") o.scale *= 0.72 + 0.28 * p;
+    else if (aOut === "slide") o.dx = (1 - p) * -0.9;
+    else if (aOut === "type") o.alpha *= Math.max(0, p * 2.2 - 1.2);
+  }
+  return o;
+}
+function drawCaptions() {
+  if (!S.captions.length) return;
+  const cw = cv.width, ch = cv.height;
+  for (const cap of S.captions) {
+    if (S.playhead < cap.start || S.playhead > cap.end) continue;
+    const an = capAnim(cap, S.playhead);
+    if (an.alpha <= 0.015) continue;
+    const size = Math.round(cw * 0.052);
+    const font = "600 " + size + "px Naskh, Kufi, sans-serif";
+    const full = wrapLines(cap.text, cw * 0.84, font);
+    let shown = full;
+    if (an.reveal < 1) {
+      const n = Math.max(0, Math.round(String(cap.text).length * an.reveal));
+      const part = String(cap.text).slice(0, n);
+      if (!part) continue;
+      shown = wrapLines(part, cw * 0.84, font);
+    }
+    ctx.font = font; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = "rtl";
+    const lh = size * 1.42;
+    const blockH = full.length * lh;
+    const cx0 = cw / 2, cy0 = ch * (cap.pos / 100);
+    let maxLineW = 0;
+    for (const l of full) maxLineW = Math.max(maxLineW, ctx.measureText(l).width);
+    const pad = size * 0.55;
+    ctx.save();
+    ctx.globalAlpha = an.alpha;
+    const cx = cx0 + an.dx * cw, cy = cy0 + an.dy * ch;
+    ctx.translate(cx, cy);
+    ctx.scale(an.scale, an.scale);
+    ctx.translate(-cx, -cy);
+    const y0 = cy - blockH / 2 + lh / 2;
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    roundRect(cx - maxLineW / 2 - pad, y0 - lh / 2 - pad * 0.45, maxLineW + pad * 2, blockH + pad * 0.9, size * 0.35);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0,0,0,.85)"; ctx.shadowBlur = size * 0.35;
+    shown.forEach((l, i) => ctx.fillText(l, cx, y0 + i * lh));
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+  ctx.direction = "ltr";
+}
+
+/* ---------- شارات الأدوات على المقاطع ---------- */
+function rebuild() {
+  rebuildBase();
+  const strip = $("#strip");
+  if (!strip) return;
+  S.clips.forEach((c) => {
+    const el = strip.querySelector('.clip[data-id="' + c.id + '"]');
+    if (!el) return;
+    const tags = [];
+    if (c.ramp) tags.push("⚡");
+    if (!adjEmpty(c.adj)) tags.push("🎨");
+    if (transOf(c)) tags.push("🔀");
+    if (!tags.length) return;
+    const s = document.createElement("span");
+    s.className = "ttags";
+    s.textContent = tags.join("");
+    el.appendChild(s);
+  });
+}
+
+/* ============================================================
+   أدوات — صفحة الأدوات (الدفعة 1)
+   سرعة ورامب · ألوان وفلاتر · انتقالات · نص متحرك
+   كلها بتتطبق على البلاير وعلى الفيديو اللي بيتصدّر.
+   ============================================================ */
+
+/* ---------- 1) السرعة ---------- */
+function baseRange(c) {
+  if (!c.segments.length) return null;
+  let s = Infinity, e = -Infinity;
+  for (const g of c.segments) { if (g.s < s) s = g.s; if (g.e > e) e = g.e; }
+  return { s: s, e: e };
+}
+function rampCurve(shape, k, u) {
+  const mid = 1 / k, edge = k;
+  if (shape === "vsf") {
+    const w = Math.pow(Math.abs(u - 0.5) * 2, 1.35);
+    return mid + (edge - mid) * w;
+  }
+  if (shape === "up") return mid + (edge - mid) * Math.pow(u, 1.5);
+  if (shape === "down") return mid + (edge - mid) * Math.pow(1 - u, 1.5);
+  return 1;
+}
+function applyRamp(c, shape, k) {
+  const r = baseRange(c);
+  if (!r) return;
+  const L = r.e - r.s;
+  if (L < 0.5) { toast("المقطع قصير على الرامب — لازم نص ثانية على الأقل", true); return; }
+  const N = clamp(Math.round(L * 8), 12, 40);
+  const segs = [];
+  for (let i = 0; i < N; i++) {
+    const a = r.s + (L * i) / N, b = r.s + (L * (i + 1)) / N;
+    segs.push({ s: a, e: b, r: clamp(rampCurve(shape, k, (i + 0.5) / N), 0.12, 6) });
+  }
+  c.segments = segs;
+  c.ramp = { shape: shape, k: k, n: N };
+}
+function clearRamp(c) {
+  const r = baseRange(c);
+  c.ramp = null;
+  if (r) c.segments = [{ s: r.s, e: r.e }];
+  if (c.el && c.kind !== "image") { try { c.el.playbackRate = c.rate || 1; } catch (e) {} }
+}
+
+/* ---------- 2) الألوان والفلاتر ---------- */
+const LOOKS = [
+  { id: "none", name: "أصلي", adj: {} },
+  { id: "warm", name: "دافئ", adj: { b: 6, c: 8, s: 10, w: 34 } },
+  { id: "cool", name: "بارد", adj: { b: 3, c: 10, s: 6, w: -34 } },
+  { id: "cine", name: "سينمائي", adj: { b: -4, c: 24, s: -14, w: 16, sh: 18 } },
+  { id: "food", name: "أكل", adj: { b: 10, c: 14, s: 26, w: 20, sh: 14 } },
+  { id: "retro", name: "ريترو", adj: { b: 2, c: -8, s: -18, w: 46, sep: 24 } },
+  { id: "bw", name: "أبيض وأسود", adj: { b: 4, c: 20, s: -100 } },
+  { id: "vivid", name: "حاد وملوّن", adj: { b: 2, c: 18, s: 34, sh: 26 } },
+  { id: "night", name: "ليل", adj: { b: -8, c: 16, s: -6, w: -20, sh: 20 } }
+];
+function adjEmpty(a) {
+  return !a || (!a.b && !a.c && !a.s && !a.w && !a.sh && !a.sep);
+}
+function lookOf(c) {
+  const a = c.adj;
+  if (adjEmpty(a)) return "none";
+  for (const l of LOOKS) {
+    const b = l.adj;
+    if ((b.b || 0) === (a.b || 0) && (b.c || 0) === (a.c || 0) && (b.s || 0) === (a.s || 0) &&
+        (b.w || 0) === (a.w || 0) && (b.sh || 0) === (a.sh || 0) && (b.sep || 0) === (a.sep || 0)) return l.id;
+  }
+  return "custom";
+}
+function setAdj(c, adj, snap) {
+  if (snap !== false) snapshot();
+  if (adjEmpty(adj)) { c.adj = null; } else { c.adj = Object.assign({}, adj); }
+  renderFrame();
+}
+
+/* ---------- 3) الانتقالات ---------- */
+const TRANS = [
+  { id: "none", name: "بدون" },
+  { id: "fade", name: "تلاشي" },
+  { id: "wipe", name: "مسح من الجنب" },
+  { id: "wipeUp", name: "مسح من فوق" },
+  { id: "zoom", name: "زوم" }
+];
+function setTrans(c, type, dur, snap) {
+  if (snap !== false) snapshot();
+  if (type === "none") { c.trans = null; return; }
+  c.trans = { type: type, dur: dur || 0.5 };
+}
+
+/* ---------- 4) النص المتحرك ---------- */
+const CAP_ANIMS = [
+  { id: "none", name: "بدون" },
+  { id: "fade", name: "ظهور" },
+  { id: "rise", name: "طلوع" },
+  { id: "pop", name: "تكبير" },
+  { id: "slide", name: "انزلاق" },
+  { id: "type", name: "كتابة" }
+];
+let capIn = "fade", capOut = "fade";
+
+/* ---------- الصفحة ---------- */
+const TOOLS = [
+  { id: "speed", ic: "⚡", name: "السرعة", desc: "سرعة ثابتة أو رامب سريع-بطيء-سريع", live: true },
+  { id: "look", ic: "🎨", name: "ألوان وفلاتر", desc: "سطوع وتباين وتشبّع ودفء وحدة، ولوكس جاهزة", live: true },
+  { id: "trans", ic: "🔀", name: "الانتقالات", desc: "تلاشي، مسح من الجنب، مسح من فوق، زوم", live: true },
+  { id: "text", ic: "✨", name: "نص متحرك", desc: "دخول وخروج للكابشن: ظهور، طلوع، تكبير، انزلاق، كتابة", live: true },
+  { id: "fx", ic: "🌈", name: "مؤثرات GoCut", desc: "نيون، جليتش، VHS، إيكو", soon: true },
+  { id: "tpl", ic: "🎬", name: "قوالب جاهزة", desc: "مونتاج جاهز تحط فيه مقاطعك", soon: true },
+  { id: "sticker", ic: "💫", name: "ستيكرز نيون", desc: "ستيكرز وأشكال متحركة", soon: true },
+  { id: "blur", ic: "🫥", name: "بلور وموزاييك", desc: "تغطي حاجة في الفيديو", soon: true },
+  { id: "audiofx", ic: "🎚", name: "مؤثرات صوت", desc: "صدى، ريفيرب، تنقية", soon: true },
+  { id: "pip", ic: "🖼", name: "صورة داخل صورة", desc: "طبقات وفيديو فوق فيديو", soon: true },
+  { id: "chroma", ic: "🟩", name: "كروما (شاشة خضرا)", desc: "تشيل الخلفية الخضرا", soon: true },
+  { id: "beatsync", ic: "🥁", name: "قص على الإيقاع", desc: "يقطع حسب دقّات الموسيقى", soon: true },
+  { id: "asr", ic: "🤖", name: "تفريغ الكلام", desc: "كابشن تلقائي بالعربي بـ Whisper جوّه المتصفح", live: true },
+  { id: "bgrm", ic: "✂️", name: "إزالة الخلفية", desc: "تفصل الشخص عن الخلفية", ai: true }
+];
+
+function openTools() {
+  curTool = "home";
+  $("#toolsPage").classList.add("open");
+  $("#toolsBody").scrollTop = 0;
+  renderToolsHome();
+}
+function closeTools() { $("#toolsPage").classList.remove("open"); }
+function toolsHead(title, sub, back) {
+  $("#toolsTitle").textContent = title;
+  $("#toolsSub").textContent = sub;
+  $("#toolsBack").style.display = back ? "" : "none";
+}
+function renderToolsHome() {
+  toolsHead("أدوات", "الدفعة 1 — أربع أدوات شغالة، والباقي متعرض تحت", false);
+  let live = "", soon = "", ai = "";
+  for (const t of TOOLS) {
+    const cls = t.live ? "live" : (t.ai ? "soon ai" : "soon");
+    const badge = t.live ? "شغال" : (t.ai ? "موديل مدفوع" : "قريب");
+    const card = '<button class="tcard ' + cls + '" data-tool="' + t.id + '">' +
+      '<span class="tb">' + badge + '</span>' +
+      '<span class="ti">' + t.ic + '</span><b>' + t.name + '</b><em>' + t.desc + '</em></button>';
+    if (t.live) live += card; else if (t.ai) ai += card; else soon += card;
+  }
+  $("#toolsBody").innerHTML =
+    '<p class="thint">الأربعة اللي فوق شغالين على المقاطع بجد: بتشوفهم في البلاير وبينزلوا في الفيديو المصدَّر. اللي مكتوب <b>قريب</b> لسه مش متبني، واللي محتاج موديل مدفوع مش هيتعمل من غير موافقتك.</p>' +
+    '<div class="tsect">شغال دلوقتي</div><div class="tgrid">' + live + '</div>' +
+    '<div class="tsect">جاي في الدفعات اللي بعدها</div><div class="tgrid">' + soon + '</div>' +
+    '<div class="tsect">محتاج موديل ذكاء اصطناعي — مش هعمله من غير موافقتك</div><div class="tgrid">' + ai + '</div>';
+  Array.from(document.querySelectorAll("#toolsBody .tcard[data-tool]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      const t = TOOLS.find((x) => x.id === b.dataset.tool);
+      if (!t.live) { toast("«" + t.name + "» لسه مش متبني — جاي في دفعة جاية", true); return; }
+      openTool(t.id);
+    });
+  });
+}
+function openTool(id) {
+  const t = TOOLS.find((x) => x.id === id);
+  if (!t) return;
+  curTool = id;
+  $("#toolsPage").classList.add("open");
+  $("#toolsBody").scrollTop = 0;
+  toolsHead(t.name, t.desc, true);
+  if (id === "speed") renderSpeed();
+  else if (id === "look") renderLook();
+  else if (id === "trans") renderTrans();
+  else if (id === "text") renderText();
+  else if (id === "asr") renderAsrTool();
+}
+function focusClip(c) {
+  if (!c) return;
+  const tl = timeline();
+  const sg = tl.segs.find((s) => s.clip === c);
+  if (!sg) return;
+  if (S.playhead >= sg.cStart && S.playhead < sg.cEnd) return;
+  pause();
+  S.playhead = sg.cStart + Math.min(0.25, sg.dur * 0.2);
+  syncMedia(true); renderFrame(); syncPlayheadUI();
+}
+function toolClip() { return S.clips.find((c) => c.id === S.sel) || S.clips[0] || null; }
+function clipChips(sel) {
+  return S.clips.map((c, i) => '<button class="ch2' + (c === sel ? " on" : "") + '" data-pick="' + c.id + '">مقطع ' + (i + 1) + '</button>').join("");
+}
+let curTool = "home";
+function wireClipChips() {
+  Array.from(document.querySelectorAll("#toolsBody [data-pick]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      S.sel = b.dataset.pick;
+      rebuild();
+      openTool(curTool);
+    });
+  });
+}
+function noClipsHint() {
+  $("#toolsBody").innerHTML = '<p class="thint">مفيش مقاطع في المشروع. اقفل الصفحة دي وضيف مقطع من زرار <b>+</b> الأول، وبعدها ارجع هنا.</p>';
+}
+
+/* ---------- السرعة ---------- */
+function renderSpeed() {
+  const c = toolClip();
+  if (!c) return noClipsHint();
+  focusClip(c);
+  const ramp = c.ramp;
+  const shape = ramp ? ramp.shape : "none";
+  const k = ramp ? ramp.k : 2;
+  const dur = clipDur(c);
+  const base = baseRange(c);
+  const rawLen = base ? base.e - base.s : 0;
+  const shapeBtn = (id, label) => '<button class="ch2' + (shape === id ? " on" : "") + '" data-shape="' + id + '">' + label + '</button>';
+  $("#toolsBody").innerHTML =
+    '<p class="thint">السرعة بتغيّر مدة المقطع، والصوت بيروح معاها. الرامب بيعمل تسريع وتبطيء في نفس المقطع زي كاب كات وجو كات.</p>' +
+    '<div class="tsect">المقطع</div><div class="chips2">' + clipChips(c) + '</div>' +
+    '<div class="tsect">سرعة ثابتة</div>' +
+    '<div class="trow"><span class="lab">السرعة</span><input type="range" id="spRange" min="0.25" max="3" step="0.05" value="' + (c.rate || 1) + '"><span class="val" id="spVal">' + (c.rate || 1).toFixed(2) + '×</span></div>' +
+    '<div class="tsect">رامب سرعة</div>' +
+    '<div class="chips2">' + shapeBtn("none", "بدون") + shapeBtn("vsf", "سريع-بطيء-سريع") + shapeBtn("up", "بطيء ← سريع") + shapeBtn("down", "سريع ← بطيء") + '</div>' +
+    '<div class="curvebox"><canvas id="rampCv" width="640" height="140"></canvas></div>' +
+    '<div class="trow"><span class="lab">قوة الرامب</span><input type="range" id="rampK" min="1.2" max="3" step="0.1" value="' + k + '"><span class="val" id="rampKv">' + k.toFixed(1) + '×</span></div>' +
+    '<div class="trow"><span class="lab">المدة</span><span class="val" id="rampDur" style="width:auto">' + fmtP(rawLen) + " → " + fmtP(dur) + '</span></div>' +
+    '<button class="btn" id="rampReset" style="margin-top:12px">شيل الرامب (سرعة ثابتة)</button>';
+  drawRampCurve(shape, k);
+  let spSnap = false;
+  $("#spRange").addEventListener("input", () => {
+    const v = parseFloat($("#spRange").value);
+    if (!spSnap) { snapshot(); spSnap = true; }
+    c.rate = v;
+    if (c.ramp) clearRamp(c);
+    $("#spVal").textContent = v.toFixed(2) + "×";
+    if (c.el && c.kind !== "image") { try { c.el.playbackRate = v; } catch (e) {} }
+    rebuild(); renderFrame(); syncPlayheadUI();
+    $("#rampDur").textContent = fmtP(rawLen) + " → " + fmtP(clipDur(c));
+  });
+  let kSnap = false;
+  $("#rampK").addEventListener("input", () => {
+    const v = parseFloat($("#rampK").value);
+    if (!kSnap) { snapshot(); kSnap = true; }
+    $("#rampKv").textContent = v.toFixed(1) + "×";
+    drawRampCurve(shape, v);
+    if (shape !== "none") { applyRamp(c, shape, v); rebuild(); renderFrame(); syncPlayheadUI(); $("#rampDur").textContent = fmtP(rawLen) + " → " + fmtP(clipDur(c)); }
+  });
+  $("#rampReset").addEventListener("click", () => {
+    snapshot(); clearRamp(c); rebuild(); renderFrame(); syncPlayheadUI();
+    openTool("speed");
+    toast("السرعة رجعت ثابتة");
+  });
+  Array.from(document.querySelectorAll("#toolsBody [data-shape]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      const id = b.dataset.shape;
+      snapshot();
+      if (id === "none") clearRamp(c);
+      else applyRamp(c, id, parseFloat($("#rampK").value));
+      rebuild(); renderFrame(); syncPlayheadUI();
+      openTool("speed");
+      toast(id === "none" ? "شلت الرامب" : "عملت الرامب — المدة بقت " + fmt(clipDur(c)));
+    });
+  });
+  wireClipChips();
+}
+function drawRampCurve(shape, k) {
+  const cvx = $("#rampCv");
+  if (!cvx) return;
+  const x = cvx.getContext("2d");
+  const W = cvx.width, H = cvx.height;
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = "rgba(255,255,255,.04)";
+  x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(255,255,255,.12)";
+  x.lineWidth = 2;
+  x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke();
+  if (shape === "none") {
+    x.strokeStyle = "rgba(255,194,102,.55)";
+    x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke();
+    x.fillStyle = "rgba(234,240,247,.55)";
+    x.font = "500 20px Kufi, sans-serif";
+    x.textAlign = "center";
+    x.fillText("سرعة واحدة على المقطع كله", W / 2, H / 2 - 16);
+    return;
+  }
+  const top = 10, bot = H - 10;
+  const maxR = k, minR = 1 / k;
+  const yOf = (r) => bot - ((r - minR) / Math.max(0.001, maxR - minR)) * (bot - top);
+  x.strokeStyle = "#ffd79b";
+  x.lineWidth = 4;
+  x.lineJoin = "round";
+  x.beginPath();
+  for (let i = 0; i <= 60; i++) {
+    const u = i / 60;
+    const y = yOf(rampCurve(shape, k, u));
+    if (i === 0) x.moveTo(0, y); else x.lineTo((u * W), y);
+  }
+  x.stroke();
+  x.fillStyle = "rgba(234,240,247,.6)";
+  x.font = "500 18px Kufi, sans-serif";
+  x.textAlign = "left";
+  x.fillText("سريع " + k.toFixed(1) + "×", 6, 22);
+  x.textAlign = "right";
+  x.fillText("بطيء " + (1 / k).toFixed(1) + "×", W - 6, H - 8);
+}
+
+/* ---------- الألوان ---------- */
+function renderLook() {
+  const c = toolClip();
+  if (!c) return noClipsHint();
+  focusClip(c);
+  const a = c.adj || {};
+  const cur = lookOf(c);
+  const lookChip = (l) => '<button class="ch2' + (cur === l.id ? " on" : "") + '" data-look="' + l.id + '">' + l.name + '</button>';
+  const row = (key, label, min, max) =>
+    '<div class="trow"><span class="lab">' + label + '</span><input type="range" data-adj="' + key + '" min="' + min + '" max="' + max + '" step="1" value="' + (a[key] || 0) + '"><span class="val" data-val="' + key + '">' + (a[key] || 0) + '</span></div>';
+  $("#toolsBody").innerHTML =
+    '<p class="thint">بتتطبق على المقطع المختار، وبتتحرق في الفيديو وقت التصدير. جرّب على البلاير قبل ما تصدّر.</p>' +
+    '<div class="tsect">المقطع</div><div class="chips2">' + clipChips(c) + '</div>' +
+    '<div class="tsect">لوكس جاهزة</div><div class="chips2">' + LOOKS.map(lookChip).join("") + '</div>' +
+    '<div class="tsect">تظبيط يدوي</div>' +
+    row("b", "سطوع", -60, 60) + row("c", "تباين", -60, 80) + row("s", "تشبّع", -100, 100) +
+    row("w", "دفء", -100, 100) + row("sh", "حدة", 0, 100) + row("sep", "سيبيا", 0, 100) +
+    '<div class="btnrow"><button class="btn" id="lookReset">أصلي</button><button class="btn" id="lookAll">طبق على كل المقاطع</button></div>';
+  let adjSnap = false;
+  const sync = (key) => {
+    const v = parseInt($('[data-adj="' + key + '"]').value, 10);
+    const o = Object.assign({}, c.adj || {});
+    o[key] = v;
+    setAdj(c, o, !adjSnap);
+    adjSnap = true;
+    $('[data-val="' + key + '"]').textContent = v;
+  };
+  Array.from(document.querySelectorAll("#toolsBody [data-adj]")).forEach((inp) => {
+    inp.addEventListener("input", () => sync(inp.dataset.adj));
+  });
+  Array.from(document.querySelectorAll("#toolsBody [data-look]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      const l = LOOKS.find((x) => x.id === b.dataset.look);
+      setAdj(c, l.adj);
+      openTool("look");
+      toast("اللوك: " + l.name);
+    });
+  });
+  $("#lookReset").addEventListener("click", () => { setAdj(c, null); openTool("look"); toast("رجعت الألوان زي الأصل"); });
+  $("#lookAll").addEventListener("click", () => {
+    const src = c.adj ? Object.assign({}, c.adj) : null;
+    S.clips.forEach((x) => { x.adj = src ? Object.assign({}, src) : null; });
+    renderFrame();
+    toast("طبقت الألوان على " + S.clips.length + " مقطع");
+  });
+  wireClipChips();
+}
+
+/* ---------- الانتقالات ---------- */
+function renderTrans() {
+  if (S.clips.length < 2) {
+    $("#toolsBody").innerHTML = '<p class="thint">الانتقال بيحصل بين مقطعين. ضيف مقطع تاني من زرار <b>+</b> وارجع هنا.</p>';
+    return;
+  }
+  let html = '<p class="thint">كل صف هو الحد بين مقطعين. الانتقال بيدوّب آخر المقطع الأول مع أول التاني، فالمدة الكلية بتقصر شوية.</p>';
+  for (let i = 1; i < S.clips.length; i++) {
+    const c = S.clips[i];
+    const t = transOf(c);
+    const type = t ? t.type : "none";
+    const dur = t ? t.dur : 0.5;
+    html += '<div class="tsect">بين ' + i + ' و ' + (i + 1) + '</div>' +
+      '<div class="brow">' + TRANS.map((x) => '<button class="ch2' + (type === x.id ? " on" : "") + '" data-tb="' + i + '" data-type="' + x.id + '">' + x.name + '</button>').join("") + '</div>' +
+      (type !== "none" ? '<div class="trow"><span class="lab">مدته</span><input type="range" data-td="' + i + '" min="0.2" max="1.5" step="0.1" value="' + dur + '"><span class="val" data-tv="' + i + '">' + dur.toFixed(1) + ' ث</span></div>' : "");
+  }
+  html += '<div class="trow" style="margin-top:10px"><span class="lab">المدة الكلية</span><span class="val" style="width:auto">' + fmt(totalDur()) + '</span></div>';
+  $("#toolsBody").innerHTML = html;
+  Array.from(document.querySelectorAll("#toolsBody [data-tb]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      const i = parseInt(b.dataset.tb, 10);
+      const c = S.clips[i];
+      const cur = transOf(c);
+      setTrans(c, b.dataset.type, cur ? cur.dur : 0.5);
+      rebuild(); renderFrame(); syncPlayheadUI();
+      openTool("trans");
+      toast(b.dataset.type === "none" ? "شلت الانتقال" : "حطيت الانتقال");
+    });
+  });
+  Array.from(document.querySelectorAll("#toolsBody [data-td]")).forEach((inp) => {
+    inp.addEventListener("input", () => {
+      const i = parseInt(inp.dataset.td, 10);
+      const c = S.clips[i];
+      const v = parseFloat(inp.value);
+      if (c.trans) c.trans.dur = v;
+      document.querySelector('[data-tv="' + i + '"]').textContent = v.toFixed(1) + " ث";
+      rebuild(); renderFrame(); syncPlayheadUI();
+    });
+  });
+}
+
+/* ---------- النص المتحرك ---------- */
+function renderText() {
+  if (!S.captions.length) {
+    $("#toolsBody").innerHTML = '<p class="thint">مفيش كابشن لسه. الكابشن بيتكتب من شاشة المقطع: اختار مقطع، دوس <b>ضيف كابشن</b>، وبعدها ارجع هنا تختار حركة الدخول والخروج.</p>' +
+      '<button class="btn primary" id="txtAdd">ضيف كابشن دلوقتي</button>';
+    $("#txtAdd").addEventListener("click", () => { closeTools(); openCaption(null); });
+    return;
+  }
+  let html = '<p class="thint">اختار كابشن وحدد حركة الدخول والخروج. الحركة بتظهر في البلاير وبتتحرق في التصدير.</p>';
+  S.captions.forEach((cap, i) => {
+    const inA = cap.in || "fade", outA = cap.out || "fade";
+    html += '<div class="tsect">' + (i + 1) + ' · ' + String(cap.text).slice(0, 22) + ' <span style="color:var(--faint)">(' + fmt(cap.start) + ' → ' + fmt(cap.end) + ')</span></div>' +
+      '<div class="brow"><span class="bn">دخول</span>' + CAP_ANIMS.map((a) => '<button class="ch2' + (inA === a.id ? " on" : "") + '" data-cin="' + i + '" data-a="' + a.id + '">' + a.name + '</button>').join("") + '</div>' +
+      '<div class="brow"><span class="bn">خروج</span>' + CAP_ANIMS.map((a) => '<button class="ch2' + (outA === a.id ? " on" : "") + '" data-cout="' + i + '" data-a="' + a.id + '">' + a.name + '</button>').join("") + '</div>' +
+      '<div class="brow"><span class="bn">معاينة</span><button class="ch2" data-prev="' + i + '">شغّل من هنا</button><button class="ch2" data-edit="' + i + '">عدّل النص</button></div>';
+  });
+  $("#toolsBody").innerHTML = html;
+  Array.from(document.querySelectorAll("#toolsBody [data-cin]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      snapshot();
+      S.captions[parseInt(b.dataset.cin, 10)].in = b.dataset.a;
+      previewCap(parseInt(b.dataset.cin, 10));
+      openTool("text");
+    });
+  });
+  Array.from(document.querySelectorAll("#toolsBody [data-cout]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      snapshot();
+      S.captions[parseInt(b.dataset.cout, 10)].out = b.dataset.a;
+      previewCap(parseInt(b.dataset.cout, 10));
+      openTool("text");
+    });
+  });
+  Array.from(document.querySelectorAll("#toolsBody [data-prev]")).forEach((b) => {
+    b.addEventListener("click", () => { previewCap(parseInt(b.dataset.prev, 10)); toast("بشغّل من أول الكابشن"); });
+  });
+  Array.from(document.querySelectorAll("#toolsBody [data-edit]")).forEach((b) => {
+    b.addEventListener("click", () => { closeTools(); openCaption(S.captions[parseInt(b.dataset.edit, 10)]); });
+  });
+}
+function previewCap(i) {
+  const cap = S.captions[i];
+  if (!cap) return;
+  pause();
+  S.playhead = Math.max(0, cap.start);
+  syncMedia(true); renderFrame(); syncPlayheadUI();
+  play();
+}
+
+/* ---------- شرايح الحركة في شاشة الكابشن ---------- */
+function capAnimChips(which, val) {
+  return CAP_ANIMS.map((a) => '<button class="ch2' + (val === a.id ? " on" : "") + '" data-' + which + '="' + a.id + '">' + a.name + '</button>').join("");
+}
+function wireCapAnimChips() {
+  Array.from(document.querySelectorAll("#capInRow [data-cin]")).forEach((b) => {
+    b.addEventListener("click", () => { capIn = b.dataset.cin; refreshCapChips(); });
+  });
+  Array.from(document.querySelectorAll("#capOutRow [data-cout]")).forEach((b) => {
+    b.addEventListener("click", () => { capOut = b.dataset.cout; refreshCapChips(); });
+  });
+}
+function refreshCapChips() {
+  $("#capInRow").innerHTML = capAnimChips("cin", capIn);
+  $("#capOutRow").innerHTML = capAnimChips("cout", capOut);
+  wireCapAnimChips();
+  renderFrame();
+}
+
+/* ---------- زر الأدوات ---------- */
+$("#toolsKey").addEventListener("click", openTools);
+$("#toolsClose").addEventListener("click", closeTools);
+$("#toolsBack").addEventListener("click", renderToolsHome);
+$("#toolsChip").addEventListener("click", openTools);
+$("#asrCancel").addEventListener("click", () => { ASR.cancel = true; $("#asrCancel").disabled = true; });
+
+/* ============================================================
+   الدفعة 2 — تفريغ الكلام (Whisper جوّه المتصفح) ومؤثرات GoCut
+   ============================================================ */
+
+/* ---------- Whisper ---------- */
+const ASR = {
+  lib: null, pipe: null, running: false, cancel: false,
+  model: "onnx-community/whisper-base", loadedBytes: 0, totalBytes: 0, lastMs: 0, lastAudio: 0
+};
+const ASR_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5";
+
+function asrStep(pct, note) {
+  const bar = $("#asrBar"), p = $("#asrPct"), n = $("#asrNote");
+  if (bar) bar.style.width = Math.round(clamp(pct, 0, 1) * 100) + "%";
+  if (p) p.textContent = Math.round(clamp(pct, 0, 1) * 100) + "%";
+  if (n && note) n.textContent = note;
+}
+function asrOpen() {
+  const o = $("#asrOverlay");
+  if (!o) return;
+  $("#asrTitle").textContent = "بفرّغ الكلام…";
+  $("#asrCancel").classList.remove("hidden");
+  $("#asrCancel").disabled = false;
+  $("#asrDone").classList.add("hidden");
+  o.classList.add("on");
+}
+function asrClose() { const o = $("#asrOverlay"); if (o) o.classList.remove("on"); }
+
+async function asrLib() {
+  if (ASR.lib) return ASR.lib;
+  const mod = await import(ASR_CDN);
+  mod.env.allowLocalModels = false;
+  mod.env.useBrowserCache = true;
+  ASR.lib = mod;
+  return mod;
+}
+async function asrPipe(onProg) {
+  if (ASR.pipe) return ASR.pipe;
+  const mod = await asrLib();
+  ASR.pipe = await mod.pipeline("automatic-speech-recognition", ASR.model, {
+    dtype: "q8",
+    device: "wasm",
+    progress_callback: (p) => {
+      if (!p) return;
+      if (p.status === "progress" && p.total) { ASR.loadedBytes = p.loaded; ASR.totalBytes = p.total; onProg(p.loaded / p.total); }
+      else if (p.status === "done" && p.total) onProg(1);
+    }
+  });
+  return ASR.pipe;
+}
+/* الصوت لازم 16 كيلو هرتز، قناة واحدة */
+async function asrPCM(file) {
+  if (!ensureAudio()) throw new Error("noctx");
+  const buf = await AC.decodeAudioData(await file.arrayBuffer());
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * 16000)), 16000);
+  const src = off.createBufferSource();
+  src.buffer = buf; src.connect(off.destination); src.start();
+  const out = await off.startRendering();
+  return out.getChannelData(0);
+}
+/* بنقسّم الصوت بنفسنا: نسبة حقيقية + وقف بين الأجزاء */
+async function asrWords(file, onStep) {
+  const t0 = performance.now();
+  const pcm = await asrPCM(file);
+  const sr = 16000, WIN = 25;
+  const n = Math.max(1, Math.ceil(pcm.length / (sr * WIN)));
+  onStep(0.02, "بجهّز الموديل… أول مرة بينزّل حوالي ٤٠ ميجا.");
+  const pipe = await asrPipe((p) => onStep(0.02 + 0.33 * p, "بنزّل الموديل… " + Math.round(p * 100) + "%"));
+  const words = [];
+  for (let i = 0; i < n; i++) {
+    if (ASR.cancel) throw new Error("cancel");
+    const a = i * sr * WIN, b = Math.min(pcm.length, a + sr * WIN);
+    onStep(0.35 + 0.65 * (i / n), "بفرّغ الجزء " + (i + 1) + " من " + n + "…");
+    const out = await pipe(pcm.slice(a, b), { language: "ar", task: "transcribe", return_timestamps: "word" });
+    const base = a / sr;
+    for (const ch of (out && out.chunks) || []) {
+      const ts = ch.timestamp || [];
+      const s = base + (ts[0] || 0);
+      const e = base + (ts[1] == null ? (ts[0] || 0) + 0.7 : ts[1]);
+      const text = String(ch.text || "").replace(/\s+/g, " ").trim();
+      if (text) words.push({ text: text, s: s, e: Math.max(s + 0.25, e) });
+    }
+    onStep(0.35 + 0.65 * ((i + 1) / n), "بفرّغ الجزء " + (i + 1) + " من " + n + "…");
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  ASR.lastMs = performance.now() - t0;
+  ASR.lastAudio = pcm.length / sr;
+  return words;
+}
+/* بنلزّق الكلمات في كابشنات قصيرة، والخط تقيل ومرفوع عن تحت */
+function asrCaptions(words, pos) {
+  const out = [];
+  let cur = [];
+  const flush = () => {
+    if (!cur.length) return;
+    const text = cur.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim();
+    if (text) out.push({ s: cur[0].s, e: cur[cur.length - 1].e, text: text });
+    cur = [];
+  };
+  for (const w of words) {
+    cur.push(w);
+    const span = cur[cur.length - 1].e - cur[0].s;
+    if (cur.length >= 6 || span >= 3.2) flush();
+  }
+  flush();
+  return out.map((c) => ({
+    id: uid(), text: c.text, start: Math.max(0, c.s), end: Math.max(c.s + 0.7, c.e),
+    pos: pos || 84, in: "fade", out: "fade"
+  }));
+}
+
+async function transcribeClip(clip, silent) {
+  if (ASR.running) { toast("التفريغ شغال، استنى", true); return null; }
+  if (!clip || !clip.file) { toast("محتاج مقطع فيديو الأول", true); return null; }
+  ASR.running = true; ASR.cancel = false;
+  pause();
+  asrOpen();
+  asrStep(0, "بجهّز…");
+  await new Promise((r) => requestAnimationFrame(() => r()));
+  try {
+    const words = await asrWords(clip.file, asrStep);
+    if (!words.length) {
+      asrClose();
+      toast("مسمعتش كلام واضح في المقطع", true);
+      if (!silent) botSay("شغّلت التفريغ وملقتش كلام واضح في المقطع ده.");
+      return [];
+    }
+    const caps = asrCaptions(words, 84);
+    snapshot();
+    S.captions = S.captions.concat(caps);
+    rebuild(); renderFrame();
+    asrClose();
+    const secs = (ASR.lastMs / 1000);
+    const ratio = secs / Math.max(0.1, ASR.lastAudio);
+    const sizeMb = ASR.totalBytes ? (ASR.totalBytes / 1048576).toFixed(0) + " ميجا" : "؟";
+    toast("فرّغت " + caps.length + " كابشن في " + secs.toFixed(1) + " ثانية");
+    if (!silent) botSay("فرّغت الكلام وحطيت <b>" + caps.length + "</b> كابشن على التايم لاين بخط تقيل ومرفوع عن تحت.<br>الوقت: <b>" + secs.toFixed(1) + " ثانية</b> لـ " + ASR.lastAudio.toFixed(1) + " ثانية صوت (×" + ratio.toFixed(1) + ")، والموديل " + sizeMb + " نزل مرة واحدة وبقى محفوظ.");
+    return caps;
+  } catch (e) {
+    asrClose();
+    if (String(e && e.message) === "cancel") {
+      toast("وقفت التفريغ");
+      if (!silent) botSay("وقفت التفريغ. اللي اتعمل اتلغى، ومفيش كابشن اتضاف.");
+    } else {
+      toast("التفريغ مش راضي يشتغل", true);
+      if (!silent) botSay("التفريغ محتاج نت أول مرة عشان ينزّل الموديل. لو النت واقف أو الموديل مش راضي ينزل، جرّب تاني بعد شوية.");
+    }
+    return null;
+  } finally {
+    ASR.running = false;
+  }
+}
+
+/* ---------- خطة «أعالج» بقت تشمل التفريغ ---------- */
+function ckProblems(res) {
+  const out = ckProblemsBase(res);
+  for (const p of out) {
+    if (p.k === "cap" && p.sev !== "ok") {
+      p.t = "مفيش كابشن";
+      p.d = "أغلب الناس بتتفرج من غير صوت. أقدر أفرّغ الكلام وأحطه كابشن بخط تقيل مرفوع عن تحت — أول مرة بينزّل موديل حوالي ٤٠ ميجا، وبعدها محفوظ.";
+      p.fix = "فرّغ الكلام وحط كابشن";
+      p.f = "asr";
+    }
+  }
+  return out;
+}
+function ckPlan(res) {
+  const ps = ckProblems(res);
+  const has = (f) => ps.some((p) => p.f === f);
+  const plan = [];
+  if (has("vertical")) plan.push({ k: "orient", label: "خليه طولي 9:16", run: (r) => ckFixVertical(r) });
+  if (has("dead")) plan.push({ k: "open", also: ["sil"], label: "اقص البداية الميتة", run: (r) => ckFixDead(r) });
+  else if (has("silence")) plan.push({ k: "sil", label: "احذف السكوت", run: (r) => ckFixSilence(r) });
+  if (has("level")) plan.push({ k: "level", label: "ظبط الصوت", run: (r) => ckFixLevel(r, false) });
+  if (has("clip")) plan.push({ k: "clip", label: "وطّي الصوت", run: (r) => ckFixLevel(r, true) });
+  if (has("asr")) plan.push({ k: "cap", label: "فرّغ الكلام وحط كابشن", run: (r) => transcribeClip(r.clip, true) });
+  return plan;
+}
+
+/* ---------- أدوات: تفريغ الكلام بقة شغال ---------- */
+function renderAsrTool() {
+  const c = toolClip();
+  if (!c) return noClipsHint();
+  const last = ASR.lastAudio ? '<p class="thint">آخر مرة: <b>' + (ASR.lastMs / 1000).toFixed(1) + " ثانية</b> لـ " + ASR.lastAudio.toFixed(1) + " ثانية صوت (×" + (ASR.lastMs / 1000 / ASR.lastAudio).toFixed(1) + ").</p>" : "";
+  $("#toolsBody").innerHTML =
+    '<p class="thint">بيفرّغ الكلام العربي من المقطع ويحطه كابشن على التايم لاين، بخط تقيل ومرفوع عن تحت، وبيتحرق في التصدير.<br>أول مرة بينزّل موديل Whisper (حوالي ٤٠ ميجا) وبعدها بيبقى محفوظ في المتصفح. الشغل كله على جهازك.</p>' +
+    last +
+    '<div class="tsect">المقطع</div><div class="chips2">' + clipChips(c) + '</div>' +
+    '<button class="btn primary" id="asrGo" style="margin-top:10px">فرّغ الكلام دلوقتي</button>';
+  $("#asrGo").addEventListener("click", () => { closeTools(); transcribeClip(c, false); });
+  wireClipChips();
+}
+
+
 /* ---------- boot ---------- */
 function boot() {
   fillInfo();
@@ -2275,7 +3315,7 @@ function boot() {
   pushMsg("أهلاً 👋 أنا <b>SM1</b>. هات مقطع من الزرار <b>+</b> تحت، وبعدها قولّي عايز تعمل إيه — بالكتابة أو بالمايك.<br>كل حاجة بتشتغل على جهازك، من غير نت ولا حساب.", "bot");
   S.ready = true;
 }
-window.SM1 = { S, addFiles, submit, interpret, totalDur, export: doExport, cutSilence, undo, check: runCheck, CK };
+window.SM1 = { S, ASR, addFiles, submit, interpret, totalDur, clipDur, timeline, export: doExport, cutSilence, undo, check: runCheck, openTools, openTool, CK };
 boot();
 </script>
 </body>

@@ -295,6 +295,23 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .pct{font-size:12px;color:var(--accent);direction:ltr;font-variant-numeric:tabular-nums}
 .hint{font-size:11.5px;color:var(--faint);line-height:1.7;margin-top:10px}
 .hidden{display:none!important}
+
+/* ---------- فحص الفيديو ---------- */
+.keys{grid-template-columns:repeat(6,1fr)}
+.ckrow{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+.ckrow:last-child{border-bottom:0}
+.ckrow.done{opacity:.55}
+.ckic{width:28px;height:28px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;font-size:13px;
+  background:rgba(255,122,107,.14);color:#ffb0a6;border:1px solid rgba(255,122,107,.22)}
+.ckrow.ok .ckic{background:rgba(120,220,160,.13);color:#8fe3b0;border-color:rgba(120,220,160,.22)}
+.ckrow.info .ckic{background:rgba(127,212,255,.12);color:#9fdcff;border-color:rgba(127,212,255,.22)}
+.cktx{flex:1;min-width:0}
+.cktx b{display:block;font-size:13.5px;font-weight:600;margin-bottom:2px}
+.cktx span{display:block;font-size:11.5px;color:var(--dim);line-height:1.65}
+.ckfix{margin-top:7px;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;
+  background:rgba(255,194,102,.16);border:1px solid rgba(255,194,102,.38);color:#ffd79b}
+.ckfix:active{background:rgba(255,194,102,.28)}
+.ckfix[disabled]{opacity:.6}
 </style>
 </head>
 <body>
@@ -346,6 +363,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   </section>
 
   <div class="chips" id="chips">
+    <button class="chip" data-cmd="افحص الفيديو">🔎 افحص الفيديو</button>
     <button class="chip" data-cmd="احذف السكوت">✂️ احذف السكوت</button>
     <button class="chip" data-cmd="قص أول 5 ثواني">قص أول 5 ثواني</button>
     <button class="chip" data-cmd="ضيف كابشن">ضيف كابشن</button>
@@ -379,6 +397,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
       <button class="key" id="cutKey">
         <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 4 8.6 15.4M8.6 8.6 20 20"/></svg>
         <span>تقطيع</span>
+      </button>
+      <button class="key" id="checkKey">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/><path d="M8.4 11h5.2"/></svg>
+        <span>فحص</span>
       </button>
       <button class="key" id="exportKey">
         <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
@@ -485,6 +507,27 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <p class="sub">بصراحة كاملة، عشان متتفاجئش بحاجة وقت التصدير.</p>
   <div id="infoBody"></div>
 </section>
+
+<!-- ================= sheet: فحص الفيديو ================= -->
+<section class="sheet" id="sheetCheck">
+  <div class="grab"></div>
+  <h2>فحص الفيديو</h2>
+  <p class="sub" id="checkSub">أرقام حقيقية من الملف نفسه: المقاس، الصوت، البداية، المشاهد، الإضاءة.</p>
+  <div id="checkBody"></div>
+  <button class="btn" id="checkAgain" style="margin-top:12px">أعد الفحص</button>
+  <p class="sub" style="margin:10px 0 0;font-size:11px">الفحص بيقيس الفيديو، مش بيفهمه. مش هيقولك القصة حلوة ولا لأ.</p>
+</section>
+
+<!-- ================= overlay: فحص ================= -->
+<div class="overlay" id="checkOverlay">
+  <div class="card">
+    <h3>بفحص الفيديو…</h3>
+    <p id="ckNote">بقرا الصوت وباخد لقطات من الفيديو.</p>
+    <div class="bar"><i id="ckBar"></i></div>
+    <div class="pct" id="ckPct">0%</div>
+    <button class="btn" id="ckCancel" style="margin-top:14px">وقف</button>
+  </div>
+</div>
 
 <!-- ================= export overlay ================= -->
 <div class="overlay" id="exportOverlay">
@@ -774,6 +817,7 @@ function addedMsg(n, failed) {
 /* ---------- canvas fit ---------- */
 function fitCanvas() {
   const cv = $("#canvas");
+  if (S.frameW && S.frameH) { cv.width = S.frameW; cv.height = S.frameH; return; }
   const ref = S.clips.find(c => c.w && c.h && c.kind !== "audio");
   let W = 720, H = 1280;
   if (ref) {
@@ -793,7 +837,10 @@ function drawFit(src, sw, sh) {
   const cw = cv.width, ch = cv.height;
   const ar = (sw && sh) ? sw / sh : cw / ch;
   let dw = cw, dh = cw / ar;
-  if (dh > ch) { dh = ch; dw = ch * ar; }
+  if (S.cover) {
+    // طولي: نملأ الإطار ونقص من الجناب
+    if (ar > cw / ch) { dh = ch; dw = ch * ar; } else { dw = cw; dh = cw / ar; }
+  } else if (dh > ch) { dh = ch; dw = ch * ar; }
   const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
   try { ctx.drawImage(src, dx, dy, dw, dh); } catch (e) {}
 }
@@ -995,6 +1042,7 @@ function openClipSheet(c) {
   $("#inVal").textContent = fmtP(seg.s);
   $("#outVal").textContent = fmtP(c.segments[c.segments.length - 1].e);
   $("#rateRange").value = c.rate; $("#rateVal").textContent = c.rate.toFixed(2) + "×";
+  $("#volRange").max = Math.max(1, c.vol);
   $("#volRange").value = c.vol; $("#volVal").textContent = Math.round(c.vol * 100) + "%";
   openSheet("#sheetClip");
 }
@@ -1456,6 +1504,7 @@ function interpret(raw) {
   const has = (re) => re.test(t);
 
   if (has(/(بتعرف|تعرف تعمل|مساعده|ساعدني|help|ايه اللي بتعمله|بتعمل ايه)/)) return { say: helpText() };
+  if (has(/(افحص|فحص|حلل|تحليل|راجع الفيديو|عيوب|check|review)/)) return { say: "بفحص الفيديو وبطلعلك المشاكل بالأرقام، وتحت كل واحدة زرار يصلحها.", run: () => runCheck() };
   if (has(/(تراجع|الغاء|رجعت|undo|رجع)/)) return { say: "رجعت خطوة لورا.", run: undo };
   if (has(/(صدر|تصدير|اكسبورت|export|نزل الفيديو|حمل الفيديو|طلعه)/)) return { say: "بصدّر الفيديو دلوقتي…", run: doExport };
 
@@ -1539,8 +1588,8 @@ function interpret(raw) {
 
 function helpText() {
   return "أنا SM1، بشتغل جوّه الملف ده على جهازك، من غير نت ولا حساب.<br><br>" +
-    "<b>بعمله فعلاً:</b><br>• استيراد فيديو وصور وصوت من الموبايل<br>• قص وترتيب وتقسيم المقاطع<br>• حذف السكوت بتحليل حقيقي للصوت<br>• كابشن ونص بيتحرق في الفيديو<br>• موسيقى خلفية بصوت تظبطه<br>• تصدير فيديو كامل من المتصفح<br><br>" +
-    "<b>مش بعمله:</b><br>• تفريغ الكلام تلقائي (محتاج خدمة على النت، وأنا شغال أوفلاين)<br>• انتقالات ومؤثرات متقدمة<br>• التصدير بالوقت الحقيقي: فيديو دقيقته بياخد دقيقة";
+    "<b>بعمله فعلاً:</b><br>• استيراد فيديو وصور وصوت من الموبايل<br>• قص وترتيب وتقسيم المقاطع<br>• حذف السكوت بتحليل حقيقي للصوت<br>• كابشن ونص بيتحرق في الفيديو<br>• موسيقى خلفية بصوت تظبطه<br>• <b>فحص الفيديو</b>: مقاس، صوت، بداية، مشاهد، إضاءة — بأرقام حقيقية، وبعدها إصلاح بضغطة<br>• تصدير فيديو كامل من المتصفح<br><br>" +
+    "<b>مش بعمله:</b><br>• مش بفهم محتوى الفيديو (القصة، النكتة، لو الكلام مفهوم) — ده محتاج موديل ذكاء اصطناعي، ومفيش منه حاجة مجانية بتشتغل جوّه المتصفح<br>• تفريغ الكلام تلقائي (محتاج خدمة على النت، وأنا شغال أوفلاين)<br>• انتقالات ومؤثرات متقدمة<br>• التصدير بالوقت الحقيقي: فيديو دقيقته بياخد دقيقة";
 }
 
 /* ---------- chat UI ---------- */
@@ -1625,8 +1674,8 @@ function startVoice(btn) {
 /* ---------- info sheet ---------- */
 function fillInfo() {
   $("#infoBody").innerHTML =
-    '<div class="row"><span class="lab"><b>شغال فعلاً</b><br>استيراد فيديو/صورة/صوت من الموبايل وتايم لاين بصور مصغّرة<br>قص، تقسيم، ترتيب، سرعة، صوت لكل مقطع<br>حذف السكوت بتحليل الصوت نفسه (RMS)<br>كابشن ونص بيتحرق في الفيديو<br>موسيقى خلفية بصوت مستقل<br>تصدير فيديو من المتصفح بـ MediaRecorder<br>مايك عربي (ar-EG) وكتابة بالكلام</span></div>' +
-    '<div class="row"><span class="lab"><b>مش شغال</b><br>تفريغ الكلام تلقائي — محتاج خدمة على النت، والتطبيق ده أوفلاين بالكامل<br>انتقالات ومؤثرات وفلاتر متقدمة<br>تصدير أسرع من الوقت الحقيقي<br>حفظ المشروع بعد ما تقفل الصفحة (المتصفح مش بيسيب ملفاتك)</span></div>' +
+    '<div class="row"><span class="lab"><b>شغال فعلاً</b><br>استيراد فيديو/صورة/صوت من الموبايل وتايم لاين بصور مصغّرة<br>قص، تقسيم، ترتيب، سرعة، صوت لكل مقطع<br>حذف السكوت بتحليل الصوت نفسه (RMS)<br>فحص الفيديو: مقاس، مستوى الصوت والتشويش، بداية سودة أو ساكتة، طول المشاهد والإيقاع، الإضاءة — مع إصلاح بضغطة<br>كابشن ونص بيتحرق في الفيديو<br>موسيقى خلفية بصوت مستقل<br>تصدير فيديو من المتصفح بـ MediaRecorder<br>مايك عربي (ar-EG) وكتابة بالكلام</span></div>' +
+    '<div class="row"><span class="lab"><b>مش شغال</b><br>فهم محتوى الفيديو (القصة، النكتة، وضوح الكلام) — محتاج موديل ذكاء اصطناعي<br>تفريغ الكلام تلقائي — محتاج خدمة على النت، والتطبيق ده أوفلاين بالكامل<br>انتقالات ومؤثرات وفلاتر متقدمة<br>تصدير أسرع من الوقت الحقيقي<br>حفظ المشروع بعد ما تقفل الصفحة (المتصفح مش بيسيب ملفاتك)</span></div>' +
     '<div class="row"><span class="lab"><b>ملاحظات</b><br>الصيغة: MP4 لو المتصفح بيدعمه، وإلا WebM<br>الملفات الكبيرة (4K أو أطول من ١٠ دقايق) بتتقل على الموبايل<br>كل حاجة بتحصل على جهازك — مفيش رفع ولا سيرفر</span></div>' +
     '<div class="row" style="border:0"><span class="lab" style="font-size:11.5px;color:var(--dim)">صورة الأرض: NASA / Apollo 17 — ملكية عامة. الخطوط: Noto (SIL OFL).</span></div>';
 }
@@ -1678,6 +1727,430 @@ $("#fileVideo").addEventListener("change", (e) => { addFiles(e.target.files); e.
 $("#fileAudio").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
 $("#fileCamera").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
 
+
+/* ============================================================
+   فحص الفيديو — قياسات حقيقية من الملف نفسه، وبعدها إصلاح بضغطة.
+   مفيش موديل ذكاء اصطناعي هنا: الأرقام كلها متقاسة من الصوت واللقطات.
+   ============================================================ */
+const CK = { running: false, cancel: false, last: null };
+
+function ckClip() {
+  const s = S.clips.find(c => c.id === S.sel);
+  if (s && s.kind === "video") return s;
+  return S.clips.find(c => c.kind === "video") || null;
+}
+function ckSet(p, note) {
+  const pc = Math.round(clamp(p, 0, 1) * 100);
+  const bar = $("#ckBar"), pct = $("#ckPct");
+  if (bar) bar.style.width = pc + "%";
+  if (pct) pct.textContent = pc + "%";
+  if (note) $("#ckNote").textContent = note;
+}
+const ckYield = () => new Promise(r => setTimeout(r, 0));
+const ckDb = (v) => (v <= -59.9 ? "-∞" : (v > 0 ? "+" : "") + v.toFixed(1));
+const ckNum = (v, d) => (Math.round(v * Math.pow(10, d || 0)) / Math.pow(10, d || 0)).toString();
+/* عزل الأرقام في النص العربي: من غير كده 1080×1920 بتظهر 1920×1080 و -10 dB بتظهر 10- dB */
+const LRI = "\u2066", PDI = "\u2069";
+const lb = (x) => LRI + x + PDI;
+const ckDims = (w, h) => lb(w + "×" + h);
+const ckDbT = (v) => lb(ckDb(v) + " dB");
+const ckPct = (v, d) => lb(ckNum(v, d) + "%");
+const ckSec = (v, d) => lb(ckNum(v, d)) + " ث";
+
+function ckRepaint(clip) {
+  S.playhead = 0;
+  syncMedia(true);
+  renderFrame();
+  if (clip && clip.el && clip.kind === "video") {
+    clip.el.addEventListener("seeked", () => { if (!S.playing) renderFrame(); }, { once: true });
+  }
+}
+
+function ckSeek(el, t, ms) {
+  return new Promise((res) => {
+    let done = false;
+    function fin(ok) { if (done) return; done = true; clearTimeout(tm); el.removeEventListener("seeked", onSeek); res(ok); }
+    function onSeek() { fin(true); }
+    const tm = setTimeout(() => fin(false), ms || 1200);
+    el.addEventListener("seeked", onSeek, { once: true });
+    try { el.currentTime = t; } catch (e) { fin(false); }
+  });
+}
+
+/* ---------- 1) الصوت: مستوى، ذروة، تقطيع، سكوت ---------- */
+async function ckAudio(clip, tick) {
+  if (!ensureAudio()) return { ok: false, why: "noctx" };
+  let buf;
+  try { buf = await AC.decodeAudioData(await clip.file.arrayBuffer()); }
+  catch (e) { return { ok: false, why: "decode" }; }
+  const sr = buf.sampleRate;
+  const chans = Math.min(2, buf.numberOfChannels);
+  const ch = [];
+  for (let c = 0; c < chans; c++) ch.push(buf.getChannelData(c));
+  const len = buf.length;
+  const win = Math.max(1, Math.round(sr * 0.02));
+  const total = Math.max(1, Math.ceil(len / win));
+  const rmsW = new Float32Array(total);
+  let sumSq = 0, cnt = 0, peak = 0, clipped = 0;
+  const CH = 200;
+  for (let i0 = 0; i0 < total; i0 += CH) {
+    if (CK.cancel) return { ok: false, why: "cancel" };
+    const i1 = Math.min(total, i0 + CH);
+    for (let w = i0; w < i1; w++) {
+      const a = w * win, b = Math.min(a + win, len);
+      let s = 0;
+      for (let c = 0; c < chans; c++) {
+        const d = ch[c];
+        for (let j = a; j < b; j++) {
+          const v = d[j]; s += v * v;
+          const av = v < 0 ? -v : v;
+          if (av > peak) peak = av;
+          if (av >= 0.995) clipped++;
+        }
+      }
+      const n = (b - a) * chans;
+      sumSq += s; cnt += n;
+      rmsW[w] = Math.sqrt(s / Math.max(1, n));
+    }
+    tick(i1 / total);
+    await ckYield();
+  }
+  const rms = Math.sqrt(sumSq / Math.max(1, cnt));
+  const dbfs = 20 * Math.log10(Math.max(1e-7, rms));
+  const peakDb = 20 * Math.log10(Math.max(1e-7, peak));
+  const clipPct = (clipped / Math.max(1, cnt)) * 100;
+  const thr = Math.pow(10, -40 / 20);
+  const ranges = [];
+  let st = -1;
+  for (let w = 0; w < total; w++) {
+    const t = (w * win) / sr;
+    if (rmsW[w] < thr) { if (st < 0) st = t; }
+    else { if (st >= 0 && t - st >= 0.45) ranges.push([st, t]); st = -1; }
+  }
+  const endT = len / sr;
+  if (st >= 0 && endT - st >= 0.45) ranges.push([st, endT]);
+  let silTotal = 0;
+  for (const r of ranges) silTotal += r[1] - r[0];
+  // سكوت البداية: من أول لقطة لحد أول صوت مسموع
+  let openSil = 0;
+  for (let w = 0; w < total; w++) { if (rmsW[w] < thr) openSil = ((w + 1) * win) / sr; else break; }
+  // متوسط الصوت في الأجزاء اللي فيها كلام/صوت بس
+  let sumSq2 = 0, cnt2 = 0;
+  for (let w = 0; w < total; w++) {
+    if (rmsW[w] >= thr) { const a = w * win, b = Math.min(a + win, len); sumSq2 += rmsW[w] * rmsW[w] * (b - a) * chans; cnt2 += (b - a) * chans; }
+  }
+  const voiceRms = Math.sqrt(sumSq2 / Math.max(1, cnt2));
+  const voiceDb = 20 * Math.log10(Math.max(1e-7, voiceRms));
+  return { ok: true, dbfs, voiceDb, peakDb, clipPct, ranges, silTotal, openSil, dur: endT };
+}
+
+/* ---------- 2) الصورة: إضاءة، بداية سودة، طول المشاهد والإيقاع ---------- */
+async function ckFrames(clip, tick) {
+  const el = clip.el;
+  if (!el || !el.videoWidth) return { ok: false, why: "novideo" };
+  const dur = clip.nat || el.duration || 0;
+  if (!(dur > 0)) return { ok: false, why: "nodur" };
+  const portrait = clip.h >= clip.w;
+  const W = portrait ? 36 : 64;
+  const H = portrait ? 64 : Math.max(18, Math.round((64 * clip.h) / Math.max(1, clip.w)));
+  const cvx = document.createElement("canvas");
+  cvx.width = W; cvx.height = H;
+  const cx = cvx.getContext("2d", { willReadFrequently: true });
+  try { el.pause(); } catch (e) {}
+  // عيّنات كثيفة في أول ثانيتين (البداية السودة/الساكتة) + عيّنات موزّعة على الباقي
+  const times = [];
+  const dense = [0.04, 0.12, 0.24, 0.4, 0.6, 0.85, 1.15, 1.5, 2.0, 2.5];
+  for (const t of dense) if (t < dur - 0.05) times.push(t);
+  const n = clamp(Math.round(dur * 1.1), 6, 38);
+  for (let i = 0; i < n; i++) {
+    const t = ((i + 0.5) * dur) / n;
+    if (t < dur - 0.05) times.push(t);
+  }
+  times.sort((a, b) => a - b);
+  const lums = [], sigs = [], stamps = [];
+  let skipped = 0;
+  const wasAt = S.playhead;
+  for (let i = 0; i < times.length; i++) {
+    if (CK.cancel) return { ok: false, why: "cancel" };
+    const t = times[i];
+    if (Math.abs(el.currentTime - t) > 0.02) {
+      const ok = await ckSeek(el, t, 1400);
+      if (!ok) { skipped++; tick((i + 1) / times.length); continue; }
+    }
+    let data = null;
+    try { cx.drawImage(el, 0, 0, W, H); data = cx.getImageData(0, 0, W, H).data; } catch (e) { skipped++; continue; }
+    let sum = 0;
+    const sig = new Float32Array(64);
+    const cw = W / 8, chh = H / 8;
+    const acc = new Float32Array(64), accn = new Float32Array(64);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const p = (y * W + x) * 4;
+        const l = 0.2126 * data[p] + 0.7152 * data[p + 1] + 0.0722 * data[p + 2];
+        sum += l;
+        const k = (Math.min(7, (y / chh) | 0) * 8) + Math.min(7, (x / cw) | 0);
+        acc[k] += l; accn[k]++;
+      }
+    }
+    for (let k = 0; k < 64; k++) sig[k] = acc[k] / Math.max(1, accn[k]);
+    lums.push(sum / (W * H));
+    sigs.push(sig);
+    stamps.push(t);
+    tick((i + 1) / times.length);
+    await ckYield();
+  }
+  try { el.currentTime = 0; } catch (e) {}
+  if (!lums.length) return { ok: false, why: "noframes", skipped };
+  if (skipped > lums.length) return { ok: false, why: "seeks", skipped };
+  let avg = 0, dark = 0, bright = 0;
+  for (const l of lums) { avg += l; if (l < 30) dark++; if (l > 210) bright++; }
+  avg /= lums.length;
+  // بداية سودة
+  let blackEnd = 0;
+  for (let i = 0; i < lums.length; i++) { if (lums[i] < 16) blackEnd = stamps[i]; else break; }
+  // حدود المشاهد
+  const cuts = [];
+  for (let i = 1; i < sigs.length; i++) {
+    let d = 0;
+    for (let k = 0; k < 64; k++) d += Math.abs(sigs[i][k] - sigs[i - 1][k]);
+    d /= 64;
+    if (d > 22) cuts.push(stamps[i]);
+  }
+  const marks = [0].concat(cuts).concat([dur]);
+  let longest = 0;
+  for (let i = 1; i < marks.length; i++) longest = Math.max(longest, marks[i] - marks[i - 1]);
+  return {
+    ok: true, dur, avgLuma: avg, darkPct: (dark / lums.length) * 100, brightPct: (bright / lums.length) * 100,
+    blackEnd, shots: cuts.length + 1, longest, cutsPerMin: cuts.length / Math.max(0.2, dur / 60), sampled: lums.length
+  };
+}
+
+/* ---------- 3) التقرير ---------- */
+function ckProblems(res) {
+  const out = [];
+  const a = res.audio, v = res.video;
+  const ar = res.w / Math.max(1, res.h);
+  // المقاس
+  if (ar > 1.05) {
+    out.push({ k: "orient", sev: "warn", ic: "▭", t: "المقاس عرضي", d: ckDims(res.w, res.h) + " — عرضي. لو هينزل ريلز أو ستوري أو واتساب، الإطار لازم يبقى طولي 9:16.", fix: "خليه طولي 9:16", f: "vertical" });
+  } else {
+    out.push({ k: "orient", sev: "ok", ic: "▯", t: "المقاس طولي", d: ckDims(res.w, res.h) + " — طولي، مظبوط للريلز والستوري.", fix: "", f: "" });
+  }
+  // الصوت
+  if (!a.ok) {
+    out.push({ k: "audio", sev: "info", ic: "♪", t: "مقدرتش أقيس الصوت", d: "الترميز ده مش بيتفك في المتصفح. الصوت هيتصدّر عادي، بس مش هقدر أقولك مستواه.", fix: "", f: "" });
+  } else {
+    const d1 = "متوسط الصوت " + ckDbT(a.voiceDb) + " · أعلى نقطة " + ckDbT(a.peakDb) + (a.clipPct > 0.001 ? " · " + ckPct(a.clipPct, 2) + " من الصوت واصل الحد" : "");
+    if (a.voiceDb < -30) out.push({ k: "level", sev: "warn", ic: "🔉", t: "الصوت واطي", d: d1 + ". المستوى الطبيعي للكلام بين " + lb("-16") + " و " + lb("-12 dB") + ".", fix: "ظبط الصوت", f: "level" });
+    else if (a.clipPct > 0.05 || a.peakDb > -0.2) out.push({ k: "clip", sev: "warn", ic: "📢", t: "الصوت بيقطع (تشويش)", d: d1 + ". الجزء العالي ده بيتشوّه في السماعات.", fix: "وطّي الصوت", f: "clip" });
+    else if (a.voiceDb > -8) out.push({ k: "level", sev: "warn", ic: "🔊", t: "الصوت عالي زيادة", d: d1 + ". قريب من الحد، أي زيادة هتشوّه.", fix: "وطّي الصوت", f: "clip" });
+    else out.push({ k: "audio", sev: "ok", ic: "♪", t: "مستوى الصوت مظبوط", d: d1 + ".", fix: "", f: "" });
+  }
+  // البداية
+  const blk = (v.ok && v.blackEnd >= 0.3) ? v.blackEnd : 0;
+  const sil = (a.ok && a.openSil >= 0.6) ? a.openSil : 0;
+  if (blk || sil) {
+    const parts = [];
+    if (blk) parts.push("أول " + ckSec(blk, 1) + " صورة سودة");
+    if (sil) parts.push("أول " + ckSec(sil, 1) + " ساكتة");
+    out.push({ k: "open", sev: "warn", ic: "⏻", t: "البداية ميتة", d: parts.join(" و") + ". اللي بيشوف الفيديو بيسيب أول ثانية وينزل.", fix: "اقص البداية الميتة", f: "dead" });
+  } else {
+    out.push({ k: "open", sev: "ok", ic: "⏻", t: "البداية شغالة", d: "مفيش سكون أو سواد في أول ثانية.", fix: "", f: "" });
+  }
+  // السكوت جوّه الفيديو
+  if (a.ok && a.silTotal >= 1.2) {
+    out.push({ k: "sil", sev: "warn", ic: "✂", t: "فيه سكوت جوّه الفيديو", d: ckSec(a.silTotal, 1) + " سكوت في " + lb(a.ranges.length) + " مكان (أطول من نص ثانية).", fix: "احذف السكوت", f: "silence" });
+  }
+  // الإيقاع
+  if (v.ok) {
+    const pace = v.cutsPerMin;
+    let pd = v.shots === 1
+      ? "مقطع واحد متصل " + ckSec(v.dur, 1) + " من غير قطع."
+      : lb(v.shots) + " مشهد في " + ckSec(v.dur, 1) + " · أطول مشهد " + ckSec(v.longest, 1) + " · " + lb(ckNum(pace, 1)) + " قطع في الدقيقة.";
+    if (v.longest >= 9) pd += " المشهد الطويل ده هو اللي بيخلي الفيديو تقيل.";
+    else if (v.shots > 1 && pace < 6) pd += " الإيقاع بطيء شوية للريلز.";
+    out.push({ k: "pace", sev: (v.longest >= 9 || (v.shots > 1 && pace < 6)) ? "info" : "ok", ic: "⧗", t: "المشاهد والإيقاع", d: pd, fix: "", f: "" });
+  }
+  // الإضاءة
+  if (v.ok) {
+    const ld = "متوسط الإضاءة " + lb(ckNum(v.avgLuma, 0)) + " من 255" + (v.darkPct > 25 ? " · " + ckPct(v.darkPct, 0) + " من اللقطات معتمة" : "") + (v.brightPct > 25 ? " · " + ckPct(v.brightPct, 0) + " محروقة" : "") + ".";
+    if (v.avgLuma < 45) out.push({ k: "lux", sev: "warn", ic: "☀", t: "الفيديو معتم", d: ld + " محتاج نور زيادة وقت التصوير.", fix: "", f: "" });
+    else if (v.avgLuma > 205) out.push({ k: "lux", sev: "warn", ic: "☀", t: "مضيء زيادة", d: ld + " التفاصيل في الفاتح بتضيع.", fix: "", f: "" });
+    else out.push({ k: "lux", sev: "ok", ic: "☀", t: "الإضاءة في المدى", d: ld, fix: "", f: "" });
+  }
+  // الكابشن
+  if (!S.captions.length) {
+    out.push({ k: "cap", sev: "info", ic: "T", t: "مفيش كابشن", d: "أغلب الناس بتتفرج من غير صوت. أقدر أجهّز مكان الكابشن تحت وتسيبلي تكتب الكلام.", fix: "جهّز مكان الكابشن", f: "caption" });
+  } else {
+    out.push({ k: "cap", sev: "ok", ic: "T", t: "فيه كابشن", d: lb(S.captions.length) + " كابشن متظبط على التايم لاين.", fix: "", f: "" });
+  }
+  return out;
+}
+
+function ckSummary(res) {
+  const ps = ckProblems(res);
+  const bad = ps.filter(p => p.sev === "warn").length;
+  const head = "<b>" + ckDims(res.w, res.h) + "</b> · " + lb(fmt(res.dur)) + " — ";
+  if (!bad) return head + "الفحص ملقاش مشاكل كبيرة. تحت الأرقام كلها.";
+  return head + "لقيت <b>" + bad + "</b> " + (bad === 1 ? "مشكلة" : "مشاكل") + " محتاجة إصلاح، وتحت كل واحدة زرار يصلحها.";
+}
+
+function renderCheck(res) {
+  const ps = ckProblems(res);
+  const bad = ps.filter(p => p.sev === "warn").length;
+  const sub = $("#checkSub");
+  const idx = S.clips.indexOf(res.clip) + 1;
+  if (sub) sub.innerHTML = (idx > 0 ? "المقطع " + lb(idx) + " · " : "") + ckDims(res.w, res.h) + " · " + lb(fmt(res.dur)) + " · " + (bad ? "<b style=\"color:#ffd79b\">" + bad + "</b> محتاجة إصلاح" : "مفيش مشاكل كبيرة");
+  let html = "";
+  ps.forEach((p, i) => {
+    const cls = p.sev === "ok" ? " ok" : p.sev === "info" ? " info" : "";
+    html += '<div class="ckrow' + cls + '" data-k="' + p.k + '">' +
+      '<span class="ckic">' + p.ic + '</span>' +
+      '<div class="cktx"><b>' + p.t + '</b><span>' + p.d + '</span>' +
+      (p.f ? '<button class="ckfix" data-fix="' + p.f + '">' + p.fix + '</button>' : '') +
+      '</div></div>';
+  });
+  const body = $("#checkBody");
+  body.innerHTML = html;
+  body.querySelectorAll(".ckfix").forEach(b => {
+    b.addEventListener("click", () => ckApply(b.dataset.fix, b));
+  });
+}
+
+async function ckApply(kind, btn) {
+  const res = CK.last;
+  if (!res) return;
+  if (btn) { btn.disabled = true; btn.textContent = "بصلح…"; }
+  try {
+    if (kind === "vertical") await ckFixVertical(res);
+    else if (kind === "level") ckFixLevel(res, false);
+    else if (kind === "clip") ckFixLevel(res, true);
+    else if (kind === "dead") await ckFixDead(res);
+    else if (kind === "silence") await ckFixSilence(res);
+    else if (kind === "caption") ckFixCaption(res);
+  } catch (e) {}
+  const card = btn ? btn.closest(".ckrow") : null;
+  if (card) {
+    card.classList.add("done");
+    const b = card.querySelector(".ckfix");
+    if (b) { b.disabled = true; b.textContent = "اتصلح ✓"; }
+  }
+}
+
+function ckFixVertical(res) {
+  S.frameW = 1080; S.frameH = 1920; S.cover = true;
+  fitCanvas(); renderFrame(); syncPlayheadUI();
+  toast("الإطار بقى " + lb("1080×1920") + " طولي — الفيديو بيتقص من الجناب");
+  botSay("خلّيت الإطار <b>" + lb("1080×1920") + "</b> طولي. الفيديو العرضي بيتقص من الجناب ويملا الشاشة. شوفه في البلاير، ولو عايز ترجّعه زي ما كان دوس تراجع.");
+}
+
+function ckFixLevel(res, down) {
+  const c = res.clip;
+  const a = res.audio;
+  if (!a.ok) { toast("مقدرتش أقيس الصوت", true); return; }
+  let g;
+  if (down) {
+    g = Math.min(0.6, Math.pow(10, (-3 - a.peakDb) / 20));
+  } else {
+    g = Math.pow(10, (-16 - a.voiceDb) / 20);
+  }
+  g = clamp(g, 0.15, 2.4);
+  snapshot();
+  c.vol = g;
+  const n = nodes.get(c.el);
+  if (n) n.gain.gain.value = g;
+  else if (c.el) c.el.volume = Math.min(1, g);
+  rebuild();
+  const pctTxt = Math.round(g * 100) + "%";
+  toast(down ? "وطّيت الصوت لـ " + pctTxt : "ظبطت الصوت على " + pctTxt);
+  botSay(down
+    ? "وطّيت صوت المقطع لـ <b>" + pctTxt + "</b> عشان التشويش. لو بقى واطي زيادة، ارفعه من شاشة المقطع."
+    : "ظبطت مستوى الصوت على <b>" + pctTxt + "</b> (الهدف −16 dB). ده بيأثر على البلاير وعلى التصدير.");
+}
+
+async function ckFixDead(res) {
+  const c = res.clip;
+  if (!c) return;
+  const lead = Math.max(res.video.ok ? res.video.blackEnd : 0, res.audio.ok ? res.audio.openSil : 0);
+  snapshot();
+  if (lead > 0.2) {
+    let segs = c.segments.map(s => ({ s: s.s, e: s.e }));
+    if (segs.length) segs[0].s = Math.min(segs[0].e - 0.3, segs[0].s + lead);
+    segs = segs.filter(s => s.e - s.s > 0.3);
+    c.segments = segs.length ? segs : [{ s: Math.min(lead, Math.max(0, c.nat - 0.5)), e: c.nat }];
+    rebuild(); S.playhead = 0; syncMedia(true); ckRepaint(c); syncPlayheadUI();
+  }
+  await cutSilence([c]);
+  ckRepaint(c);
+  const kept = clipDur(c);
+  toast("شلت البداية الميتة — المقطع بقى " + fmt(kept));
+  botSay("شلت البداية الميتة" + (lead > 0.2 ? " (" + ckSec(lead, 1) + ")" : "") + ". المقطع بقى <b>" + fmt(kept) + "</b>. لو قصيت زيادة، دوس تراجع فوق.");
+}
+
+async function ckFixSilence(res) {
+  const c = res.clip;
+  if (!c) return;
+  snapshot();
+  await cutSilence([c]);
+  ckRepaint(c);
+}
+
+function ckFixCaption(res) {
+  const d = totalDur() || 5;
+  const c = res.clip;
+  const len = c ? clipDur(c) : d;
+  let start = 0;
+  if (c) { const map = segmentMap(); const m = map.find(x => x.clip === c); if (m) start = m.start; }
+  const end = clamp(start + Math.max(2, Math.min(len, 4)), start + 0.5, d);
+  const cap = { id: uid(), text: "اكتب الكابشن هنا", start, end, pos: 84 };
+  snapshot();
+  S.captions.push(cap);
+  rebuild(); renderFrame();
+  closeSheets(); openCaption(cap);
+  toast("جهزت مكان الكابشن — اكتب النص واحفظ");
+}
+
+async function runCheck() {
+  if (CK.running) { toast("الفحص شغال، استنى ثانية"); return; }
+  const clip = ckClip();
+  if (!clip) {
+    toast("ضيف فيديو الأول", true);
+    botSay("محتاج فيديو الأول عشان أفحصه. دوس <b>+</b> وهات فيديو من موبايلك.");
+    return;
+  }
+  CK.running = true; CK.cancel = false;
+  pause();
+  $("#checkOverlay").classList.add("on");
+  ckSet(0, "بقرا الصوت…");
+  // نسيب الشاشة ترسم الأول، وبعدها نبدأ الشغل التقيل
+  await ckYield();
+  await new Promise((r) => requestAnimationFrame(() => r()));
+  try {
+    const a = await ckAudio(clip, (p) => ckSet(p * 0.42, "بقرا الصوت…"));
+    if (CK.cancel) throw new Error("cancel");
+    ckSet(0.42, "باخد لقطات من الفيديو…");
+    const v = await ckFrames(clip, (p) => ckSet(0.42 + p * 0.58, p < 0.5 ? "باخد لقطات من الفيديو…" : "بقيس الإضاءة والمشاهد…"));
+    if (CK.cancel) throw new Error("cancel");
+    const res = { clip, dur: clip.nat, w: clip.w, h: clip.h, audio: a, video: v, at: Date.now() };
+    CK.last = res;
+    ckSet(1, "خلص الفحص");
+    renderCheck(res);
+    $("#checkOverlay").classList.remove("on");
+    openSheet("#sheetCheck");
+    botSay(ckSummary(res));
+    S.playhead = 0; syncMedia(true); ckRepaint(clip); syncPlayheadUI();
+  } catch (e) {
+    $("#checkOverlay").classList.remove("on");
+    if (String(e && e.message) === "cancel") { toast("وقفت الفحص"); botSay("وقفت الفحص. دوس «فحص» تاني لما تحب."); }
+    else { toast("الفحص مش راضي يخلص", true); botSay("حصلت مشكلة وأنا بفحص الفيديو. جرّب تاني، ولو حصل تاني ابعتلي."); }
+  }
+  CK.running = false;
+}
+
+$("#ckCancel").addEventListener("click", () => { CK.cancel = true; });
+$("#checkAgain").addEventListener("click", () => runCheck());
+$("#checkKey").addEventListener("click", () => runCheck());
+
 /* ---------- boot ---------- */
 function boot() {
   fillInfo();
@@ -1688,7 +2161,7 @@ function boot() {
   pushMsg("أهلاً 👋 أنا <b>SM1</b>. هات مقطع من الزرار <b>+</b> تحت، وبعدها قولّي عايز تعمل إيه — بالكتابة أو بالمايك.<br>كل حاجة بتشتغل على جهازك، من غير نت ولا حساب.", "bot");
   S.ready = true;
 }
-window.SM1 = { S, addFiles, submit, interpret, totalDur, export: doExport, cutSilence, undo };
+window.SM1 = { S, addFiles, submit, interpret, totalDur, export: doExport, cutSilence, undo, check: runCheck, CK };
 boot();
 </script>
 </body>

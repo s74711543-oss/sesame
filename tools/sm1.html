@@ -328,7 +328,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .ckask.done>.ckasktitle{color:#8fe3b0}
 .ckask.done .ckasknote b{color:#8fe3b0}
 /* ---------- أدوات ---------- */
-.keys{grid-template-columns:repeat(7,1fr);gap:6px}
+.keys{display:flex;gap:6px}
+.key{flex:1 1 0;min-width:0}
 .key{height:48px}
 .key svg{width:19px;height:19px}
 .key span{font-size:9px;letter-spacing:0}
@@ -378,6 +379,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .brow{display:flex;align-items:center;gap:6px;padding:6px 0;flex-wrap:wrap;border-bottom:1px solid var(--line-soft)}
 .brow:last-child{border-bottom:0}
 .brow .bn{font-size:10.5px;color:var(--faint);flex:0 0 auto;min-width:34px}
+
+/* ---------- شرايح الشات ---------- */
+.askchips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 2px;align-self:flex-start;max-width:92%}
+.askchip{padding:8px 11px;border-radius:999px;font-size:11.5px;color:#ffd79b;background:rgba(255,194,102,.13);border:1px solid rgba(255,194,102,.34)}
+.askchip:active{background:rgba(255,194,102,.26)}
 </style>
 </head>
 <body>
@@ -689,6 +695,7 @@ function toast(msg, warn) {
 
 /* ---------- undo ---------- */
 function snapshot() {
+  S.edited = true;
   S.history.push(JSON.stringify({
     clips: S.clips.map(c => ({ id: c.id, kind: c.kind, name: c.name, segments: c.segments, rate: c.rate, vol: c.vol, isImage: c.isImage, adj: c.adj || null, trans: c.trans || null, ramp: c.ramp || null })),
     captions: S.captions,
@@ -878,7 +885,8 @@ async function clipFromFile(file) {
   return clip;
 }
 
-async function addFiles(files, asMusic) {
+async function addFilesBase(files, asMusic) {
+  const wasEmpty = S.clips.length === 0;
   const list = Array.from(files || []);
   if (!list.length) return;
   closeSheets();
@@ -895,6 +903,7 @@ async function addFiles(files, asMusic) {
   }
   if (added) {
     snapshot();
+    if (wasEmpty) S.edited = false;
     fitCanvas();
     rebuild();
     S.sel = S.clips[S.clips.length - 1].id;
@@ -1613,7 +1622,8 @@ function interpret(raw) {
   const has = (re) => re.test(t);
 
   if (has(/(ادوات|أدوات|tools)/)) return { say: "فتحت صفحة الأدوات.", run: () => openTools() };
-  if (has(/(فرغ|تفريغ|كابشن تلقائي)/)) return { say: "بفرّغ الكلام وأحطه كابشن…", run: () => transcribeClip(ckClip(), false) };
+  if (has(/(شورت|reels)/)) return { say: "أنا مش بختار أحسن اللقطات لوحدي — ده محتاج فهم للمحتوى. بس أقدر أشد الفيديو: هشيل السكوت وأسيب اللي فيه حركة.", run: () => cutSilence(null) };
+  if (has(/(فرغ|تفريغ|ترجم|كابشن تلقائي)/)) return { say: "بفرّغ الكلام وأحطه كابشن…", run: () => transcribeClip(ckClip(), false) };
 
   if (has(/(بتعرف|تعرف تعمل|مساعده|ساعدني|help|ايه اللي بتعمله|بتعمل ايه)/)) return { say: helpText() };
   if (has(/(افحص|فحص|حلل|تحليل|راجع الفيديو|عيوب|check|review)/)) return { say: "بفحص الفيديو وبطلعلك المشاكل بالأرقام، وبعدها بسألك تعالجها ولا لأ — لو قلت أعالج بصلح كل حاجة ليها حل مرة واحدة.", run: () => runCheck() };
@@ -2648,6 +2658,7 @@ function rebuild() {
     s.textContent = tags.join("");
     el.appendChild(s);
   });
+  syncExportKey();
 }
 
 /* ============================================================
@@ -3115,10 +3126,76 @@ $("#asrCancel").addEventListener("click", () => { ASR.cancel = true; $("#asrCanc
    الدفعة 2 — تفريغ الكلام (Whisper جوّه المتصفح) ومؤثرات GoCut
    ============================================================ */
 
+/* ---------- زرار التصدير بيظهر بعد أول تعديل ---------- */
+function isEdited() {
+  if (S.edited) return true;
+  if (!S.clips.length) return false;
+  if (S.captions.length) return true;
+  if (S.music) return true;
+  if (S.cover) return true;
+  for (const c of S.clips) {
+    if (c.adj) return true;
+    if (c.ramp) return true;
+    if (transOf(c)) return true;
+    if (Math.abs((c.rate || 1) - 1) > 0.001) return true;
+    if (Math.abs((c.vol || 1) - 1) > 0.001) return true;
+    if (c.segments.length > 1) return true;
+    const g = c.segments[0];
+    if (g && (Math.abs(g.s) > 0.03 || Math.abs(g.e - (c.nat || g.e)) > 0.08)) return true;
+    if (c.segments.some((x) => x.r)) return true;
+  }
+  return false;
+}
+let exportShown = null;
+function syncExportKey() {
+  const on = isEdited();
+  if (on === exportShown) return;
+  exportShown = on;
+  const b = $("#exportKey");
+  if (b) b.classList.toggle("hidden", !on);
+}
+function renderFrame() { drawFrame(); syncExportKey(); }
+
+/* ---------- بعد أول رفع: الشات بيسأل ---------- */
+let askShownOnce = false;
+const ASK_CHIPS = [
+  "افحصه وقولّي محتاج إيه",
+  "اعمله ترجمة",
+  "اعمله شورتس",
+  "شيل السكوت",
+  "ظبط الألوان والسرعة"
+];
+function chatPrompt() {
+  $("#chat").classList.add("open");
+  const t = document.createElement("div");
+  t.className = "msg";
+  t.innerHTML = "عايز تعمل إيه في الفيديو ده؟<br><span style=\"color:var(--faint);font-size:11.5px\">دوس على واحدة من اللي تحت، أو اكتب أو اتكلم عادي.</span>";
+  msgs.appendChild(t);
+  const row = document.createElement("div");
+  row.className = "askchips";
+  ASK_CHIPS.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "askchip";
+    b.textContent = c;
+    b.addEventListener("click", () => { row.remove(); submit(c); });
+    row.appendChild(b);
+  });
+  msgs.appendChild(row);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+async function addFiles(files, asMusic) {
+  const before = S.clips.length;
+  await addFilesBase(files, asMusic);
+  if (!asMusic && S.clips.length > before && !askShownOnce) {
+    askShownOnce = true;
+    setTimeout(chatPrompt, 700);
+  }
+}
+
 /* ---------- Whisper ---------- */
 const ASR = {
   lib: null, pipe: null, running: false, cancel: false,
-  model: "onnx-community/whisper-base", loadedBytes: 0, totalBytes: 0, lastMs: 0, lastAudio: 0
+  model: "onnx-community/whisper-base_timestamped", loadedBytes: 0, totalBytes: 0, lastMs: 0, lastAudio: 0
 };
 const ASR_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5";
 
@@ -3132,9 +3209,8 @@ function asrOpen() {
   const o = $("#asrOverlay");
   if (!o) return;
   $("#asrTitle").textContent = "بفرّغ الكلام…";
-  $("#asrCancel").classList.remove("hidden");
-  $("#asrCancel").disabled = false;
-  $("#asrDone").classList.add("hidden");
+  const cb = $("#asrCancel");
+  if (cb) { cb.classList.remove("hidden"); cb.disabled = false; }
   o.classList.add("on");
 }
 function asrClose() { const o = $("#asrOverlay"); if (o) o.classList.remove("on"); }
@@ -3255,6 +3331,8 @@ async function transcribeClip(clip, silent) {
       toast("وقفت التفريغ");
       if (!silent) botSay("وقفت التفريغ. اللي اتعمل اتلغى، ومفيش كابشن اتضاف.");
     } else {
+      ASR.lastErr = String((e && e.message) || e);
+      try { console.error("ASR FAIL", ASR.lastErr); } catch (x) {}
       toast("التفريغ مش راضي يشتغل", true);
       if (!silent) botSay("التفريغ محتاج نت أول مرة عشان ينزّل الموديل. لو النت واقف أو الموديل مش راضي ينزل، جرّب تاني بعد شوية.");
     }
@@ -3303,6 +3381,7 @@ function renderAsrTool() {
   $("#asrGo").addEventListener("click", () => { closeTools(); transcribeClip(c, false); });
   wireClipChips();
 }
+
 
 
 /* ---------- boot ---------- */

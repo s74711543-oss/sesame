@@ -385,6 +385,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .askchip{padding:8px 11px;border-radius:999px;font-size:11.5px;color:#ffd79b;background:rgba(255,194,102,.13);border:1px solid rgba(255,194,102,.34)}
 .askchip:active{background:rgba(255,194,102,.26)}
 
+/* ---------- شريط النسخة الجديدة ---------- */
+.ckask.done{background:#0f1a13;border-color:rgba(120,220,160,.38)}
+.ckbar{display:none;position:sticky;bottom:-1px;z-index:6;margin:0 -16px;padding:11px 16px calc(8px + var(--safe-b));background:#0a0e15;border-top:1px solid rgba(255,255,255,.09);box-shadow:0 -10px 24px -16px rgba(0,0,0,.95)}
+.ckbar.on{display:block}
+.ckbar .ckbarline{font-size:11.5px;color:#8fe3b0;font-weight:600;margin:2px 0 8px}
+.ckbar .btnrow{margin-top:0}
+.ckbar .btn{font-size:13px}
+.ckask.done .btnrow .btn{font-size:13px}
+#newBuildBar{position:fixed;left:0;right:0;top:0;z-index:99999;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + var(--safe-t)) 14px 9px;background:rgba(255,194,102,.96);color:#1a1206;font-size:12.5px;font-weight:600;box-shadow:0 8px 24px -14px rgba(0,0,0,.8)}
+#newBuildBar button{background:#1a1206;color:#ffd79b;border-radius:9px;padding:6px 14px;font-size:12px;font-weight:600}
 /* ---------- مكتبة المشاريع (الذاكرة) ---------- */
 .proj b i{font-style:normal;font-weight:500;font-size:9.5px;color:var(--accent);background:rgba(255,194,102,.14);border:1px solid rgba(255,194,102,.28);border-radius:7px;padding:1px 6px;margin-inline-start:6px;opacity:0;transition:opacity .3s;vertical-align:1px}
 .proj b i.on{opacity:1}
@@ -491,10 +501,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
         <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="1.9"/><circle cx="9" cy="12" r="1.9"/><circle cx="15" cy="17" r="1.9"/></svg>
         <span>أدوات</span>
       </button>
-      <button class="key" id="exportKey">
-        <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
-        <span>تصدير</span>
-      </button>
     </div>
   </div>
 </div>
@@ -598,6 +604,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <h2>فحص الفيديو</h2>
   <p class="sub" id="checkSub">أرقام حقيقية من الملف نفسه: المقاس، الصوت، البداية، المشاهد، الإضاءة.</p>
   <div id="checkBody"></div>
+  <div class="ckbar" id="ckBar"></div>
   <button class="btn" id="checkAgain" style="margin-top:12px">أعد الفحص</button>
   <p class="sub" style="margin:10px 0 0;font-size:11px">الفحص بيقيس الفيديو، مش بيفهمه. مش هيقولك القصة حلوة ولا لأ.</p>
 </section>
@@ -671,6 +678,7 @@ const fmt = (t) => {
   return m + ":" + String(s).padStart(2, "0");
 };
 const fmtP = (t) => { const m = Math.floor(t/60), s=(t%60).toFixed(1); return m + ":" + (s<10?"0":"") + s; };
+const BUILD = "2026-12-17T22:40";
 
 /* ---------- state ---------- */
 const S = {
@@ -1814,6 +1822,7 @@ function fillInfo() {
     '<div class="row"><span class="lab"><b>شغال فعلاً</b><br>استيراد فيديو/صورة/صوت من الموبايل وتايم لاين بصور مصغّرة<br>قص، تقسيم، ترتيب، سرعة، صوت لكل مقطع<br>حذف السكوت بتحليل الصوت نفسه (RMS)<br>فحص الفيديو: مقاس، مستوى الصوت والتشويش، بداية سودة أو ساكتة، طول المشاهد والإيقاع، الإضاءة — وبعدها بسألك تعالج المشاكل كلها مرة واحدة<br>كابشن ونص بيتحرق في الفيديو مع حركة دخول وخروج<br>موسيقى خلفية بصوت مستقل<br>أدوات: سرعة ثابتة ورامب، ألوان وفلاتر ولوكس، انتقالات (تلاشي/مسح/زوم)<br>تصدير فيديو من المتصفح بـ MediaRecorder<br>مايك عربي (ar-EG) وكتابة بالكلام<br>ذاكرة: المشاريع والميديا بتتحفظ على الجهاز، وترجع لها من شات (IndexedDB)</span></div>' +
     '<div class="row"><span class="lab"><b>مش شغال</b><br>فهم محتوى الفيديو (القصة، النكتة، وضوح الكلام) — محتاج موديل ذكاء اصطناعي<br>تفريغ الكلام تلقائي — محتاج خدمة على النت، والتطبيق ده أوفلاين بالكامل<br>مؤثرات متقدمة (نيون/جليتش/VHS)، قوالب جاهزة، إزالة خلفية<br>تصدير أسرع من الوقت الحقيقي</span></div>' +
     '<div class="row"><span class="lab"><b>ملاحظات</b><br>الصيغة: MP4 لو المتصفح بيدعمه، وإلا WebM<br>الملفات الكبيرة (4K أو أطول من ١٠ دقايق) بتتقل على الموبايل<br>كل حاجة بتحصل على جهازك — مفيش رفع ولا سيرفر</span></div>' +
+    '<div class="row"><span class="lab"><b>النسخة</b><br>' + BUILD + '</span></div>' +
     '<div class="row" style="border:0"><span class="lab" style="font-size:11.5px;color:var(--dim)">الخلفية: صورة من سامي. الخطوط: Noto (SIL OFL).</span></div>';
 }
 
@@ -1832,7 +1841,7 @@ $("#chatClose").addEventListener("click", closeChat);
 $("#addKey").addEventListener("click", () => openSheet("#sheetMedia"));
 $("#emptyAdd").addEventListener("click", () => openSheet("#sheetMedia"));
 var cutKeyEl = $("#cutKey"); if (cutKeyEl) cutKeyEl.addEventListener("click", () => { const c = sel(); if (!c) return openSheet("#sheetMedia"); S.sel = c.id; rebuild(); openClipSheet(c); });
-$("#exportKey").addEventListener("click", doExport);
+var exportKeyEl = $("#exportKey"); if (exportKeyEl) exportKeyEl.addEventListener("click", doExport);
 $("#undoBtn").addEventListener("click", undo);
 $("#infoBtn").addEventListener("click", () => openSheet("#sheetInfo"));
 $("#sendBtn").addEventListener("click", () => submit($("#prompt").value));
@@ -2163,19 +2172,27 @@ function renderCheck(res) {
       (p.f ? '<span class="ckplan">هحلها: ' + p.fix + '</span>' : '') +
       '</div></div>';
   });
+  const ckbar0 = $("#ckBar");
+  if (ckbar0) { ckbar0.classList.remove("on"); ckbar0.innerHTML = ""; }
   html += ckAskHtml(plan);
   const body = $("#checkBody");
   body.innerHTML = html;
   const yes = $("#ckYes"), no = $("#ckNo");
   if (yes) yes.addEventListener("click", () => ckApplyAll());
   if (no) no.addEventListener("click", () => ckDecline());
+  if (!plan.length) {
+    const bar2 = $("#ckBar");
+    if (bar2) { bar2.innerHTML = '<div class="ckbarline">مفيش حاجة محتاجة إصلاح — تقدر تحفظ الفيديو</div>' + ckNextRow(); bar2.classList.add("on"); }
+  }
+  ckWireNext();
 }
 
 /* السؤال اللي في آخر التقرير: أعالج المشاكل دي؟ أعالج / لا */
 function ckAskHtml(plan) {
   if (!plan.length) {
     return '<div class="ckask done" id="ckAsk"><b class="ckasktitle">مفيش حاجة محتاجة إصلاح</b>' +
-      '<div class="ckasknote">الأرقام فوق كلها في المدى، فمفيش حاجة هعملها.</div></div>';
+      '<div class="ckasknote">الأرقام فوق كلها في المدى، فمفيش حاجة هعملها. تقدر تحفظ الفيديو على طول.</div>' +
+      ckNextRow() + '</div>';
   }
   const list = plan.map(s => s.label).join("، ");
   return '<div class="ckask" id="ckAsk">' +
@@ -2186,6 +2203,18 @@ function ckAskHtml(plan) {
       '<button class="btn primary" id="ckYes">أعالج</button>' +
       '<button class="btn" id="ckNo">لا</button>' +
     '</div></div>';
+}
+
+function ckNextRow() {
+  return '<div class="btnrow" style="margin-top:11px">' +
+    '<button class="btn primary" id="ckSave">حفظ الفيديو</button>' +
+    '<button class="btn" id="ckRecheck">أعد الفحص</button>' +
+    '</div>';
+}
+function ckWireNext() {
+  const sv = $("#ckSave"), rc = $("#ckRecheck");
+  if (sv) sv.addEventListener("click", () => { closeSheets(); setTimeout(() => { try { doExport(); } catch (e) {} }, 280); });
+  if (rc) rc.addEventListener("click", () => { try { runCheck(); } catch (e) {} });
 }
 
 function ckDecline() {
@@ -2252,19 +2281,26 @@ async function ckApplyAll() {
     ask.classList.add("done");
     const b = ask.querySelector(".ckasktitle");
     const row = ask.querySelector(".btnrow");
-    if (row) row.remove();
     const note = $("#ckAskNote");
     if (n) {
       if (b) b.textContent = "اتعمل ✓ — " + lb(n) + " " + (n === 1 ? "حاجة" : "حاجات") + " اتصلحت";
-      if (note) note.innerHTML = "دوس <b>أعد الفحص</b> تحت لو عايز تتأكد بالأرقام. ولو حاجة مش عاجباك، <b>تراجع</b> فوق بيرجّع الخطوة اللي قبلها.";
+      if (row) row.remove();
+      const bar = $("#ckBar");
+      if (bar) {
+        bar.innerHTML = '<div class="ckbarline">الفيديو جاهز — احفظه على موبايلك</div>' + ckNextRow();
+        bar.classList.add("on");
+        ckWireNext();
+      }
+      if (note) note.innerHTML = "خطوتك الجاية إنك تحفظ الفيديو على موبايلك: دوس <b>حفظ الفيديو</b> تحت، وسيب الشاشة مفتوحة لحد ما يخلص — هتلاقي ملف في التحميلات تفتحه من الجاليري. ولو عايز تتأكد بالأرقام، <b>أعد الفحص</b> جنبه.";
     } else {
       if (b) b.textContent = "مقدرتش أصلح حاجة";
       if (note) note.textContent = "حصلت مشكلة وأنا بصلح. جرّب «أعد الفحص» تاني، ولو حصل تاني ابعتلي.";
     }
   }
+  setTimeout(() => { const a = $("#ckAsk"); if (a) { try { a.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) { a.scrollIntoView(); } } }, 220);
   if (n) {
     toast("خلصت " + lb(n) + " " + (n === 1 ? "إصلاح" : "إصلاحات"));
-    botSay("عالجت <b>" + lb(n) + "</b> " + (n === 1 ? "حاجة" : "حاجات") + ": " + done.map(s => s.label).join("، ") + ".<br>الفيديو اتظبط على التايم لاين. <b>أعد الفحص</b> بيقيس من الأول، و<b>تراجع</b> بيرجّع أي خطوة.");
+    botSay("عالجت <b>" + lb(n) + "</b> " + (n === 1 ? "حاجة" : "حاجات") + ": " + done.map(s => s.label).join("، ") + ".<br>الفيديو اتظبط على التايم لاين. دوس <b>حفظ الفيديو</b> في نفس الكارت وهتلاقي الملف على موبايلك، و<b>تراجع</b> بيرجّع أي خطوة.");
   } else {
     toast("مقدرتش أصلح", true);
     botSay("حاولت أصلح ومقدرتش. جرّب <b>أعد الفحص</b> تاني، ولو المشكلة فضلت قولّي.");
@@ -4434,6 +4470,27 @@ async function bootRestore() {
   } catch (e) {}
 }
 
+/* ---------- نسخة جديدة؟ ---------- */
+function buildFromText(txt) {
+  const m = /const BUILD = "([^"]+)"/.exec(String(txt || ""));
+  return m ? m[1] : "";
+}
+async function checkForUpdate() {
+  if (!navigator.onLine) return;
+  try {
+    const r = await fetch(location.pathname + "?b=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const live = buildFromText(await r.text());
+    if (!live || live === BUILD) return;
+    if (document.querySelector("#newBuildBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "newBuildBar";
+    bar.innerHTML = '<span>فيه نسخة أحدث من SM1</span><button id="newBuildGo">حدّث</button>';
+    document.body.appendChild(bar);
+    $("#newBuildGo").addEventListener("click", () => { location.href = location.pathname + "?v=" + encodeURIComponent(live); });
+  } catch (e) {}
+}
+
 /* ---------- boot ---------- */
 async function boot() {
   fillInfo();
@@ -4444,6 +4501,7 @@ async function boot() {
   pushMsg("أهلاً 👋 أنا <b>SM1</b>. هات مقطع من الزرار <b>+</b> تحت، وبعدها قولّي عايز تعمل إيه — بالكتابة أو بالمايك.<br>كل حاجة بتشتغل على جهازك، من غير نت ولا حساب.", "bot");
   S.ready = true;
   await bootRestore();
+  setTimeout(checkForUpdate, 2600);
 }
 window.SM1 = { S, ASR, addFiles, submit, interpret, totalDur, clipDur, timeline, export: doExport, cutSilence, undo, check: runCheck, openTools, openTool, CK };
 boot();

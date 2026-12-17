@@ -697,8 +697,9 @@ function toast(msg, warn) {
 function snapshot() {
   S.edited = true;
   S.history.push(JSON.stringify({
-    clips: S.clips.map(c => ({ id: c.id, kind: c.kind, name: c.name, segments: c.segments, rate: c.rate, vol: c.vol, isImage: c.isImage, adj: c.adj || null, trans: c.trans || null, ramp: c.ramp || null })),
+    clips: S.clips.map(c => ({ id: c.id, kind: c.kind, name: c.name, segments: c.segments, rate: c.rate, vol: c.vol, isImage: c.isImage, adj: c.adj || null, trans: c.trans || null, ramp: c.ramp || null, fx: c.fx || null, blur: c.blur || null, beats: c.beats || null, beatAmt: c.beatAmt })),
     captions: S.captions,
+    stickers: (S.stickers || []).map(s => Object.assign({}, s)),
     music: S.music ? { name: S.music.name, vol: S.music.vol, url: S.music.url } : null,
     order: S.clips.map(c => c.id)
   }));
@@ -715,9 +716,11 @@ function undo() {
     if (!old) return null;
     old.segments = c.segments; old.rate = c.rate; old.vol = c.vol;
     old.adj = c.adj || null; old.trans = c.trans || null; old.ramp = c.ramp || null;
+    old.fx = c.fx || null; old.blur = c.blur || null; old.beats = c.beats || null; old.beatAmt = c.beatAmt;
     return old;
   }).filter(Boolean);
   S.captions = d.captions;
+  S.stickers = d.stickers || [];
   if (d.music) { if (!S.music || S.music.url !== d.music.url) { /* keep */ } if (S.music) { S.music.vol = d.music.vol; } }
   S.playhead = clamp(S.playhead, 0, totalDur());
   rebuild(); renderFrame(); syncPlayheadUI();
@@ -2554,7 +2557,7 @@ function drawTransition(A, B, mix) {
   drawClipSeg(B);
   ctx.restore();
 }
-function drawFrame() {
+function drawBaseFrame() {
   const t = S.playhead;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.filter = "none";
@@ -2568,7 +2571,6 @@ function drawFrame() {
   } else if (act.length === 1) {
     drawClipSeg(act[0]);
   }
-  drawCaptions();
 }
 
 /* ---------- حركة النص ---------- */
@@ -2652,6 +2654,9 @@ function rebuild() {
     if (c.ramp) tags.push("⚡");
     if (!adjEmpty(c.adj)) tags.push("🎨");
     if (transOf(c)) tags.push("🔀");
+    if (c.fx && c.fx.id) tags.push("🌈");
+    if (c.blur && c.blur.on) tags.push("🫥");
+    if (c.beats && c.beats.length) tags.push("🥁");
     if (!tags.length) return;
     const s = document.createElement("span");
     s.className = "ttags";
@@ -2767,14 +2772,14 @@ const TOOLS = [
   { id: "look", ic: "🎨", name: "ألوان وفلاتر", desc: "سطوع وتباين وتشبّع ودفء وحدة، ولوكس جاهزة", live: true },
   { id: "trans", ic: "🔀", name: "الانتقالات", desc: "تلاشي، مسح من الجنب، مسح من فوق، زوم", live: true },
   { id: "text", ic: "✨", name: "نص متحرك", desc: "دخول وخروج للكابشن: ظهور، طلوع، تكبير، انزلاق، كتابة", live: true },
-  { id: "fx", ic: "🌈", name: "مؤثرات GoCut", desc: "نيون، جليتش، VHS، إيكو", soon: true },
-  { id: "tpl", ic: "🎬", name: "قوالب جاهزة", desc: "مونتاج جاهز تحط فيه مقاطعك", soon: true },
-  { id: "sticker", ic: "💫", name: "ستيكرز نيون", desc: "ستيكرز وأشكال متحركة", soon: true },
-  { id: "blur", ic: "🫥", name: "بلور وموزاييك", desc: "تغطي حاجة في الفيديو", soon: true },
+  { id: "fx", ic: "🌈", name: "مؤثرات GoCut", desc: "نيون، جليتش، VHS، إيكو، بكسل — على المقطع المختار", live: true },
+  { id: "tpl", ic: "🎬", name: "قوالب جاهزة", desc: "لوك + سرعة + انتقالات + حركة نص بدوسة واحدة", live: true },
+  { id: "sticker", ic: "💫", name: "ستيكرز نيون", desc: "إيموجي بهالة نيون، بمكان وحجم ونبض", live: true },
+  { id: "blur", ic: "🫥", name: "بلور وموزاييك", desc: "تغطي وش أو رقم أو لوجو بمنطقة تتحرك", live: true },
   { id: "audiofx", ic: "🎚", name: "مؤثرات صوت", desc: "صدى، ريفيرب، تنقية", soon: true },
   { id: "pip", ic: "🖼", name: "صورة داخل صورة", desc: "طبقات وفيديو فوق فيديو", soon: true },
   { id: "chroma", ic: "🟩", name: "كروما (شاشة خضرا)", desc: "تشيل الخلفية الخضرا", soon: true },
-  { id: "beatsync", ic: "🥁", name: "قص على الإيقاع", desc: "يقطع حسب دقّات الموسيقى", soon: true },
+  { id: "beatsync", ic: "🥁", name: "نبضة الإيقاع", desc: "يلاقي الدقّات في الصوت ويعمل زووم على كل دقّة", live: true },
   { id: "asr", ic: "🤖", name: "تفريغ الكلام", desc: "كابشن تلقائي بالعربي بـ Whisper جوّه المتصفح", live: true },
   { id: "bgrm", ic: "✂️", name: "إزالة الخلفية", desc: "تفصل الشخص عن الخلفية", ai: true }
 ];
@@ -2792,7 +2797,7 @@ function toolsHead(title, sub, back) {
   $("#toolsBack").style.display = back ? "" : "none";
 }
 function renderToolsHome() {
-  toolsHead("أدوات", "الدفعة 1 — أربع أدوات شغالة، والباقي متعرض تحت", false);
+  toolsHead("أدوات", "الأدوات الشغالة بتظهر في البلاير وبتتحرق في التصدير", false);
   let live = "", soon = "", ai = "";
   for (const t of TOOLS) {
     const cls = t.live ? "live" : (t.ai ? "soon ai" : "soon");
@@ -2803,7 +2808,7 @@ function renderToolsHome() {
     if (t.live) live += card; else if (t.ai) ai += card; else soon += card;
   }
   $("#toolsBody").innerHTML =
-    '<p class="thint">الأربعة اللي فوق شغالين على المقاطع بجد: بتشوفهم في البلاير وبينزلوا في الفيديو المصدَّر. اللي مكتوب <b>قريب</b> لسه مش متبني، واللي محتاج موديل مدفوع مش هيتعمل من غير موافقتك.</p>' +
+    '<p class="thint">اللي مكتوب عليه <b>شغال</b> بيشتغل على المقاطع بجد: بتشوفه في البلاير وبينزل في الفيديو المصدَّر. اللي مكتوب <b>قريب</b> لسه مش متبني، واللي محتاج موديل مدفوع مش هيتعمل من غير موافقتك.</p>' +
     '<div class="tsect">شغال دلوقتي</div><div class="tgrid">' + live + '</div>' +
     '<div class="tsect">جاي في الدفعات اللي بعدها</div><div class="tgrid">' + soon + '</div>' +
     '<div class="tsect">محتاج موديل ذكاء اصطناعي — مش هعمله من غير موافقتك</div><div class="tgrid">' + ai + '</div>';
@@ -2827,6 +2832,11 @@ function openTool(id) {
   else if (id === "trans") renderTrans();
   else if (id === "text") renderText();
   else if (id === "asr") renderAsrTool();
+  else if (id === "fx") renderFx();
+  else if (id === "blur") renderBlur();
+  else if (id === "sticker") renderSticker();
+  else if (id === "tpl") renderTpl();
+  else if (id === "beatsync") renderBeat();
 }
 function focusClip(c) {
   if (!c) return;
@@ -3133,8 +3143,12 @@ function isEdited() {
   if (S.captions.length) return true;
   if (S.music) return true;
   if (S.cover) return true;
+  if (S.stickers && S.stickers.length) return true;
   for (const c of S.clips) {
     if (c.adj) return true;
+    if (c.fx && c.fx.id) return true;
+    if (c.blur && c.blur.on) return true;
+    if (c.beats && c.beats.length) return true;
     if (c.ramp) return true;
     if (transOf(c)) return true;
     if (Math.abs((c.rate || 1) - 1) > 0.001) return true;
@@ -3382,6 +3396,645 @@ function renderAsrTool() {
   wireClipChips();
 }
 
+
+/* ============================================================
+   الدفعة 3 — مؤثرات GoCut · بلور وموزاييك · ستيكرز · قوالب · نبضة الإيقاع
+   كلها بتتحسب على الكانفس: بتظهر في البلاير وبتتحرق في التصدير.
+   ============================================================ */
+
+/* ---------- مخازن رسم مؤقتة ---------- */
+const TMP = [];
+function tmpCv(i) {
+  if (!TMP[i]) { TMP[i] = document.createElement("canvas"); TMP[i].__x = TMP[i].getContext("2d"); }
+  const c = TMP[i];
+  if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
+  return c;
+}
+function tmpReset(i) {
+  const c = tmpCv(i), x = c.__x;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.filter = "none";
+  x.clearRect(0, 0, c.width, c.height);
+  return c;
+}
+function snapCv(i) { const c = tmpReset(i); c.__x.drawImage(cv, 0, 0); return c; }
+function tint(src, color, i) {
+  const c = tmpReset(i), x = c.__x;
+  x.drawImage(src, 0, 0);
+  x.globalCompositeOperation = "multiply";
+  x.fillStyle = color;
+  x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = "source-over";
+  return c;
+}
+function hsh(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
+
+/* ---------- مؤثرات GoCut ---------- */
+const FX = [
+  { id: "neon", name: "نيون" },
+  { id: "glitch", name: "جليتش" },
+  { id: "vhs", name: "VHS" },
+  { id: "echo", name: "إيكو" },
+  { id: "pixel", name: "بكسل" }
+];
+function fxOf(c) { const f = c && c.fx; if (!f || !f.id || f.id === "none") return null; return f; }
+function fxName(id) { const f = FX.find((x) => x.id === id); return f ? f.name : "بدون"; }
+
+function fxNeon(amt) {
+  const W = cv.width, H = cv.height;
+  const a = clamp(amt, 5, 100) / 100;
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0," + (0.22 + 0.4 * a).toFixed(3) + ")";
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  const g = tmpReset(0), gx = g.__x;
+  gx.drawImage(cv, 0, 0);
+  gx.globalCompositeOperation = "difference";
+  gx.filter = "blur(" + Math.max(1.6, W * 0.0042).toFixed(1) + "px)";
+  gx.drawImage(cv, 0, 0);
+  gx.filter = "none";
+  gx.globalCompositeOperation = "source-over";
+  const cy = tint(g, "#2ff2ff", 1);
+  const mg = tint(g, "#ff45d0", 2);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.5 + 0.45 * a;
+  ctx.drawImage(cy, 0, 0);
+  ctx.globalAlpha = 0.22 + 0.35 * a;
+  const off = Math.max(1, Math.round(W * 0.0016));
+  ctx.drawImage(mg, off, off);
+  ctx.restore();
+}
+
+function fxGlitch(amt, t) {
+  const W = cv.width, H = cv.height;
+  const a = clamp(amt, 5, 100) / 100;
+  const base = snapCv(0);
+  const k = Math.floor(t * 13);
+  const n = 3 + Math.round(a * 6);
+  for (let i = 0; i < n; i++) {
+    const r1 = hsh(k * 7.7 + i * 3.1), r2 = hsh(k * 2.3 + i * 9.4), r3 = hsh(k * 5.1 + i * 1.7);
+    const sh = Math.max(4, Math.round(H * (0.008 + 0.045 * r1)));
+    const sy = Math.round(r2 * Math.max(1, H - sh));
+    const dx = Math.round((r3 - 0.5) * W * 0.18 * a);
+    if (!dx) continue;
+    ctx.drawImage(base, 0, sy, W, sh, dx, sy, W, sh);
+  }
+  const off = Math.max(1, Math.round(W * 0.005 + W * 0.014 * a));
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.26 + 0.4 * a;
+  ctx.drawImage(tint(base, "#ff1f4b", 1), -off, 0);
+  ctx.drawImage(tint(base, "#12e8ff", 2), off, 0);
+  ctx.restore();
+}
+
+let vhsScan = null, vhsNoise = null, vhsScanPat = null, vhsNoisePat = null;
+function vhsPrep() {
+  if (vhsScan) return;
+  vhsScan = document.createElement("canvas");
+  vhsScan.width = 4; vhsScan.height = 5;
+  const s = vhsScan.getContext("2d");
+  s.fillStyle = "rgba(0,0,0,.5)"; s.fillRect(0, 0, 4, 2);
+  vhsNoise = document.createElement("canvas");
+  vhsNoise.width = 128; vhsNoise.height = 128;
+  const nx = vhsNoise.getContext("2d");
+  const img = nx.createImageData(128, 128);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 118 + Math.floor(Math.random() * 74);
+    img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
+  }
+  nx.putImageData(img, 0, 0);
+}
+function fxVHS(amt, t) {
+  vhsPrep();
+  const W = cv.width, H = cv.height;
+  const a = clamp(amt, 5, 100) / 100;
+  const base = snapCv(0);
+  const band = Math.max(6, Math.round(H / 90));
+  ctx.save();
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += band) {
+    const h = Math.min(band, H - y);
+    const wob = Math.sin((y / H) * 9 + t * 4.2) * W * 0.007 * a + Math.sin(t * 11.3 + y * 0.03) * W * 0.0022 * a;
+    ctx.drawImage(base, 0, y, W, h, wob, y, W, h);
+  }
+  const off = Math.max(1, Math.round(W * 0.004 + W * 0.011 * a));
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.14 + 0.22 * a;
+  ctx.drawImage(tint(base, "#ff2f3f", 1), off, 0);
+  ctx.drawImage(tint(base, "#2f7bff", 2), -off, 0);
+  ctx.globalCompositeOperation = "source-over";
+  if (!vhsScanPat) vhsScanPat = ctx.createPattern(vhsScan, "repeat");
+  ctx.globalAlpha = 0.45 + 0.45 * a;
+  ctx.fillStyle = vhsScanPat;
+  ctx.fillRect(0, 0, W, H);
+  if (!vhsNoisePat) vhsNoisePat = ctx.createPattern(vhsNoise, "repeat");
+  ctx.globalAlpha = 0.08 + 0.2 * a;
+  ctx.globalCompositeOperation = "overlay";
+  const fr = Math.floor(t * 24);
+  const ox = Math.round(hsh(fr) * 128), oy = Math.round(hsh(fr + 7) * 128);
+  ctx.save();
+  ctx.translate(-ox, -oy);
+  ctx.fillStyle = vhsNoisePat;
+  ctx.fillRect(0, 0, W + 128, H + 128);
+  ctx.restore();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.04 + 0.07 * a;
+  const by = ((t * 0.32) % 1) * H;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, by, W, Math.max(2, H * 0.025));
+  ctx.restore();
+}
+
+const ECH = [];
+function echoBuf(i) {
+  if (!ECH[i]) { ECH[i] = document.createElement("canvas"); ECH[i].__x = ECH[i].getContext("2d"); }
+  const w = Math.max(64, Math.round(cv.width / 2)), h = Math.max(64, Math.round(cv.height / 2));
+  if (ECH[i].width !== w || ECH[i].height !== h) { ECH[i].width = w; ECH[i].height = h; }
+  return ECH[i];
+}
+function fxEcho(amt, t) {
+  const W = cv.width, H = cv.height;
+  const a = clamp(amt, 5, 100) / 100;
+  for (let i = 2; i > 0; i--) {
+    const s = echoBuf(i - 1), d = echoBuf(i);
+    d.__x.clearRect(0, 0, d.width, d.height);
+    d.__x.drawImage(s, 0, 0);
+  }
+  const cur = echoBuf(0);
+  cur.__x.clearRect(0, 0, cur.width, cur.height);
+  cur.__x.drawImage(cv, 0, 0, cur.width, cur.height);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 1; i <= 2; i++) {
+    const g = ECH[i];
+    if (!g) continue;
+    const off = W * 0.014 * i * a * (1 + 0.25 * Math.sin(t * 5.5));
+    ctx.globalAlpha = (0.46 - i * 0.14) * (0.35 + 0.65 * a);
+    ctx.drawImage(g, off, -off * 0.45, W, H);
+  }
+  ctx.restore();
+}
+
+let pxCv = null;
+function fxPixel(amt) {
+  const W = cv.width, H = cv.height;
+  const f = 2 + Math.round((clamp(amt, 5, 100) / 100) * 30);
+  if (!pxCv) pxCv = document.createElement("canvas");
+  const sw = Math.max(1, Math.round(W / f)), sh = Math.max(1, Math.round(H / f));
+  if (pxCv.width !== sw || pxCv.height !== sh) { pxCv.width = sw; pxCv.height = sh; }
+  const x = pxCv.getContext("2d");
+  x.clearRect(0, 0, sw, sh);
+  x.drawImage(cv, 0, 0, sw, sh);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(pxCv, 0, 0, W, H);
+  ctx.restore();
+}
+
+function applyFx(fx, t) {
+  const amt = fx.amt == null ? 60 : fx.amt;
+  if (fx.id === "neon") fxNeon(amt);
+  else if (fx.id === "glitch") fxGlitch(amt, t);
+  else if (fx.id === "vhs") fxVHS(amt, t);
+  else if (fx.id === "echo") fxEcho(amt, t);
+  else if (fx.id === "pixel") fxPixel(amt);
+}
+
+/* ---------- بلور وموزاييك على منطقة ---------- */
+function blurPass(b) {
+  if (!b || !b.on) return;
+  const W = cv.width, H = cv.height;
+  const x = Math.round(W * clamp(b.x, 0, 100) / 100);
+  const y = Math.round(H * clamp(b.y, 0, 100) / 100);
+  const w = Math.round(W * clamp(b.w, 2, 100) / 100);
+  const h = Math.round(H * clamp(b.h, 2, 100) / 100);
+  const rw = Math.max(2, Math.min(w, W - x)), rh = Math.max(2, Math.min(h, H - y));
+  if (rw < 2 || rh < 2) return;
+  const amt = clamp(b.amt == null ? 55 : b.amt, 5, 100) / 100;
+  const src = snapCv(0);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, rw, rh);
+  ctx.clip();
+  if (b.mode === "blur") {
+    ctx.filter = "blur(" + Math.max(1, (W * 0.035 * amt)).toFixed(1) + "px)";
+    ctx.drawImage(src, 0, 0);
+    ctx.filter = "none";
+  } else {
+    const f = 2 + Math.round(amt * 16);
+    const sw = Math.max(1, Math.round(rw / f)), sh = Math.max(1, Math.round(rh / f));
+    if (!pxCv) pxCv = document.createElement("canvas");
+    if (pxCv.width !== sw || pxCv.height !== sh) { pxCv.width = sw; pxCv.height = sh; }
+    const px = pxCv.getContext("2d");
+    px.clearRect(0, 0, sw, sh);
+    px.drawImage(src, x, y, rw, rh, 0, 0, sw, sh);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pxCv, 0, 0, sw, sh, x, y, rw, rh);
+    ctx.imageSmoothingEnabled = true;
+  }
+  ctx.restore();
+}
+
+/* ---------- ستيكرز ---------- */
+function drawStickers(t) {
+  if (!S.stickers || !S.stickers.length) return;
+  const W = cv.width, H = cv.height;
+  for (const st of S.stickers) {
+    if (t < (st.t0 || 0)) continue;
+    if (st.t1 != null && t > st.t1) continue;
+    const size = Math.max(8, Math.round(W * (st.size || 16) / 100));
+    ctx.save();
+    ctx.font = size + "px \"Noto Color Emoji\", \"Apple Color Emoji\", \"Segoe UI Emoji\", Kufi, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.translate(W * (st.x == null ? 50 : st.x) / 100, H * (st.y == null ? 50 : st.y) / 100);
+    ctx.rotate((st.rot || 0) * Math.PI / 180);
+    const k = st.pulse ? 1 + 0.09 * Math.sin(t * 6.4) : 1;
+    ctx.scale(k, k);
+    if (st.glow) { ctx.shadowColor = st.color || "#3cf0ff"; ctx.shadowBlur = size * 0.7; }
+    ctx.fillStyle = st.color || "#ffffff";
+    ctx.fillText(st.text, 0, 0);
+    if (st.glow) { ctx.shadowBlur = 0; ctx.fillText(st.text, 0, 0); }
+    ctx.restore();
+  }
+}
+
+/* ---------- نبضة الإيقاع ---------- */
+function pulseAt(c, t) {
+  if (!c || !c.beats || !c.beats.length) return 1;
+  const sg = atTime(t);
+  if (!sg || sg.clip !== c) return 1;
+  const local = sg.s + (t - sg.start) * sg.r;
+  let best = 1e9;
+  for (const b of c.beats) { const d = Math.abs(local - b); if (d < best) best = d; }
+  if (best > 0.17) return 1;
+  const a = (c.beatAmt == null ? 60 : c.beatAmt) / 100;
+  return 1 + 0.11 * a * (1 - best / 0.17);
+}
+function zoomFrame(k) {
+  const W = cv.width, H = cv.height;
+  const g = snapCv(0);
+  ctx.save();
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.translate(-W / 2, -H / 2);
+  ctx.drawImage(g, 0, 0);
+  ctx.restore();
+}
+
+/* ---------- الكادر: الأساس + المؤثرات + الستيكرز + الكابشن ---------- */
+function drawFrame() {
+  drawBaseFrame();
+  const sg = atTime(S.playhead);
+  const c = sg && sg.clip;
+  if (c) {
+    const p = pulseAt(c, S.playhead);
+    if (p !== 1) zoomFrame(p);
+    const fx = fxOf(c);
+    if (fx) applyFx(fx, S.playhead);
+    if (c.blur) blurPass(c.blur);
+  }
+  drawStickers(S.playhead);
+  drawCaptions();
+}
+
+/* ---------- قوالب جاهزة ---------- */
+function tplAll(fn) {
+  snapshot();
+  S.clips.forEach(fn);
+  rebuild();
+  renderFrame();
+  syncPlayheadUI();
+}
+const TEMPLATES = [
+  {
+    id: "reels", ic: "⚡", name: "ريلز سريع",
+    desc: "لوك حاد وملوّن، رامب سريع-بطيء-سريع، انتقال زوم، كابشن طالع",
+    run: () => tplAll((c) => {
+      setAdj(c, { b: 2, c: 18, s: 34, sh: 26 }, false);
+      c.fx = null;
+      if (baseRange(c) && baseRange(c).e - baseRange(c).s > 0.7) applyRamp(c, "vsf", 2.2);
+      const i = S.clips.indexOf(c);
+      if (i > 0) setTrans(c, "zoom", 0.35, false);
+    })
+  },
+  {
+    id: "cine", ic: "🎬", name: "سينمائي هادي",
+    desc: "لوك سينمائي، انتقال تلاشي، سرعة أهدى، كابشن ظهور",
+    run: () => tplAll((c) => {
+      setAdj(c, { b: -4, c: 24, s: -14, w: 16, sh: 18 }, false);
+      c.fx = null;
+      c.rate = 0.92;
+      c.ramp = null;
+      const r = baseRange(c);
+      if (r) c.segments = [{ s: r.s, e: r.e }];
+      const i = S.clips.indexOf(c);
+      if (i > 0) setTrans(c, "fade", 0.6, false);
+    })
+  },
+  {
+    id: "retro", ic: "📼", name: "ريترو VHS",
+    desc: "ألوان قديمة + مؤثر VHS + انتقال مسح",
+    run: () => tplAll((c) => {
+      setAdj(c, { b: 2, c: -8, s: -18, w: 46, sep: 24 }, false);
+      c.fx = { id: "vhs", amt: 55 };
+      c.rate = 1;
+      c.ramp = null;
+      const r = baseRange(c);
+      if (r) c.segments = [{ s: r.s, e: r.e }];
+      const i = S.clips.indexOf(c);
+      if (i > 0) setTrans(c, "wipe", 0.4, false);
+    })
+  },
+  {
+    id: "neon", ic: "🌈", name: "نيون وليل",
+    desc: "تغميق + خطوط نيون + انتقال مسح من فوق",
+    run: () => tplAll((c) => {
+      setAdj(c, { b: -8, c: 16, s: -6, w: -20, sh: 20 }, false);
+      c.fx = { id: "neon", amt: 70 };
+      const i = S.clips.indexOf(c);
+      if (i > 0) setTrans(c, "wipeUp", 0.45, false);
+    })
+  }
+];
+
+/* ---------- الصفحات ---------- */
+function renderFx() {
+  const c = toolClip();
+  if (!c) return noClipsHint();
+  focusClip(c);
+  const fx = fxOf(c);
+  const cur = fx ? fx.id : "none";
+  const amt = fx ? (fx.amt == null ? 60 : fx.amt) : 60;
+  const chip = (id, label) => '<button class="ch2' + (cur === id ? " on" : "") + '" data-fx="' + id + '">' + label + '</button>';
+  $("#toolsBody").innerHTML =
+    '<p class="thint">المؤثر بيتحسب على الكادر نفسه، فتشوفه في البلاير وتلاقيه في الفيديو المصدَّر. بيتطبق على المقطع المختار لوحده.</p>' +
+    '<div class="tsect">المقطع</div><div class="chips2">' + clipChips(c) + '</div>' +
+    '<div class="tsect">المؤثر</div>' +
+    '<div class="chips2">' + chip("none", "بدون") + FX.map((f) => chip(f.id, f.name)).join("") + '</div>' +
+    (fx ? '<div class="trow"><span class="lab">القوة</span><input type="range" id="fxAmt" min="5" max="100" step="5" value="' + amt + '"><span class="val" id="fxAmtV">' + amt + '</span></div>' : '') +
+    '<div class="btnrow"><button class="btn" id="fxAll">طبق على كل المقاطع</button><button class="btn" id="fxClear">شيل المؤثر</button></div>';
+  Array.from(document.querySelectorAll("#toolsBody [data-fx]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      snapshot();
+      const id = b.dataset.fx;
+      const a0 = fxOf(c) ? (c.fx.amt == null ? 60 : c.fx.amt) : 60;
+      if (id === "none") c.fx = null; else c.fx = { id: id, amt: a0 };
+      rebuild(); renderFrame(); syncPlayheadUI();
+      openTool("fx");
+      toast(id === "none" ? "شلت المؤثر" : "المؤثر: " + fxName(id));
+    });
+  });
+  const r = $("#fxAmt");
+  if (r) {
+    let s = false;
+    r.addEventListener("input", () => {
+      if (!s) { snapshot(); s = true; }
+      c.fx.amt = parseInt(r.value, 10);
+      $("#fxAmtV").textContent = r.value;
+      renderFrame();
+    });
+  }
+  $("#fxAll").addEventListener("click", () => {
+    snapshot();
+    const src = fxOf(c) ? { id: c.fx.id, amt: c.fx.amt } : null;
+    S.clips.forEach((x) => { x.fx = src ? { id: src.id, amt: src.amt } : null; });
+    rebuild(); renderFrame();
+    toast(src ? "طبقت " + fxName(src.id) + " على " + S.clips.length + " مقطع" : "مفيش مؤثر أطبقه");
+  });
+  $("#fxClear").addEventListener("click", () => {
+    snapshot(); c.fx = null; rebuild(); renderFrame(); openTool("fx"); toast("شلت المؤثر");
+  });
+  wireClipChips();
+}
+
+function renderBlur() {
+  const c = toolClip();
+  if (!c) return noClipsHint();
+  focusClip(c);
+  if (!c.blur) c.blur = { on: false, mode: "mosaic", x: 25, y: 28, w: 50, h: 22, amt: 55 };
+  const b = c.blur;
+  const row = (key, label, min, max) =>
+    '<div class="trow"><span class="lab">' + label + '</span><input type="range" data-bl="' + key + '" min="' + min + '" max="' + max + '" step="1" value="' + b[key] + '"><span class="val" data-blv="' + key + '">' + b[key] + '</span></div>';
+  $("#toolsBody").innerHTML =
+    '<p class="thint">بيغطي حاجة في الفيديو: وش حد، رقم، لوجو. حرّك المستطيل بالمسطرة وهو باين في البلاير على طول، وبعدها بيتحرق في التصدير.</p>' +
+    '<div class="tsect">المقطع</div><div class="chips2">' + clipChips(c) + '</div>' +
+    '<div class="tsect">النوع</div><div class="chips2">' +
+    '<button class="ch2' + (b.mode === "mosaic" ? " on" : "") + '" data-blm="mosaic">موزاييك</button>' +
+    '<button class="ch2' + (b.mode === "blur" ? " on" : "") + '" data-blm="blur">بلور</button>' +
+    '</div>' +
+    '<div class="tsect">المكان والحجم (٪ من الكادر)</div>' +
+    row("x", "يمين/شمال", 0, 90) + row("y", "فوق/تحت", 0, 90) + row("w", "العرض", 5, 100) + row("h", "الطول", 5, 100) +
+    '<div class="trow"><span class="lab">القوة</span><input type="range" data-bl="amt" min="5" max="100" step="5" value="' + b.amt + '"><span class="val" data-blv="amt">' + b.amt + '</span></div>' +
+    '<div class="btnrow"><button class="btn primary" id="blOn">' + (b.on ? "شيل التغطية" : "شغّل التغطية") + '</button><button class="btn" id="blMid">وسط الكادر</button></div>';
+  let s = false;
+  Array.from(document.querySelectorAll("#toolsBody [data-bl]")).forEach((inp) => {
+    inp.addEventListener("input", () => {
+      if (!s) { snapshot(); s = true; }
+      b[inp.dataset.bl] = parseInt(inp.value, 10);
+      const v = document.querySelector('[data-blv="' + inp.dataset.bl + '"]');
+      if (v) v.textContent = inp.value;
+      b.on = true;
+      renderFrame();
+    });
+  });
+  Array.from(document.querySelectorAll("#toolsBody [data-blm]")).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      snapshot(); b.mode = btn.dataset.blm; b.on = true; renderFrame(); openTool("blur");
+    });
+  });
+  $("#blOn").addEventListener("click", () => {
+    snapshot(); b.on = !b.on; renderFrame(); openTool("blur");
+    toast(b.on ? "التغطية شغالة" : "شلت التغطية");
+  });
+  $("#blMid").addEventListener("click", () => {
+    snapshot(); Object.assign(b, { x: 25, y: 28, w: 50, h: 22, on: true }); renderFrame(); openTool("blur");
+  });
+  wireClipChips();
+}
+
+const STICKER_SET = ["\u2728", "\uD83D\uDD25", "\u2764\uFE0F", "\uD83D\uDE02", "\uD83D\uDC40", "\uD83D\uDCAF", "\u2B50", "\uD83C\uDF89", "\uD83D\uDC4D", "\u2757", "\uD83D\uDCA5", "\uD83D\uDD4C"];
+let stSel = 0;
+function renderSticker() {
+  const c = toolClip();
+  if (!c) return noClipsHint();
+  focusClip(c);
+  if (!S.stickers) S.stickers = [];
+  if (stSel >= S.stickers.length) stSel = Math.max(0, S.stickers.length - 1);
+  const st = S.stickers[stSel] || null;
+  const total = totalDur();
+  let list = "";
+  if (!S.stickers.length) list = '<p class="thint">مفيش ستيكر لسه. دوس على واحد من اللي تحت وهو هينزل في وسط الكادر، وبعدها ظبط مكانه وحجمه.</p>';
+  S.stickers.forEach((x, i) => {
+    list += '<button class="ch2' + (i === stSel ? " on" : "") + '" data-ssel="' + i + '" style="font-size:15px">' + x.text + '</button>';
+  });
+  let edit = "";
+  if (st) {
+    const endV = st.t1 == null ? total : st.t1;
+    edit =
+      '<div class="tsect">ظبط الستيكر المختار</div>' +
+      '<div class="chips2"><button class="ch2" data-sx="22">شمال</button><button class="ch2" data-sx="50">وسط</button><button class="ch2" data-sx="78">يمين</button></div>' +
+      '<div class="trow"><span class="lab">الحجم</span><input type="range" id="stSize" min="6" max="60" step="1" value="' + (st.size || 16) + '"><span class="val" id="stSizeV">' + (st.size || 16) + '</span></div>' +
+      '<div class="trow"><span class="lab">فوق/تحت</span><input type="range" id="stY" min="5" max="95" step="1" value="' + (st.y == null ? 50 : st.y) + '"><span class="val" id="stYV">' + Math.round(st.y == null ? 50 : st.y) + '</span></div>' +
+      '<div class="trow"><span class="lab">ميل</span><input type="range" id="stRot" min="-45" max="45" step="1" value="' + (st.rot || 0) + '"><span class="val" id="stRotV">' + (st.rot || 0) + '</span></div>' +
+      '<div class="trow"><span class="lab">لحد</span><input type="range" id="stEnd" min="1" max="' + Math.max(2, Math.round(total)) + '" step="1" value="' + Math.min(Math.round(total), Math.round(endV)) + '"><span class="val" id="stEndV">' + fmt(Math.min(total, endV)) + '</span></div>' +
+      '<div class="chips2"><button class="ch2' + (st.glow ? " on" : "") + '" id="stGlow">هالة نيون</button><button class="ch2' + (st.pulse ? " on" : "") + '" id="stPulse">نبض</button></div>' +
+      '<button class="btn" id="stDel" style="margin-top:10px">امسح الستيكر ده</button>';
+  }
+  $("#toolsBody").innerHTML =
+    '<p class="thint">الستيكرز بتترسم فوق الفيديو وبتتحرك مع البلاير، وبتنزل في التصدير. دوس على الستيكر من الشريط تحت عشان تظبطه.</p>' +
+    '<div class="tsect">ضيف ستيكر</div><div class="chips2">' +
+    STICKER_SET.map((e) => '<button class="ch2" data-sadd="' + e + '" style="font-size:15px">' + e + '</button>').join("") + '</div>' +
+    '<div class="tsect">اللي في الفيديو</div><div class="chips2">' + list + '</div>' + edit;
+  Array.from(document.querySelectorAll("#toolsBody [data-sadd]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      if (S.stickers.length >= 12) { toast("\u0661\u0662 ستيكر كفاية على الكادر", true); return; }
+      snapshot();
+      S.stickers.push({ id: uid(), text: b.dataset.sadd, x: 50, y: 42, size: 16, rot: 0, glow: true, pulse: false, t0: 0, t1: null });
+      stSel = S.stickers.length - 1;
+      renderFrame(); openTool("sticker");
+      toast("نزل الستيكر في وسط الكادر");
+    });
+  });
+  Array.from(document.querySelectorAll("#toolsBody [data-ssel]")).forEach((b) => {
+    b.addEventListener("click", () => { stSel = +b.dataset.ssel; openTool("sticker"); });
+  });
+  Array.from(document.querySelectorAll("#toolsBody [data-sx]")).forEach((b) => {
+    b.addEventListener("click", () => { if (!st) return; snapshot(); st.x = +b.dataset.sx; renderFrame(); openTool("sticker"); });
+  });
+  if (st) {
+    let s2 = false;
+    const bind = (id, key) => {
+      const el = $("#" + id);
+      if (!el) return;
+      el.addEventListener("input", () => {
+        if (!s2) { snapshot(); s2 = true; }
+        st[key] = parseInt(el.value, 10);
+        const v = $("#" + id + "V");
+        if (v) v.textContent = key === "t1" ? fmt(st[key]) : el.value;
+        renderFrame();
+      });
+    };
+    bind("stSize", "size");
+    bind("stY", "y");
+    bind("stRot", "rot");
+    bind("stEnd", "t1");
+    $("#stGlow").addEventListener("click", () => { snapshot(); st.glow = !st.glow; renderFrame(); openTool("sticker"); });
+    $("#stPulse").addEventListener("click", () => { snapshot(); st.pulse = !st.pulse; renderFrame(); openTool("sticker"); });
+    $("#stDel").addEventListener("click", () => { snapshot(); S.stickers.splice(stSel, 1); renderFrame(); openTool("sticker"); toast("مسحت الستيكر"); });
+  }
+  wireClipChips();
+}
+
+function renderTpl() {
+  if (!S.clips.length) return noClipsHint();
+  let html = '<p class="thint">القالب بيدوس دوسة واحدة ويظبط المشروع كله: لوك الألوان + السرعة + الانتقالات + حركة الكابشن. تقدر تعدل أي حاجة بعده من أدواتها.</p><div class="tsect">القوالب</div>';
+  for (const t of TEMPLATES) {
+    html += '<button class="tcard live" data-tpl="' + t.id + '" style="width:100%;margin-bottom:9px;min-height:0;text-align:right">' +
+      '<span class="ti">' + t.ic + '</span><b>' + t.name + '</b><em>' + t.desc + '</em></button>';
+  }
+  $("#toolsBody").innerHTML = html;
+  Array.from(document.querySelectorAll("#toolsBody [data-tpl]")).forEach((b) => {
+    b.addEventListener("click", () => {
+      const t = TEMPLATES.find((x) => x.id === b.dataset.tpl);
+      if (!t) return;
+      t.run();
+      if (t.id === "reels") { S.captions.forEach((cp) => { cp.in = "rise"; cp.out = "fade"; }); }
+      if (t.id === "cine") { S.captions.forEach((cp) => { cp.in = "fade"; cp.out = "fade"; }); }
+      renderFrame();
+      closeTools();
+      toast("طبقت قالب «" + t.name + "» — شوف البلاير");
+      botSay("طبقت قالب <b>" + t.name + "</b> على المشروع: " + t.desc + ".<br>لو مش عاجبك، زرار الرجوع بيرجّع اللي قبله.");
+    });
+  });
+}
+
+function renderBeat() {
+  const c = toolClip();
+  if (!c) return noClipsHint();
+  focusClip(c);
+  const has = c.beats && c.beats.length;
+  const bpm = has ? (60 / (c.beats.reduce((a, b, i) => (i ? a + (b - c.beats[i - 1]) : 0), 0) / Math.max(1, c.beats.length - 1))) : 0;
+  $("#toolsBody").innerHTML =
+    '<p class="thint">بيقرا الصوت بتاع المقطع ويلاقي الدقّات، وبعدها بيعمل نبضة زووم صغيرة على كل دقّة. التحليل بيتم على جهازك.</p>' +
+    '<div class="tsect">المقطع</div><div class="chips2">' + clipChips(c) + '</div>' +
+    (has ? '<p class="thint">لقيت <b>' + c.beats.length + '</b> دقّة' + (bpm ? ' — حوالي <b>' + Math.round(bpm) + ' نبضة في الدقيقة</b>' : '') + '.</p>' : '<p class="thint">لسه محلّلتش الصوت بتاع المقطع ده.</p>') +
+    '<button class="btn primary" id="btGo" style="margin-top:6px">حلّل الدقّات</button>' +
+    (has ? '<div class="trow" style="margin-top:8px"><span class="lab">قوة النبضة</span><input type="range" id="btAmt" min="10" max="100" step="5" value="' + (c.beatAmt == null ? 60 : c.beatAmt) + '"><span class="val" id="btAmtV">' + (c.beatAmt == null ? 60 : c.beatAmt) + '</span></div>' +
+      '<button class="btn" id="btClear" style="margin-top:10px">شيل النبضة</button>' : '');
+  $("#btGo").addEventListener("click", async () => {
+    const btn = $("#btGo");
+    btn.disabled = true;
+    btn.textContent = "بحلّل الصوت…";
+    try {
+      const r = await detectBeats(c);
+      if (!r.beats.length) { toast("مفيش دقّات واضحة في الصوت ده", true); openTool("beatsync"); return; }
+      snapshot();
+      c.beats = r.beats;
+      if (c.beatAmt == null) c.beatAmt = 60;
+      rebuild(); renderFrame();
+      openTool("beatsync");
+      toast("لقيت " + r.beats.length + " دقّة");
+      botSay("لقيت <b>" + r.beats.length + "</b> دقّة في المقطع، وحطيت نبضة على كل واحدة. لو تقيلة شيلها أو وطّي قوتها.");
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = "حلّل الدقّات";
+      toast("مش عارف أقرا صوت المقطع ده", true);
+    }
+  });
+  const a = $("#btAmt");
+  if (a) {
+    let s = false;
+    a.addEventListener("input", () => {
+      if (!s) { snapshot(); s = true; }
+      c.beatAmt = parseInt(a.value, 10);
+      $("#btAmtV").textContent = a.value;
+      renderFrame();
+    });
+  }
+  const cl = $("#btClear");
+  if (cl) cl.addEventListener("click", () => { snapshot(); c.beats = null; rebuild(); renderFrame(); openTool("beatsync"); toast("شلت النبضة"); });
+  wireClipChips();
+}
+
+/* ---------- تحليل الدقّات ---------- */
+async function detectBeats(clip) {
+  if (!clip || !clip.file) throw new Error("nofile");
+  if (!ensureAudio()) throw new Error("noaudio");
+  const buf = await AC.decodeAudioData(await clip.file.arrayBuffer());
+  const sr = buf.sampleRate, nch = buf.numberOfChannels, n = buf.length;
+  const mono = new Float32Array(n);
+  for (let ch = 0; ch < nch; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < n; i++) mono[i] += d[i] / nch;
+  }
+  const hop = Math.max(64, Math.round(sr * 0.0116));
+  const frames = Math.floor(n / hop);
+  const env = new Float32Array(frames);
+  for (let f = 0; f < frames; f++) {
+    let s = 0;
+    const a = f * hop, b = Math.min(n, a + hop);
+    for (let i = a; i < b; i++) s += mono[i] * mono[i];
+    env[f] = Math.sqrt(s / Math.max(1, b - a));
+  }
+  const flux = new Float32Array(frames);
+  for (let f = 1; f < frames; f++) { const d = env[f] - env[f - 1]; flux[f] = d > 0 ? d : 0; }
+  const fps = sr / hop;
+  const W = 8;
+  const beats = [];
+  let last = -10;
+  for (let f = W; f < frames - W; f++) {
+    let mean = 0, mx = 0;
+    for (let k = f - W; k <= f + W; k++) { mean += flux[k]; if (flux[k] > mx) mx = flux[k]; }
+    mean /= (2 * W + 1);
+    if (flux[f] >= mx * 0.9 && flux[f] > mean * 1.8 && flux[f] > 0.003) {
+      const tt = f / fps;
+      if (tt - last > 0.22) { beats.push(+tt.toFixed(3)); last = tt; }
+    }
+  }
+  return { beats: beats, dur: buf.duration };
+}
 
 
 /* ---------- boot ---------- */

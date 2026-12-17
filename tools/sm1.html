@@ -385,6 +385,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .askchip{padding:8px 11px;border-radius:999px;font-size:11.5px;color:#ffd79b;background:rgba(255,194,102,.13);border:1px solid rgba(255,194,102,.34)}
 .askchip:active{background:rgba(255,194,102,.26)}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
 <div class="bg"></div>
@@ -436,7 +437,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 
   <div class="chips" id="chips">
     <button class="chip" id="toolsChip">🧰 أدوات</button>
-    <button class="chip" data-cmd="افحص الفيديو">🔎 افحص الفيديو</button>
     <button class="chip" data-cmd="احذف السكوت">✂️ احذف السكوت</button>
     <button class="chip" data-cmd="قص أول 5 ثواني">قص أول 5 ثواني</button>
     <button class="chip" data-cmd="ضيف كابشن">ضيف كابشن</button>
@@ -455,10 +455,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
       </button>
     </div>
     <div class="keys">
-      <button class="key" id="micKey">
-        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
-        <span>صوت</span>
-      </button>
       <button class="key" id="chatKey">
         <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-5.5A8 8 0 0 1 13 4a8 8 0 0 1 8 8Z"/></svg>
         <span>شات</span>
@@ -467,17 +463,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
         <span>ميديا</span>
       </button>
-      <button class="key" id="cutKey">
-        <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 4 8.6 15.4M8.6 8.6 20 20"/></svg>
-        <span>تقطيع</span>
-      </button>
       <button class="key" id="toolsKey">
         <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="1.9"/><circle cx="9" cy="12" r="1.9"/><circle cx="15" cy="17" r="1.9"/></svg>
         <span>أدوات</span>
-      </button>
-      <button class="key" id="checkKey">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/><path d="M8.4 11h5.2"/></svg>
-        <span>فحص</span>
       </button>
       <button class="key" id="exportKey">
         <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
@@ -1813,14 +1801,14 @@ $("#scrub").addEventListener("input", (e) => {
   S.playhead = (parseFloat(e.target.value) / 1000) * d;
   syncMedia(true); renderFrame(); syncPlayheadUI();
 });
-$("#micKey").addEventListener("click", (e) => startVoice(e.currentTarget));
+var micKeyEl = $("#micKey"); if (micKeyEl) micKeyEl.addEventListener("click", (e) => startVoice(e.currentTarget));
 $("#micInline").addEventListener("click", (e) => startVoice(e.currentTarget));
 $("#micChat").addEventListener("click", (e) => startVoice(e.currentTarget));
 $("#chatKey").addEventListener("click", () => { $("#chat").classList.add("open"); setTimeout(() => msgs.scrollTop = msgs.scrollHeight, 60); });
 $("#chatClose").addEventListener("click", () => $("#chat").classList.remove("open"));
 $("#addKey").addEventListener("click", () => openSheet("#sheetMedia"));
 $("#emptyAdd").addEventListener("click", () => openSheet("#sheetMedia"));
-$("#cutKey").addEventListener("click", () => { const c = sel(); if (!c) return openSheet("#sheetMedia"); S.sel = c.id; rebuild(); openClipSheet(c); });
+var cutKeyEl = $("#cutKey"); if (cutKeyEl) cutKeyEl.addEventListener("click", () => { const c = sel(); if (!c) return openSheet("#sheetMedia"); S.sel = c.id; rebuild(); openClipSheet(c); });
 $("#exportKey").addEventListener("click", doExport);
 $("#undoBtn").addEventListener("click", undo);
 $("#infoBtn").addEventListener("click", () => openSheet("#sheetInfo"));
@@ -2234,6 +2222,7 @@ async function ckApplyAll() {
   }
   CK.batch = false;
   CK.running = false;
+  S.checked = true; syncExportKey();
   overlay.classList.remove("on");
   if (title) title.textContent = "بفحص الفيديو…";
   if (cancelBtn) cancelBtn.classList.remove("hidden");
@@ -2358,6 +2347,7 @@ async function runCheck() {
     if (CK.cancel) throw new Error("cancel");
     const res = { clip, dur: clip.nat, w: clip.w, h: clip.h, audio: a, video: v, at: Date.now() };
     CK.last = res;
+    S.checked = true; syncExportKey();
     ckSet(1, "خلص الفحص");
     renderCheck(res);
     $("#checkOverlay").classList.remove("on");
@@ -2374,7 +2364,7 @@ async function runCheck() {
 
 $("#ckCancel").addEventListener("click", () => { CK.cancel = true; });
 $("#checkAgain").addEventListener("click", () => runCheck());
-$("#checkKey").addEventListener("click", () => runCheck());
+var checkKeyEl = $("#checkKey"); if (checkKeyEl) checkKeyEl.addEventListener("click", () => runCheck());
 
 /* ============================================================
    محرّك الأدوات: أجزاء بسرعة متغيرة، انتقالات، فلاتر، حركة نص
@@ -2768,6 +2758,7 @@ let capIn = "fade", capOut = "fade";
 
 /* ---------- الصفحة ---------- */
 const TOOLS = [
+  { id: "cut", ic: "✂️", name: "تقطيع", desc: "قص وتقسيم المقطع، وتحديد البداية والنهاية", live: true },
   { id: "speed", ic: "⚡", name: "السرعة", desc: "سرعة ثابتة أو رامب سريع-بطيء-سريع", live: true },
   { id: "look", ic: "🎨", name: "ألوان وفلاتر", desc: "سطوع وتباين وتشبّع ودفء وحدة، ولوكس جاهزة", live: true },
   { id: "trans", ic: "🔀", name: "الانتقالات", desc: "تلاشي، مسح من الجنب، مسح من فوق، زوم", live: true },
@@ -2827,6 +2818,7 @@ function openTool(id) {
   $("#toolsPage").classList.add("open");
   $("#toolsBody").scrollTop = 0;
   toolsHead(t.name, t.desc, true);
+  if (id === "cut") { closeTools(); const c = sel(); if (!c) { openSheet("#sheetMedia"); return; } S.sel = c.id; rebuild(); openClipSheet(c); return; }
   if (id === "speed") renderSpeed();
   else if (id === "look") renderLook();
   else if (id === "trans") renderTrans();
@@ -3139,6 +3131,9 @@ $("#asrCancel").addEventListener("click", () => { ASR.cancel = true; $("#asrCanc
 /* ---------- زرار التصدير بيظهر بعد أول تعديل ---------- */
 function isEdited() {
   if (S.edited) return true;
+  if (S.checked) return true;
+  if (S.cover) return true;
+  if (S.frameW || S.frameH) return true;
   if (!S.clips.length) return false;
   if (S.captions.length) return true;
   if (S.music) return true;

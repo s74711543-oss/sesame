@@ -165,7 +165,7 @@ a.dl{display:block;text-align:center;background:linear-gradient(180deg,var(--gol
 </main>
 
 <main id="scr-tools" class="screen">
-  <div class="secTitle">🧰 الأدوات <span>كلها شغالة على الجهاز</span></div>
+  <div class="secTitle">🧰 الأدوات <span>الأساسية على الجهاز + قسم اختياري تحت</span></div>
   <div class="grid" id="toolsGrid"></div>
   <div class="note">الأدوات اللي عليها علامة «تجريبي — يحتاج نت» بتنزّل نموذج ذكاء اصطناعي بعد موافقتك الصريحة، ومش بتشتغل أوفلاين. باقي الأدوات شغالة بالكامل على جهازك من غير نت.</div>
 </main>
@@ -187,7 +187,7 @@ a.dl{display:block;text-align:center;background:linear-gradient(180deg,var(--gol
 <script>
 "use strict";
 /* ================= SM1 — محرر فيديو يعمل بالكامل على الجهاز =================
-   نسخة 2026-12-19 — أدوات كاملة. لا خادم ولا حساب: كل المعالجة في المتصفح.
+   نسخة 2026-12-20 — أدوات اختيارية. لا خادم ولا حساب: كل المعالجة في المتصفح.
    الاستثناء الوحيد: أدوات ذكاء اصطناعي اختيارية (تفريغ الكلام / إزالة الخلفية)
    تنزّل نموذجًا من الإنترنت بعد موافقة صريحة من المستخدم. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -466,7 +466,7 @@ function drawPixelated(el,c,W,H){const px=26;tmpCv.width=px;tmpCv.height=Math.ma
  ctx.imageSmoothingEnabled=false;ctx.drawImage(tmpCv,0,0,W,H);ctx.imageSmoothingEnabled=true;
  tmpCv.width=W;tmpCv.height=H}
 function drawChroma(el,c,W,H){/* كروما على دقة مخفضة للأداء */
- const kw=Math.min(480,W),kh=Math.round(kw*H/W);
+ const kw=c.chroma&&c.chroma.full?W:Math.min(480,W),kh=Math.round(kw*H/W);
  tmpCv.width=kw;tmpCv.height=kh;
  const{w:sw,h:sh}=srcDims(el,c),s=Math.max(kw/sw,kh/sh);
  tmpCtx.drawImage(el,(kw-sw*s)/2,(kh-sh*s)/2,sw*s,sh*s);
@@ -759,7 +759,7 @@ const TOOLS=[
  ["🧍","إزالة الخلفية","قص الشخص من صورة — تجريبي، يحتاج نت",openBgSheet,"exp"]];
 function renderTools(){$("#toolsGrid").innerHTML=TOOLS.map((t,i)=>
  `<button class="tool" data-tool="${i}"><b>${t[0]} ${t[1]}</b><span>${t[2]}</span><br>
- <span class="badge ${t[4]?"exp":""}">${t[4]?"تجريبي — يحتاج نت":"شغال على الجهاز"}</span></button>`).join("");
+ <span class="badge ${t[4]?"exp":""}">${t[4]==="opt"?"تنزيل اختياري":t[4]?"تجريبي — يحتاج نت":"شغال على الجهاز"}</span></button>`).join("");
  $$("#toolsGrid [data-tool]").forEach(b=>b.onclick=()=>TOOLS[+b.dataset.tool][3]())}
 
 function openColorSheetCore(){const c=needClip();if(!c)return;const f=c.filter;
@@ -1097,7 +1097,7 @@ function openBgSheet(){const c=needClip();if(!c)return;
 
 /* ---------- مساعدة صادقة ---------- */
 function openHelp(){openSheet(`<h3>SM1 — إيه اللي شغال وإيه اللي لأ</h3>
- <div class="sub">بصراحة كاملة، عشان متتفاجئش بحاجة وقت التصدير. نسخة 2026-12-19 — أدوات كاملة.</div>
+ <div class="sub">بصراحة كاملة، عشان متتفاجئش بحاجة وقت التصدير. نسخة 2026-12-20 — أدوات اختيارية.</div>
  <div class="secTitle">✅ شغال على الجهاز (من غير نت)</div>
  <div class="sub">استيراد فيديو/صورة/صوت وكاميرا، ترتيب وقص وتقسيم وسرعة ورامب وصوت لكل مقطع،
  معاينة حقيقية على كانفس، كابشن متحرك بيتحرق في التصدير، موسيقى خلفية، فلاتر ولوكس،
@@ -1306,10 +1306,10 @@ $("#saveProjBtn").onclick=()=>saveProject();
   status("رجّعت مشروعك «"+P.name+"» من آخر مرة 💾")}catch(e){}}
  syncUI();renderProjects()})();
 
-/* ================= SM1 — أدوات كاملة (نسخة 2026-12-19 — أدوات كاملة) =================
+/* ================= SM1 — أدوات كاملة (نسخة 2026-12-20 — أدوات اختيارية) =================
    كل الأدوات دي شغالة على الجهاز في خط العرض/الصوت نفسه (معاينة + تصدير)،
    ما عدا المعلّم «تجريبي — يحتاج نت» أو «تقريبي» صراحة في الواجهة. */
-const VERSION="نسخة 2026-12-19 — أدوات كاملة";
+const VERSION="نسخة 2026-12-20 — أدوات اختيارية";
 Object.assign(LOOKS,{
  "أكل شهي":{b:106,c:110,s:145,w:38,sharp:35,exp:4,vib:30},
  "أطفال مرح":{b:108,c:106,s:155,w:18,sharp:20,vib:35},
@@ -1577,7 +1577,7 @@ function applyLut(c,W,H){if(!c.lut||!c.lut.data)return;
    d[i+2]=clamp(dat[idx+2]*255,0,255)}
   tmpCtx.putImageData(img,0,0);ctx.drawImage(tmpCv,0,0,W,H);
   tmpCv.width=W;tmpCv.height=H}catch(e){}}
-function pixelPass(fn,W,H){try{const kw=Math.min(480,W),kh=Math.round(kw*H/W);
+function pixelPass(fn,W,H){try{const kw=c.chroma&&c.chroma.full?W:Math.min(480,W),kh=Math.round(kw*H/W);
  tmpCv.width=kw;tmpCv.height=kh;tmpCtx.drawImage(cv,0,0,kw,kh);
  const img=tmpCtx.getImageData(0,0,kw,kh);fn(img.data);
  tmpCtx.putImageData(img,0,0);ctx.drawImage(tmpCv,0,0,W,H);
@@ -3293,10 +3293,23 @@ const TOOL_CATS=[
   ["🖼️","صورة داخل صورة","طبقة صغيرة في ركن المقطع",openPipSheet],
   ["💧","علامة مائية","لوجو القناة على الفيديو",openWatermarkSheet],
   ["🖼️","خلفية وإطار آمن","خلفية/شريط تقدم/عد تنازلي/آمن",openBackgroundSheet]]],
- ["🤖 ذكاء",[
-  ["🤖","أدوات ذكية","مشاهد/هوك/تأطير/شد وقفات",openSmartSheet],
-  ["🎙️","تفريغ الكلام","كابشن تلقائي — تجريبي، يحتاج نت",openTranscribeSheet,"exp"],
-  ["🧍","إزالة الخلفية","قص من صورة — تجريبي، يحتاج نت",openBgSheet,"exp"]]],
+ ["🤖 ذكاء (قياسات على الجهاز)",[
+  ["🤖","أدوات ذكية","مشاهد/هوك/تأطير/شد وقفات",openSmartSheet]]],
+ ["⬇️ أدوات اختيارية — تنزيلها اختياري بس",[
+  ["🎙️","تفريغ الكلام تلقائيًا","Whisper عربي → كابشن بتوقيتات",()=>openOptTool("whisper"),"opt"],
+  ["🧍","إزالة الخلفية للصور","قص الشخص/العنصر من صورة",()=>openOptTool("bgimg"),"opt"],
+  ["🎬","إزالة خلفية فيديو كامل","إطار-بإطار على خلفية تختارها",()=>openOptTool("bgvideo"),"opt"],
+  ["📐","تثبيت الاهتزاز","تنعيم حركة الكاميرا بالقياس",()=>openOptTool("stab"),"opt"],
+  ["👤","كشف وتتبع الوش","بلور وش / تأطير 9:16 / زووم على الوش",()=>openOptTool("face"),"opt"],
+  ["✨","تنعيم بشرة وريتوش","بكشف وش أو تقريبي من غير تنزيل",()=>openOptTool("skin"),"opt"],
+  ["🔇","تنقية صوت بالذكاء الاصطناعي","RNNoise لصوت المقطع أو الموسيقى",()=>openOptTool("denoise"),"opt"],
+  ["🗣️","تعليق صوتي مولّد للتصدير","Kokoro — إنجليزي ولغات تانية، مش عربي",()=>openOptTool("tts"),"opt"],
+  ["⚡","تصدير وتحويل أسرع (ffmpeg)","MP4 / ضغط / MP3 من المتصفح",()=>openOptTool("ffmpeg"),"opt"],
+  ["⏪","عكس مقطع كامل بالصوت","عكس حقيقي للصورة والصوت",()=>openOptTool("reverse"),"opt"],
+  ["🟩","كروما دقة كاملة","مفتاح لون بأعلى دقة (تقيل)",()=>openOptTool("chromafull"),"opt"],
+  ["🌐","ترجمة الكابشن تلقائيًا","عربي ↔ إنجليزي",()=>openOptTool("translate"),"opt"],
+  ["🔎","تكبير وتحسين صورة/لقطة ×2","Swin2SR + ضبط إضاءة تلقائي",()=>openOptTool("upscale"),"opt"],
+  ["🧽","إزالة عنصر من صورة/لقطة","ملء تقريبي لمكان العنصر",()=>openOptTool("inpaint"),"opt"]]],
  ["⬇️ تصدير",[
   ["⬇️","تصدير ومشروع","فيديو/صوت/GIF/لقطة/JSON/مساحة",openExportSheet]]]];
 function renderTools(){const grid=$("#toolsGrid");if(!grid)return;
@@ -3309,7 +3322,7 @@ function renderTools(){const grid=$("#toolsGrid");if(!grid)return;
   html+=`<div class="secTitle" style="grid-column:1/-1">${cat}</div>`+
    shown.map(t=>{const idx=TOOL_FLAT.indexOf(t);
     return `<button class="tool" data-tool="${idx}"><b>${t[0]} ${t[1]}</b><span>${t[2]}</span><br>
-    <span class="badge ${t[4]?"exp":""}">${t[4]?"تجريبي — يحتاج نت":"شغال على الجهاز"}</span></button>`}).join("")}
+    <span class="badge ${t[4]?"exp":""}">${t[4]==="opt"?"تنزيل اختياري":t[4]?"تجريبي — يحتاج نت":"شغال على الجهاز"}</span></button>`}).join("")}
  grid.innerHTML=html||'<div class="note">مفيش أداة بالاسم ده — جرّب كلمة تانية.</div>';
  $$("#toolsGrid [data-tool]").forEach(b=>b.onclick=()=>TOOL_FLAT[+b.dataset.tool][3]())}
 const TOOL_FLAT=TOOL_CATS.flatMap(c=>c[1]);
@@ -3409,6 +3422,7 @@ function openBeatSheet(){openBeatMarkSheet()}
 
 /* ---------- مساعد: أوامر الأدوات الجديدة ---------- */
 async function runCommand(raw){const text=(raw||"").trim();if(!text)return;
+ if(typeof optCommand==="function"&&optCommand(text))return;
  const s=normAr(text);const c=selClip();
  const handled=async()=>{addMsg(text,"me")};
  const need=()=>{addMsg(text,"me");
@@ -3576,6 +3590,695 @@ function openHelp(){openSheet(`<h3>SM1 — إيه اللي شغال وإيه ا�
  initDrawing();renderTools();syncUI();
  const helpNote=document.querySelector("#scr-tools .note");
  if(helpNote)helpNote.textContent="الأدوات مصنّفة وفيه بحث فوق. اللي عليها «تجريبي — يحتاج نت» بتنزّل نموذج بعد موافقتك الصريحة. باقي الأدوات شغالة على جهازك من غير نت، والتقريبي مكتوب عليه تقريبي.";
+})();
+
+
+/* ================= أدوات اختيارية — تنزيلها اختياري بس (نسخة 2026-12-20) =================
+   كل أداة هنا اختيارية: مفيش أي تنزيل بيحصل إلا لما المستخدم يدوس بنفسه
+   ويوافق على شاشة فيها الحجم التقريبي وإن النت مطلوب أول مرة.
+   النماذج مجانية ومفتوحة، والمعالجة على الجهاز. الأساسي يفضل خفيف وأوفلاين. */
+const OPT_META={
+ whisper:{icon:"🎙️",name:"تفريغ الكلام تلقائيًا (Whisper)",size:"حوالي 40–75 ميجا أول مرة",
+  desc:"يحوّل كلام المقطع المختار لكابشن عربي بتوقيتات. النموذج الصغير سريع بس دقته في العربي متوسطة — راجع الكابشن بعدها."},
+ bgimg:{icon:"🧍",name:"إزالة الخلفية للصور",size:"حوالي 40–80 ميجا أول مرة",
+  desc:"يقص الشخص/العنصر من صورة (أو لقطة من فيديو) ويعمل نسخة بخلفية شفافة كمقطع جديد."},
+ bgvideo:{icon:"🎬",name:"إزالة خلفية فيديو كامل",size:"حوالي 40–80 ميجا أول مرة",
+  desc:"بيعالج الفيديو إطار-بإطار بمعدل إطارات مخفض ودقة مخفضة، ويركّب الشخص على خلفية تختارها. دي أبطأ أداة هنا — مقطع قصير الأول للتجربة. الناتج مقطع جديد مركّب جاهز (مش فيديو شفاف)."},
+ stab:{icon:"📐",name:"تثبيت الاهتزاز",size:"من غير تنزيل — معالجة تقيلة اختيارية",
+  desc:"بيقيس حركة الكاميرا بمطابقة كتل الصورة بين الإطارات (من غير نموذج ذكاء اصطناعي)، وينعّم الحركة مع قص بسيط من الأطراف. الناتج مقطع جديد مثبّت. حدوده: بيصلح اهتزاز الإيد البسيط، مش الحركة العنيفة ولا تشوه العدسة."},
+ face:{icon:"👤",name:"كشف وتتبع الوش (MediaPipe)",size:"حوالي 8–12 ميجا أول مرة",
+  desc:"يكشف الوش ويتتبعه إطار-بإطار: بلور الوشوش، أو تأطير 9:16 بيتبع الوش، أو زووم مركّز على الوش. الناتج مقطع جديد. ممكن يغلط لو الوش صغير أو متغطي أو الإضاءة ضعيفة."},
+ skin:{icon:"✨",name:"تنعيم بشرة وريتوش",size:"حوالي 8–12 ميجا لو اخترت كشف الوش",
+  desc:"تنعيم لمنطقة الوش بس. بكشف الوش (تنزيل اختياري) بيبقى أدق، أو تقريبي من غير تنزيل على منطقة في النص. ده تنعيم بسيط، مش فلتر تجميل احترافي."},
+ denoise:{icon:"🔇",name:"تنقية صوت بالذكاء الاصطناعي (RNNoise)",size:"أقل من 1 ميجا أول مرة",
+  desc:"يشيل ضوضاء الخلفية من صوت المقطع المختار أو الموسيقى بنموذج RNNoise المفتوح. هتسمع قبل/بعد قبل ما تطبّق. لو النموذج فشل، هعرض بديل تقريبي (بوابة ضوضاء) وأقولك إنه تقريبي."},
+ tts:{icon:"🗣️",name:"تعليق صوتي مولّد قابل للتصدير (Kokoro)",size:"حوالي 90 ميجا أول مرة",
+  desc:"يولّد ملف صوت حقيقي من النص ويضيفه كمسار تعليق عند المؤشر، وبيتصدّر مع الفيديو. ⚠️ الأصوات المتاحة إنجليزي ولغات تانية (إسباني/فرنساوي/هندي/ياباني/صيني…) — مفيش صوت عربي في النموذج ده، ومش هخليه ينطق عربي غلط. للعربي: سجّل تعليقك بالمايك من أداة النطق والتعليق."},
+ ffmpeg:{icon:"⚡",name:"تصدير وتحويل أسرع (ffmpeg.wasm)",size:"حوالي 30 ميجا أول مرة",
+  desc:"محرك ffmpeg جوه المتصفح: تحويل المقطع المختار لـMP4، ضغطه، أو استخراج MP3 حقيقي. بيشتغل بنواة أحادية على GitHub Pages (من غير COOP/COEP) فمش سريع زي الكمبيوتر، بس أسرع من التصدير بالوقت الحقيقي في التحويلات."},
+ reverse:{icon:"⏪",name:"عكس مقطع كامل بالصوت",size:"حوالي 30 ميجا أول مرة (نفس ffmpeg)",
+  desc:"عكس حقيقي للصورة والصوت مع بعض بـffmpeg، بدل العكس التقريبي الصامت اللي في عمليات المقطع. الناتج مقطع جديد معكوس."},
+ chromafull:{icon:"🟩",name:"كروما دقة كاملة",size:"من غير تنزيل — معالجة تقيلة اختيارية",
+  desc:"نفس مفتاح اللون الأخضر بس على دقة المعاينة/التصدير الكاملة بدل الدقة المخفضة. حواف أنضف، بس ممكن يبطّأ المعاينة والتصدير على الموبايل."},
+ translate:{icon:"🌐",name:"ترجمة الكابشن تلقائيًا",size:"حوالي 50–80 ميجا لكل اتجاه أول مرة",
+  desc:"يترجم كابشنز المشروع عربي ↔ إنجليزي بنموذج opus-mt المفتوح، ويضيفها ككابشنز تانية فوق الأصلية (أو يستبدلها لو اخترت). الترجمة آلية — راجعها، خصوصًا اللهجة المصرية."},
+ upscale:{icon:"🔎",name:"تكبير وتحسين صورة/لقطة ×2 (Swin2SR)",size:"حوالي 15–25 ميجا أول مرة",
+  desc:"يكبّر صورة أو لقطة من الفيديو ضعفين بنموذج Swin2SR الخفيف، مع ضبط إضاءة وحدة تلقائي بعده. المدخل بيتصغّر لحد 512px عشان ذاكرة الموبايل، فالنتيجة أنضف لقطة مش سحر."},
+ inpaint:{icon:"🧽",name:"إزالة عنصر من صورة/لقطة",size:"من غير تنزيل — معالجة تقيلة اختيارية",
+  desc:"حدد مستطيل حوالين العنصر (لوجو/حاجة مش عايزها) وهيتملى من اللي حواليه بانتشار تدريجي. شغال كويس على خلفيات بسيطة، وتقريبي على الخلفيات المعقدة. للصور ولقطات الفيديو."}};
+let optCancel={cancelled:false};
+function optReady(id){try{return!!(JSON.parse(localStorage.getItem("sm1-opt-ready")||"{}")[id])}catch(e){return false}}
+function optMarkReady(id){try{const o=JSON.parse(localStorage.getItem("sm1-opt-ready")||"{}");
+ o[id]=Date.now();localStorage.setItem("sm1-opt-ready",JSON.stringify(o))}catch(e){}}
+async function optDeleteCache(id){try{const o=JSON.parse(localStorage.getItem("sm1-opt-ready")||"{}");
+  delete o[id];localStorage.setItem("sm1-opt-ready",JSON.stringify(o))}catch(e){}
+ let n=0;try{if(window.caches){for(const k of await caches.keys()){
+  if(/transformers|imgly|mediapipe|ffmpeg|kokoro|onnx/i.test(k)){await caches.delete(k);n++}}}}catch(e){}
+ toast("اتمسح كاش الأدوات الاختيارية من المتصفح ("+n+" كاش) — التنزيل الجاي هيبقى من الأول")}
+function optProgress(txt,pct){const el=$("#optProg");if(!el)return;
+ el.innerHTML=`<div class="sub">${esc(txt)}</div><div class="bar"><i style="width:${clamp(pct??5,0,100)}%"></i></div>`}
+function optFail(e){optProgress("فشل: "+(e&&e.message||e)+" — اتأكد من النت وجرّب تاني. مفيش حاجة اتغيّرت في مشروعك.",0)}
+function optSheet(id,extraHTML,onConfirm,confirmLabel){
+ const m=OPT_META[id];optCancel={cancelled:false};
+ openSheet(`<h3>${m.icon} ${m.name}</h3>
+ <div class="sub">${m.desc}</div>
+ <div class="note">⬇️ <b>تنزيل اختياري بس:</b> الحجم ${m.size}. النت مطلوب أول مرة بس،
+ وبعدها المتصفح بيحتفظ بالنموذج في الكاش فبيشتغل من غير تنزيل تاني.
+ المعالجة كلها على جهازك، ومفيش أي دفع أو حساب. مفيش حاجة هتنزل قبل ما تدوس موافقة تحت.
+ ${optReady(id)?"<br>✅ النموذج ده اتنزّل قبل كده على الجهاز ده (غالبًا لسه في الكاش).":""}</div>
+ ${extraHTML||""}
+ <div id="optProg"></div>
+ <div class="row"><button class="gold" id="optGo">${confirmLabel||"موافق، نزّل واشتغل"}</button>
+ <button class="ghost" id="optNo">لأ، مش دلوقتي</button></div>
+ <div class="row"><button class="danger" id="optCancel" style="display:none">إلغاء العملية</button>
+ ${optReady(id)?'<button class="ghost" id="optDelCache">🗑️ امسح النموذج من الكاش</button>':""}</div>`);
+ $("#optNo").onclick=()=>closeSheet();
+ const dc=$("#optDelCache");if(dc)dc.onclick=()=>optDeleteCache(id);
+ $("#optCancel").onclick=()=>{optCancel.cancelled=true;optProgress("بيتلغي… استنى لحظة",0)};
+ $("#optGo").onclick=async()=>{$("#optGo").disabled=true;$("#optNo").disabled=true;
+  $("#optCancel").style.display="block";
+  try{await onConfirm()}catch(e){if(optCancel.cancelled)optProgress("اتلغت العملية. مفيش حاجة اتغيّرت في مشروعك.",0);
+   else optFail(e)}
+  const g=$("#optGo");if(g){g.disabled=false;$("#optNo").disabled=false;
+   $("#optCancel").style.display="none"}}}
+function optCheckCancel(){if(optCancel.cancelled)throw new Error("cancelled")}
+async function optImport(url,label){optProgress("بنزّل "+label+"…",8);optCheckCancel();
+ const mod=await import(url);optCheckCancel();return mod}
+let _tfMod=null;
+async function optTransformers(){if(_tfMod)return _tfMod;
+ _tfMod=await optImport("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2","مكتبة التشغيل");
+ return _tfMod}
+function optDlProgress(base,span){return p=>{if(p&&p.status==="progress"&&p.progress)
+ optProgress("بنزّل النموذج: "+(p.file||""),base+p.progress*span)}}
+/* أدوات مساعدة للمعالجة */
+function optSeek(el,t){return new Promise(res=>{if(Math.abs(el.currentTime-t)<.02)return res();
+ const done=()=>{el.removeEventListener("seeked",done);res()};
+ el.addEventListener("seeked",done);try{el.currentTime=t}catch(e){res()}
+ setTimeout(res,2500)})}
+async function optCloneVideo(c){const el=document.createElement("video");
+ el.src=blobURL(c.id);el.muted=true;el.playsInline=true;el.preload="auto";
+ await new Promise((res,rej)=>{el.onloadedmetadata=res;el.onerror=()=>rej(new Error("معرفتش أقرا المقطع"));
+  setTimeout(res,6000)});return el}
+async function optFrameCanvas(c,t,maxW){let src,w,h;
+ if(c.kind==="image"){src=await createImageBitmap(blobPool.get(c.id));
+  w=src.width||c.w;h=src.height||c.h}
+ else{src=await optCloneVideo(c);await optSeek(src,t??c.trimStart);
+  w=src.videoWidth||c.w;h=src.videoHeight||c.h}
+ const s=Math.min(1,(maxW||1280)/Math.max(w,h));
+ const cnv=document.createElement("canvas");
+ cnv.width=Math.max(2,Math.round(w*s));cnv.height=Math.max(2,Math.round(h*s));
+ cnv.getContext("2d").drawImage(src,0,0,cnv.width,cnv.height);return cnv}
+function optCanvasBlob(cnv,type){return new Promise(r=>cnv.toBlob(r,type||"image/png"))}
+async function optAddClip(blob,name){closeSheet();
+ await addFiles([new File([blob],name,{type:blob.type||"video/webm"})])}
+async function optAudioSlice(c){try{const buf=await decodeClipAudio(c);
+ const sr=buf.sampleRate,a=Math.floor(c.trimStart*sr),b=Math.min(buf.length,Math.floor(c.trimEnd*sr));
+ const off=new OfflineAudioContext(Math.min(2,buf.numberOfChannels),Math.max(1,b-a),sr);
+ const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);
+ src.start(0,c.trimStart,c.trimEnd-c.trimStart);return await off.startRendering()}
+ catch(e){return null}}
+/* تسجيل كانفس خطوة-بخطوة (للمعالجات إطار-بإطار) */
+async function optRecordSteps(o){/* {w,h,frames,holdMs,draw(i,ctx),audioBuf,onProg} */
+ const cnv=document.createElement("canvas");cnv.width=o.w;cnv.height=o.h;
+ const x=cnv.getContext("2d");
+ const stream=cnv.captureStream(30);let ac=null,src=null;
+ if(o.audioBuf){ac=new(window.AudioContext||window.webkitAudioContext)();
+  const dest=ac.createMediaStreamDestination();
+  src=ac.createBufferSource();src.buffer=o.audioBuf;src.connect(dest);
+  dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+ const mime=pickMime();const rec=new MediaRecorder(stream,
+  mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+ const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const stopped=new Promise(r=>rec.onstop=r);
+ rec.start(200);if(src)src.start();
+ for(let i=0;i<o.frames;i++){optCheckCancel();
+  await o.draw(i,x,cnv);
+  if(o.onProg)o.onProg(i,o.frames);
+  await new Promise(r=>setTimeout(r,o.holdMs))}
+ rec.stop();await stopped;if(ac)try{await ac.close()}catch(e){}
+ return new Blob(chunks,{type:(mime||"video/webm").split(";")[0]})}
+/* تسجيل كانفس بالتشغيل الحي (تثبيت/تنقية) */
+async function optRecordLive(o){/* {w,h,dur,draw(t,ctx),audioBuf,onProg} */
+ const cnv=document.createElement("canvas");cnv.width=o.w;cnv.height=o.h;
+ const x=cnv.getContext("2d");
+ const stream=cnv.captureStream(30);let ac=null,src=null;
+ if(o.audioBuf){ac=new(window.AudioContext||window.webkitAudioContext)();
+  const dest=ac.createMediaStreamDestination();
+  src=ac.createBufferSource();src.buffer=o.audioBuf;src.connect(dest);
+  dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+ const mime=pickMime();const rec=new MediaRecorder(stream,
+  mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+ const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const stopped=new Promise(r=>rec.onstop=r);
+ rec.start(200);if(src)src.start();
+ const t0=performance.now();
+ await new Promise((res,rej)=>{const step=()=>{if(optCancel.cancelled)return rej(new Error("cancelled"));
+   const t=(performance.now()-t0)/1000;
+   if(t>=o.dur)return res();
+   o.draw(t,x,cnv);if(o.onProg)o.onProg(t,o.dur);
+   requestAnimationFrame(step)};step()});
+ rec.stop();await stopped;if(ac)try{await ac.close()}catch(e){}
+ return new Blob(chunks,{type:(mime||"video/webm").split(";")[0]})}
+function optNeedVideo(){const c=needClip();if(!c)return null;
+ if(c.kind==="audio"){toast("الأداة دي محتاجة مقطع فيديو أو صورة");return null}return c}
+
+/* ---------- 1+2) تفريغ الكلام / إزالة خلفية صورة (الموجودين، في القسم الاختياري) ---------- */
+function openOptWhisper(){const c=needClip();if(!c)return;
+ if(c.kind==="image"){toast("الصورة مفيهاش كلام أفرّغه");return}
+ optSheet("whisper","",async()=>{optMarkReady("whisper");openTranscribeSheet()},
+  "كمّل لشاشة الموافقة والتنزيل")}
+let _bgMod=null;
+async function optBgRemove(input,onProg){
+ if(!_bgMod)_bgMod=await optImport(
+  "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm","مكتبة إزالة الخلفية");
+ const removeBackground=_bgMod.removeBackground||_bgMod.default;
+ return await removeBackground(input,{progress:(key,cur,tot)=>{
+  if(tot&&onProg)onProg(key,cur/tot)}})}
+function openOptBgImg(){const c=optNeedVideo();if(!c)return;
+ optSheet("bgimg","",async()=>{
+  let input;
+  if(c.kind==="image")input=blobPool.get(c.id);
+  else{optProgress("باخد لقطة من الفيديو…",25);
+   input=await optCanvasBlob(await optFrameCanvas(c,undefined,1280))}
+  optProgress("بشيل الخلفية على جهازك…",40);
+  const out=await optBgRemove(input,(k,p)=>optProgress("بنزّل/بجهّز: "+k,40+p*50));
+  optMarkReady("bgimg");await optAddClip(out,"من-غير-خلفية.png");
+  botSay("خلصت 🧍 الصورة الشفافة اتضافت كمقطع جديد.")})}
+/* ---------- 3) إزالة خلفية فيديو كامل ---------- */
+function openOptBgVideo(){const c=needClip();if(!c)return;
+ if(c.kind!=="video"){toast("الأداة دي للفيديو — للصورة استخدم «إزالة الخلفية للصور»");return}
+ optSheet("bgvideo",
+  selRow("optBgColor","الخلفية الجديدة",[["#0d1226","كحلي غامق"],["#00b140","أخضر (كروما)"],
+   ["#ffffff","أبيض"],["#000000","أسود"],["checker","مربعات شفافية (شكل بس)"]],"#0d1226")+
+  selRow("optBgFps","الإطارات في الثانية (أقل = أسرع)",[["5","5 fps"],["8","8 fps"],["12","12 fps"]],"5")+
+  selRow("optBgW","العرض",[["480","480px (أسرع)"],["720","720px"]],"480"),
+  async()=>{const bg=$("#optBgColor").value,fps=+$("#optBgFps").value,W=+$("#optBgW").value;
+   const dur=c.trimEnd-c.trimStart,frames=Math.max(1,Math.round(dur*fps));
+   const el=await optCloneVideo(c);
+   const H=Math.round(W*(el.videoHeight||720)/(el.videoWidth||1280)/2)*2;
+   const audioBuf=await optAudioSlice(c);
+   const frameCnv=document.createElement("canvas");frameCnv.width=W;frameCnv.height=H;
+   const fx=frameCnv.getContext("2d");
+   const blob=await optRecordSteps({w:W,h:H,frames,holdMs:1000/fps,audioBuf,
+    onProg:(i,n)=>optProgress("بشيل خلفية إطار "+(i+1)+" من "+n+" — دي عملية بطيئة، سيب الشاشة مفتوحة",
+     10+85*i/n),
+    draw:async(i,x)=>{await optSeek(el,c.trimStart+i/fps);
+     fx.drawImage(el,0,0,W,H);
+     const inp=await optCanvasBlob(frameCnv);
+     const out=await optBgRemove(inp);
+     const bmp=await createImageBitmap(out);
+     if(bg==="checker"){x.fillStyle="#888";x.fillRect(0,0,W,H);x.fillStyle="#bbb";
+      const s=24;for(let yy=0;yy<H/s;yy++)for(let xx=0;xx<W/s;xx++)
+       if((xx+yy)%2)x.fillRect(xx*s,yy*s,s,s)}
+     else{x.fillStyle=bg;x.fillRect(0,0,W,H)}
+     x.drawImage(bmp,0,0,W,H)}});
+   optMarkReady("bgvideo");
+   await optAddClip(blob,"فيديو-من-غير-خلفية."+(blob.type.includes("mp4")?"mp4":"webm"));
+   botSay("خلصت 🎬 الفيديو من غير خلفية اتضاف كمقطع جديد على خلفية مركّبة.")})}
+/* ---------- 4) تثبيت الاهتزاز (مطابقة كتل + تنعيم) ---------- */
+function optGray(cnv){const x=cnv.getContext("2d");
+ const d=x.getImageData(0,0,cnv.width,cnv.height).data;
+ const g=new Float32Array(cnv.width*cnv.height);
+ for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=.299*d[i]+.587*d[i+1]+.114*d[i+2];return g}
+function optBlockShift(a,b,w,h){let best={dx:0,dy:0,err:1e18};
+ const bx=Math.floor(w*.3),by=Math.floor(h*.3),bw=Math.floor(w*.4),bh=Math.floor(h*.4);
+ for(let dy=-12;dy<=12;dy+=2)for(let dx=-12;dx<=12;dx+=2){
+  let err=0,n=0;
+  for(let y=by;y<by+bh;y+=3)for(let xx=bx;xx<bx+bw;xx+=3){
+   const x2=xx+dx,y2=y+dy;if(x2<0||y2<0||x2>=w||y2>=h)continue;
+   err+=Math.abs(a[y*w+xx]-b[y2*w+x2]);n++}
+  if(n&&err/n<best.err)best={dx,dy,err:err/n}}
+ return best}
+function openOptStab(){const c=needClip();if(!c)return;
+ if(c.kind!=="video"){toast("التثبيت للفيديو بس");return}
+ optSheet("stab",slider("optStabAmt","قوة التنعيم",10,90,5,60,"%"),
+  async()=>{const amt=+$("#optStabAmt").value/100;
+   const el=await optCloneVideo(c);
+   const dur=c.trimEnd-c.trimStart,step=.2;
+   const sw=160,sh=Math.max(2,Math.round(160*(el.videoHeight||720)/(el.videoWidth||1280)));
+   const sc=document.createElement("canvas");sc.width=sw;sc.height=sh;
+   const sx=sc.getContext("2d");const pts=[];let prev=null,cx=0,cy=0;
+   const n=Math.max(2,Math.floor(dur/step));
+   for(let i=0;i<=n;i++){optCheckCancel();
+    await optSeek(el,c.trimStart+Math.min(dur,i*step));
+    sx.drawImage(el,0,0,sw,sh);const g=optGray(sc);
+    if(prev){const s=optBlockShift(prev,g,sw,sh);cx+=s.dx;cy+=s.dy}
+    pts.push({t:i*step,x:cx,y:cy});prev=g;
+    optProgress("بقيس حركة الكاميرا… "+Math.round(i/n*40)+"%",5+i/n*40)}
+   const win=Math.max(2,Math.round(amt*14));
+   const smooth=pts.map((p,i)=>{let ax=0,ay=0,cnt=0;
+    for(let j=Math.max(0,i-win);j<=Math.min(pts.length-1,i+win);j++){
+     ax+=pts[j].x;ay+=pts[j].y;cnt++}
+    return{t:p.t,dx:(ax/cnt-p.x),dy:(ay/cnt-p.y)}});
+   const offAt=t=>{let a=smooth[0],b=smooth[smooth.length-1];
+    for(let i=0;i<smooth.length-1;i++)if(t>=smooth[i].t&&t<=smooth[i+1].t){a=smooth[i];b=smooth[i+1];break}
+    const p=b.t>a.t?clamp((t-a.t)/(b.t-a.t),0,1):0;
+    return{dx:a.dx+(b.dx-a.dx)*p,dy:a.dy+(b.dy-a.dy)*p}};
+   const W=Math.min(720,el.videoWidth||720);
+   const H=Math.round(W*(el.videoHeight||720)/(el.videoWidth||1280)/2)*2;
+   const audioBuf=await optAudioSlice(c);
+   el.muted=true;await optSeek(el,c.trimStart);
+   const blob=await optRecordLive({w:W,h:H,dur,audioBuf,
+    onProg:(t,d)=>optProgress("بصدّر النسخة المثبّتة… "+fmt(t)+" / "+fmt(d),45+50*t/d),
+    draw:(t,x)=>{if(el.paused)el.play().catch(()=>{});
+     const o=offAt(t),zoom=1.12;
+     x.fillStyle="#000";x.fillRect(0,0,W,H);
+     x.save();x.translate(W/2+o.dx*(W/sw),H/2+o.dy*(H/sh));x.scale(zoom,zoom);
+     x.drawImage(el,-W/2,-H/2,W,H);x.restore()}});
+   el.pause();
+   await optAddClip(blob,"مثبّت."+(blob.type.includes("mp4")?"mp4":"webm"));
+   botSay("خلصت 📐 النسخة المثبّتة اتضافت كمقطع جديد (قص بسيط من الأطراف عشان الحركة).")},
+  "موافق، ثبّت الاهتزاز")}
+/* ---------- 5+6) كشف الوش / تنعيم البشرة ---------- */
+let _faceDet=null;
+async function optFaceDetector(){
+ if(_faceDet)return _faceDet;
+ optProgress("بنزّل مكتبة MediaPipe…",10);
+ const vision=await optImport("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm",
+  "مكتبة كشف الوش");
+ optProgress("بنزّل نموذج كشف الوش…",35);
+ const fileset=await vision.FilesetResolver.forVisionTasks(
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ _faceDet=await vision.FaceDetector.createFromOptions(fileset,{
+  baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite",
+   delegate:"CPU"},runningMode:"IMAGE",minDetectionConfidence:.4});
+ optMarkReady("face");return _faceDet}
+async function optFaceBoxes(c,fps){const det=await optFaceDetector();
+ const el=await optCloneVideo(c);const dur=c.trimEnd-c.trimStart;
+ const frames=Math.max(1,Math.round(dur*fps));const boxes=[];
+ const cnv=document.createElement("canvas");
+ cnv.width=el.videoWidth||720;cnv.height=el.videoHeight||1280;
+ const x=cnv.getContext("2d");
+ for(let i=0;i<frames;i++){optCheckCancel();
+  await optSeek(el,c.trimStart+i/fps);x.drawImage(el,0,0,cnv.width,cnv.height);
+  let box=null;try{const r=det.detect(cnv);
+   if(r.detections&&r.detections.length){
+    const b=r.detections[0].boundingBox;
+    box={x:b.originX/cnv.width,y:b.originY/cnv.height,
+     w:b.width/cnv.width,h:b.height/cnv.height}}}catch(e){}
+  boxes.push(box||boxes[boxes.length-1]||{x:.35,y:.25,w:.3,h:.3});
+  optProgress("بكشف الوش إطار "+(i+1)+" من "+frames,45+30*i/frames)}
+ /* تنعيم المسار */
+ for(let pass=0;pass<2;pass++)for(let i=1;i<boxes.length-1;i++)
+  for(const k of["x","y","w","h"])
+   boxes[i][k]=(boxes[i-1][k]+boxes[i][k]*2+boxes[i+1][k])/4;
+ return{el,boxes,frames,dur}}
+function openOptFace(){const c=needClip();if(!c)return;
+ if(c.kind!=="video"){toast("تتبع الوش للفيديو — الصورة استخدم تنعيم البشرة");return}
+ optSheet("face",
+  selRow("optFaceMode","عايز تعمل إيه بالوش؟",
+   [["blur","بلور الوشوش (خصوصية)"],["reframe","تأطير 9:16 بيتبع الوش"],
+    ["zoom","زووم مركّز على الوش"]],"blur"),
+  async()=>{const mode=$("#optFaceMode").value,fps=10;
+   const{el,boxes,frames,dur}=await optFaceBoxes(c,fps);
+   const srcW=el.videoWidth||720,srcH=el.videoHeight||1280;
+   let W=Math.min(720,srcW),H=Math.round(W*srcH/srcW/2)*2;
+   if(mode==="reframe"){W=720;H=1280}
+   const audioBuf=await optAudioSlice(c);
+   const blob=await optRecordSteps({w:W,h:H,frames,holdMs:1000/fps,audioBuf,
+    onProg:(i,n)=>optProgress("بجهّز الناتج إطار "+(i+1)+" من "+n,75+22*i/n),
+    draw:async(i,x)=>{await optSeek(el,c.trimStart+i/fps);
+     const b=boxes[i],cx=(b.x+b.w/2),cy=(b.y+b.h/2);
+     if(mode==="blur"){x.drawImage(el,0,0,W,H);
+      x.save();x.beginPath();
+      x.ellipse(cx*W,cy*H,b.w*W*.75,b.h*H*.85,0,0,6.29);x.clip();
+      x.filter="blur(18px)";x.drawImage(el,-12,-12,W+24,H+24);x.filter="none";
+      x.restore()}
+     else{const cropH=srcH,cropW=mode==="reframe"?srcH*9/16:srcW*.55;
+      const ch=mode==="reframe"?cropH:srcH*.55;
+      let sx0=clamp(cx*srcW-cropW/2,0,Math.max(0,srcW-cropW));
+      let sy0=clamp(cy*srcH-ch/2,0,Math.max(0,srcH-ch));
+      x.drawImage(el,sx0,sy0,cropW,ch,0,0,W,H)}}});
+   await optAddClip(blob,"وش."+(blob.type.includes("mp4")?"mp4":"webm"));
+   botSay("خلصت 👤 الناتج اتضاف كمقطع جديد.")})}
+function openOptSkin(){const c=optNeedVideo();if(!c)return;
+ optSheet("skin",
+  selRow("optSkinMode","طريقة التنعيم",
+   [["face","بكشف وش (تنزيل اختياري، أدق)"],["approx","تقريبي من غير تنزيل (منطقة في النص)"]],"face")+
+  slider("optSkinAmt","قوة التنعيم",10,90,5,45,"%"),
+  async()=>{const mode=$("#optSkinMode").value,amt=+$("#optSkinAmt").value/100;
+   const smoothRegion=(x,src,W,H,b)=>{x.save();x.beginPath();
+    x.ellipse((b.x+b.w/2)*W,(b.y+b.h/2)*H,b.w*W*.62,b.h*H*.72,0,0,6.29);x.clip();
+    x.globalAlpha=amt;x.filter="blur("+Math.max(2,Math.round(W*.008))+"px) brightness(103%)";
+    x.drawImage(src,0,0,W,H);x.filter="none";x.restore()};
+   if(c.kind==="image"){const cnv=await optFrameCanvas(c,undefined,1280);
+    const x=cnv.getContext("2d");let box={x:.3,y:.18,w:.4,h:.45};
+    if(mode==="face"){const det=await optFaceDetector();
+     try{const r=det.detect(cnv);if(r.detections&&r.detections.length){
+      const b=r.detections[0].boundingBox;
+      box={x:b.originX/cnv.width,y:b.originY/cnv.height,
+       w:b.width/cnv.width,h:b.height/cnv.height}}}catch(e){}}
+    const copy=document.createElement("canvas");copy.width=cnv.width;copy.height=cnv.height;
+    copy.getContext("2d").drawImage(cnv,0,0);
+    smoothRegion(x,copy,cnv.width,cnv.height,box);
+    await optAddClip(await optCanvasBlob(cnv),"بشرة-ناعمة.png");
+    botSay("خلصت ✨ الصورة المنعّمة اتضافت كمقطع جديد.");return}
+   const fps=10;let el,boxes,frames,dur;
+   if(mode==="face"){({el,boxes,frames,dur}=await optFaceBoxes(c,fps))}
+   else{el=await optCloneVideo(c);dur=c.trimEnd-c.trimStart;
+    frames=Math.max(1,Math.round(dur*fps));
+    boxes=Array(frames).fill({x:.3,y:.18,w:.4,h:.45})}
+   const W=Math.min(720,el.videoWidth||720);
+   const H=Math.round(W*(el.videoHeight||720)/(el.videoWidth||1280)/2)*2;
+   const audioBuf=await optAudioSlice(c);
+   const tmp=document.createElement("canvas");tmp.width=W;tmp.height=H;
+   const tx=tmp.getContext("2d");
+   const blob=await optRecordSteps({w:W,h:H,frames,holdMs:1000/fps,audioBuf,
+    onProg:(i,n)=>optProgress("بنعّم إطار "+(i+1)+" من "+n,70+27*i/n),
+    draw:async(i,x)=>{await optSeek(el,c.trimStart+i/fps);
+     tx.drawImage(el,0,0,W,H);x.drawImage(tmp,0,0);
+     smoothRegion(x,tmp,W,H,boxes[i])}});
+   await optAddClip(blob,"بشرة-ناعمة."+(blob.type.includes("mp4")?"mp4":"webm"));
+   botSay("خلصت ✨ النسخة المنعّمة اتضافت كمقطع جديد.")})}
+/* ---------- 7) تنقية صوت RNNoise ---------- */
+async function optDenoiseBuffer(buf){
+ const sr=48000,dur=buf.duration;
+ const off=new OfflineAudioContext(1,Math.ceil(dur*sr),sr);
+ const src=off.createBufferSource();src.buffer=buf;
+ let used="RNNoise";
+ try{
+  const lib=await optImport("https://cdn.jsdelivr.net/npm/@sapphi-red/web-noise-suppressor@0.4.2/dist/index.js",
+   "مكتبة RNNoise");
+  await off.audioWorklet.addModule(
+   "https://cdn.jsdelivr.net/npm/@sapphi-red/web-noise-suppressor@0.4.2/dist/rnnoise/workletProcessor.js");
+  const wasm=await lib.loadRnnoise({
+   url:"https://cdn.jsdelivr.net/npm/@sapphi-red/web-noise-suppressor@0.4.2/dist/rnnoise.wasm",
+   simdUrl:"https://cdn.jsdelivr.net/npm/@sapphi-red/web-noise-suppressor@0.4.2/dist/rnnoise_simd.wasm"});
+  const node=new lib.RnnoiseWorkletNode(off,{maxChannels:1,wasmBinary:wasm});
+  src.connect(node);node.connect(off.destination);
+ }catch(e){used="بوابة ضوضاء تقريبية (RNNoise فشل: "+e.message+")";
+  const hp=off.createBiquadFilter();hp.type="highpass";hp.frequency.value=120;
+  const comp=off.createDynamicsCompressor();comp.threshold.value=-42;comp.ratio.value=8;
+  src.connect(hp);hp.connect(comp);comp.connect(off.destination)}
+ src.start();
+ const out=await off.startRendering();
+ return{buf:out,used}}
+function openOptDenoise(){const c=selClip();
+ optSheet("denoise",
+  selRow("optDenSrc","تنقية إيه؟",
+   [["clip","صوت المقطع المختار"],["music","الموسيقى الخلفية"]],
+   P.music&&(!c||c.kind==="image")?"music":"clip")+
+  '<div class="row"><button id="optDenBefore">▶ اسمع قبل</button>'+
+  '<button id="optDenAfter" disabled>▶ اسمع بعد</button></div>'+
+  '<div class="row"><button id="optDenApply" class="gold" disabled>طبّق التنقية</button></div>',
+  async()=>{const target=$("#optDenSrc").value;
+   let buf;
+   if(target==="music"){if(!P.music)throw new Error("مفيش موسيقى أصلاً");
+    ensureAudio();buf=await AC.decodeAudioData(
+     (await blobPool.get("music").arrayBuffer()).slice(0))}
+   else{if(!c||c.kind==="image")throw new Error("اختار مقطع فيه صوت الأول");
+    buf=await decodeClipAudio(c)}
+   optProgress("بنقّي الصوت…",30);
+   const{buf:clean,used}=await optDenoiseBuffer(buf);
+   optMarkReady("denoise");
+   optProgress("خلصت التنقية بـ"+used+" — اسمع قبل/بعد وبعدين طبّق.",100);
+   const playBuf=b=>{ensureAudio();const s=AC.createBufferSource();s.buffer=b;
+    s.connect(master);s.start()};
+   $("#optDenBefore").onclick=()=>playBuf(buf);
+   const after=$("#optDenAfter");after.disabled=false;
+   after.onclick=()=>playBuf(clean);
+   const apply=$("#optDenApply");apply.disabled=false;
+   apply.onclick=async()=>{apply.disabled=true;optCancel={cancelled:false};
+    try{
+     if(target==="music"){pushUndo();blobPool.set("music",wavBlob(clean));
+      urlCache.delete("music");if(musicEl)musicEl.pause();
+      musicEl=null;musicNodes=null;musicGain=null;
+      P.music.name+=" (منقّاة)";changed();closeSheet();
+      botSay("طبّقت تنقية الصوت على الموسيقى 🔇")}
+     else{optProgress("بجهّز نسخة الفيديو بالصوت المنقّى (وقت حقيقي)…",10);
+      const el=await optCloneVideo(c);
+      const W=Math.min(720,el.videoWidth||720);
+      const H=Math.round(W*(el.videoHeight||720)/(el.videoWidth||1280)/2)*2;
+      const dur=c.trimEnd-c.trimStart;
+      const slice=await(async()=>{const off=new OfflineAudioContext(1,
+        Math.ceil(dur*clean.sampleRate),clean.sampleRate);
+       const s=off.createBufferSource();s.buffer=clean;s.connect(off.destination);
+       s.start(0,c.trimStart,dur);return await off.startRendering()})();
+      el.muted=true;await optSeek(el,c.trimStart);
+      const blob=await optRecordLive({w:W,h:H,dur,audioBuf:slice,
+       onProg:(t,d)=>optProgress("بصدّر النسخة المنقّاة… "+fmt(t)+" / "+fmt(d),10+85*t/d),
+       draw:(t,x)=>{if(el.paused)el.play().catch(()=>{});
+        x.drawImage(el,0,0,W,H)}});
+      el.pause();
+      await optAddClip(blob,"صوت-منقّى."+(blob.type.includes("mp4")?"mp4":"webm"));
+      botSay("طبّقت التنقية 🔇 النسخة بالصوت المنقّى اتضافت كمقطع جديد.")}}
+    catch(e){optFail(e)}}})}
+/* ---------- 8) تعليق صوتي مولّد Kokoro ---------- */
+function openOptTts(){
+ optSheet("tts",
+  '<label>النص (إنجليزي أو لغة من المدعومة — مش عربي)</label>'+
+  '<textarea id="optTtsText" rows="3" placeholder="Welcome to Sesame Kitchen! Today we make creamy bechamel pasta."></textarea>'+
+  selRow("optTtsVoice","الصوت",
+   [["af_heart","أمريكي ست — Heart"],["am_michael","أمريكي راجل — Michael"],
+    ["bf_emma","بريطاني ست — Emma"],["bm_george","بريطاني راجل — George"]],"af_heart"),
+  async()=>{const text=$("#optTtsText").value.trim();
+   if(!text)throw new Error("اكتب النص الأول");
+   if(/[\u0600-\u06FF]/.test(text))
+    throw new Error("النص فيه عربي، والنموذج ده مفيهوش صوت عربي — مش هخليه ينطقه غلط. اكتب إنجليزي، أو سجّل العربي بصوتك من أداة النطق والتعليق.");
+   const mod=await optImport("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm","مكتبة Kokoro");
+   optProgress("بنزّل نموذج الصوت (حوالي 90 ميجا أول مرة)…",20);
+   const tts=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",
+    {dtype:"q8",device:"wasm",
+     progress_callback:p=>{if(p&&p.status==="progress"&&p.progress)
+      optProgress("بنزّل النموذج: "+(p.file||""),20+p.progress*.55)}});
+   optCheckCancel();optProgress("بجهّز الصوت…",82);
+   const audio=await tts.generate(text,{voice:$("#optTtsVoice").value});
+   let blob;
+   if(audio.toBlob)blob=await audio.toBlob();
+   else if(audio.toWav)blob=new Blob([audio.toWav()],{type:"audio/wav"});
+   else{ensureAudio();const b=AC.createBuffer(1,audio.audio.length,audio.sampling_rate);
+    b.copyToChannel(audio.audio,0);blob=wavBlob(b)}
+   optMarkReady("tts");
+   pushUndo();const id=uid();blobPool.set("sfx:"+id,blob);
+   const meta=await probe(blob,"audio");
+   P.sfx.push({id,kind:"tts",name:"🗣️ تعليق مولّد",at:playT,dur:meta.dur||3});
+   changed();closeSheet();
+   botSay("اتولّد التعليق الصوتي واتضاف عند المؤشر 🗣️ هيتسمع في المعاينة ويتصدّر مع الفيديو.")})}
+/* ---------- 9+10) ffmpeg.wasm ---------- */
+let _ffmpeg=null;
+async function optFfmpeg(){
+ if(_ffmpeg)return _ffmpeg;
+ const ff=await optImport("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js",
+  "مكتبة ffmpeg");
+ const util=await optImport("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js",
+  "أدوات ffmpeg");
+ const ffmpeg=new ff.FFmpeg();
+ ffmpeg.on("progress",({progress})=>{
+  optProgress("ffmpeg شغال… "+Math.round(clamp(progress,0,1)*100)+"%",
+   30+clamp(progress,0,1)*65)});
+ optProgress("بنزّل محرك ffmpeg (حوالي 30 ميجا أول مرة)…",15);
+ const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+ await ffmpeg.load({
+  coreURL:await util.toBlobURL(base+"/ffmpeg-core.js","text/javascript"),
+  wasmURL:await util.toBlobURL(base+"/ffmpeg-core.wasm","application/wasm")});
+ _ffmpeg={ffmpeg,util};optMarkReady("ffmpeg");return _ffmpeg}
+async function optFfmpegRun(c,args,outName,outType){
+ const{ffmpeg,util}=await optFfmpeg();optCheckCancel();
+ const blob=blobPool.get(c.id);if(!blob)throw new Error("ملف المقطع مش موجود");
+ const ext=(c.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
+ await ffmpeg.writeFile("in."+ext,await util.fetchFile(blob));
+ const code=await ffmpeg.exec(["-i","in."+ext,...args,"out."+outName.split(".").pop()]);
+ if(code!==0)throw new Error("ffmpeg رجّع خطأ ("+code+") — يمكن صيغة الملف مش مدعومة هنا");
+ const data=await ffmpeg.readFile("out."+outName.split(".").pop());
+ try{await ffmpeg.deleteFile("in."+ext);await ffmpeg.deleteFile("out."+outName.split(".").pop())}catch(e){}
+ return new Blob([data.buffer||data],{type:outType})}
+function openOptFfmpeg(){const c=needClip();if(!c)return;
+ optSheet("ffmpeg",
+  selRow("optFfOp","العملية",
+   [["mp4","حوّل المقطع المختار لـMP4"],["compress","اضغط المقطع (جودة أقل وحجم أصغر)"],
+    ["mp3","استخرج MP3 حقيقي من المقطع"]],"mp4"),
+  async()=>{const op=$("#optFfOp").value;
+   if(op==="mp3"){if(c.kind==="image")throw new Error("الصورة مفيهاش صوت");
+    const out=await optFfmpegRun(c,["-vn","-codec:a","libmp3lame","-q:a","3"],
+     "audio.mp3","audio/mpeg");
+    downloadBlob(out,"sm1-audio.mp3");closeSheet();
+    botSay("استخرجت MP3 ونزّلته ⬇️");return}
+   const args=op==="compress"
+    ?["-vf","scale='min(720,iw)':-2","-c:v","libx264","-crf","28","-preset","veryfast","-c:a","aac"]
+    :["-c:v","libx264","-preset","veryfast","-c:a","aac"];
+   const out=await optFfmpegRun(c,args,"out.mp4","video/mp4");
+   await optAddClip(out,(op==="compress"?"مضغوط":"محول")+".mp4");
+   botSay("خلص ffmpeg ⚡ الناتج اتضاف كمقطع جديد.")})}
+function openOptReverse(){const c=needClip();if(!c)return;
+ if(c.kind!=="video"){toast("العكس الكامل للفيديو بس");return}
+ optSheet("reverse","",async()=>{
+  const out=await optFfmpegRun(c,
+   ["-vf","reverse","-af","areverse","-c:v","libx264","-preset","veryfast","-c:a","aac"],
+   "reversed.mp4","video/mp4");
+  optMarkReady("reverse");
+  await optAddClip(out,"معكوس-كامل.mp4");
+  botSay("خلصت ⏪ المقطع المعكوس بالصوت اتضاف كمقطع جديد.")})}
+/* ---------- 11) كروما دقة كاملة ---------- */
+function openOptChromaFull(){const c=needClip();if(!c)return;defClipFx(c);
+ optSheet("chromafull",
+  slider("optChromaTol","حساسية الأخضر",5,120,1,c.chroma.tol||40,"")+
+  '<div class="row"><button id="optChromaOn" class="'+(c.chroma.on?"gold":"")+'">'+
+  (c.chroma.on?"✅ الكروما شغالة":"⬜ شغّل الكروما")+'</button></div>',
+  async()=>{pushUndo();c.chroma.on=true;c.chroma.full=true;
+   c.chroma.tol=+$("#optChromaTol").value;changed();closeSheet();showScr("home");
+   botSay("فعّلت الكروما بدقة كاملة 🟩 لو المعاينة بطّأت، ارجع للكروما العادية من الأدوات.")},
+  "موافق، فعّل الدقة الكاملة");
+ const b=$("#optChromaOn");if(b)b.onclick=()=>{c.chroma.on=!c.chroma.on;changed();
+  b.textContent=c.chroma.on?"✅ الكروما شغالة":"⬜ شغّل الكروما";
+  b.className=c.chroma.on?"gold":""}}
+/* ---------- 12) ترجمة الكابشن ---------- */
+function openOptTranslate(){
+ if(!P.captions.length){toast("مفيش كابشن أترجمه — ضيف كابشن أو فرّغ الكلام الأول");return}
+ optSheet("translate",
+  selRow("optTrDir","الاتجاه",
+   [["ar-en","عربي ← إنجليزي"],["en-ar","إنجليزي ← عربي"]],"ar-en")+
+  selRow("optTrMode","النتيجة",
+   [["add","ضيف الترجمة فوق الأصلية"],["replace","استبدل الأصلية بالترجمة"]],"add"),
+  async()=>{const dir=$("#optTrDir").value,mode=$("#optTrMode").value;
+   const mod=await optTransformers();
+   optProgress("بنزّل نموذج الترجمة…",20);
+   const pipe=await mod.pipeline("translation","Xenova/opus-mt-"+dir,
+    {progress_callback:optDlProgress(20,.5)});
+   optMarkReady("translate");
+   const src=[...P.captions];pushUndo();let n=0;
+   for(let i=0;i<src.length;i++){optCheckCancel();
+    optProgress("بترجم كابشن "+(i+1)+" من "+src.length,75+22*i/src.length);
+    const out=await pipe(src[i].text);
+    const txt=(Array.isArray(out)?out[0].translation_text:out.translation_text||"").trim();
+    if(!txt)continue;
+    if(mode==="replace")src[i].text=txt;
+    else P.captions.push({id:uid(),text:txt,from:src[i].from,to:src[i].to,
+     pos:.68,size:.05,color:"#ffd94d",anim:"ظهور",style:"boxed"});
+    n++}
+   changed();closeSheet();
+   botSay("ترجمت "+n+" كابشن 🌐 راجع الترجمة، وصدّر SRT من أداة الكابشن لو عايز ملف.")})}
+/* ---------- 13) تكبير وتحسين ×2 ---------- */
+function openOptUpscale(){const c=optNeedVideo();if(!c)return;
+ optSheet("upscale","",async()=>{
+  const cnv=await optFrameCanvas(c,undefined,512);
+  const mod=await optImport("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/+esm",
+   "مكتبة التشغيل");
+  optProgress("بنزّل نموذج التكبير…",20);
+  const up=await mod.pipeline("image-to-image","Xenova/swin2SR-lightweight-x2-64",
+   {dtype:"fp32",progress_callback:optDlProgress(20,.45)});
+  optCheckCancel();optProgress("بكبّر وبحسّن… دي ممكن تاخد وقت",70);
+  const inputBlob=await optCanvasBlob(cnv);
+  const out=await up(URL.createObjectURL(inputBlob));
+  const raw=Array.isArray(out)?out[0]:out;
+  const oc=document.createElement("canvas");oc.width=raw.width;oc.height=raw.height;
+  const ox=oc.getContext("2d");const img=ox.createImageData(raw.width,raw.height);
+  const ch=raw.channels||3;
+  for(let i=0,j=0;i<raw.data.length;i+=ch,j+=4){
+   img.data[j]=raw.data[i];img.data[j+1]=raw.data[i+1];img.data[j+2]=raw.data[i+2];
+   img.data[j+3]=ch>3?raw.data[i+3]:255}
+  ox.putImageData(img,0,0);
+  /* ضبط إضاءة وحدة تلقائي خفيف */
+  const tmp=document.createElement("canvas");tmp.width=oc.width;tmp.height=oc.height;
+  const tx=tmp.getContext("2d");tx.filter="contrast(106%) saturate(112%) brightness(102%)";
+  tx.drawImage(oc,0,0);ox.drawImage(tmp,0,0);
+  optMarkReady("upscale");
+  await optAddClip(await optCanvasBlob(oc),"مكبّرة-محسّنة.png");
+  botSay("خلصت 🔎 الصورة المكبّرة ×2 والمحسّنة اتضافت كمقطع جديد.")})}
+/* ---------- 14) إزالة عنصر (ملء تقريبي) ---------- */
+function openOptInpaint(){const c=optNeedVideo();if(!c)return;
+ optSheet("inpaint",
+  slider("optInX","مكان العنصر أفقي (من الشمال)",0,90,1,35,"%")+
+  slider("optInY","مكان العنصر رأسي (من فوق)",0,90,1,35,"%")+
+  slider("optInW","عرض العنصر",3,60,1,25,"%")+
+  slider("optInH","ارتفاع العنصر",3,60,1,20,"%")+
+  '<div class="note">جرّب على خلفية بسيطة الأول. النتيجة ملء تقريبي من اللي حوالين العنصر، مش توليد ذكاء اصطناعي.</div>',
+  async()=>{const cnv=await optFrameCanvas(c,undefined,720);
+   const x=cnv.getContext("2d"),W=cnv.width,H=cnv.height;
+   const rx=Math.round(W*+$("#optInX").value/100),ry=Math.round(H*+$("#optInY").value/100);
+   const rw=Math.round(W*+$("#optInW").value/100),rh=Math.round(H*+$("#optInH").value/100);
+   const img=x.getImageData(0,0,W,H),d=img.data;
+   const mask=new Uint8Array(W*H);
+   for(let yy=ry;yy<Math.min(H,ry+rh);yy++)for(let xx=rx;xx<Math.min(W,rx+rw);xx++)mask[yy*W+xx]=1;
+   optProgress("بملأ مكان العنصر من اللي حواليه…",30);
+   for(let iter=0;iter<Math.max(rw,rh)*2;iter++){optCheckCancel();
+    const edge=[];
+    for(let yy=ry;yy<Math.min(H,ry+rh);yy++)for(let xx=rx;xx<Math.min(W,rx+rw);xx++){
+     if(!mask[yy*W+xx])continue;
+     const nb=[[xx-1,yy],[xx+1,yy],[xx,yy-1],[xx,yy+1]]
+      .filter(([a,b])=>a>=0&&b>=0&&a<W&&b<H&&!mask[b*W+a]);
+     if(nb.length)edge.push([xx,yy,nb])}
+    if(!edge.length)break;
+    for(const[xx,yy,nb]of edge){let r=0,g=0,b=0;
+     for(const[a,bb]of nb){const i=(bb*W+a)*4;r+=d[i];g+=d[i+1];b+=d[i+2]}
+     const i=(yy*W+xx)*4;d[i]=r/nb.length;d[i+1]=g/nb.length;d[i+2]=b/nb.length;
+     d[i+3]=255;mask[yy*W+xx]=0}
+    if(iter%20===0){optProgress("بملأ مكان العنصر…",30+60*iter/(Math.max(rw,rh)*2));
+     await new Promise(r=>setTimeout(r,0))}}
+   x.putImageData(img,0,0);
+   await optAddClip(await optCanvasBlob(cnv),"من-غير-عنصر.png");
+   botSay("خلصت 🧽 الصورة بعد إزالة العنصر اتضافت كمقطع جديد.")},
+  "موافق، شيل العنصر")}
+/* ---------- موزّع القسم + أوامر المساعد ---------- */
+function openOptTool(id){
+ const map={whisper:openOptWhisper,bgimg:openOptBgImg,bgvideo:openOptBgVideo,
+  stab:openOptStab,face:openOptFace,skin:openOptSkin,denoise:openOptDenoise,
+  tts:openOptTts,ffmpeg:openOptFfmpeg,reverse:openOptReverse,
+  chromafull:openOptChromaFull,translate:openOptTranslate,
+  upscale:openOptUpscale,inpaint:openOptInpaint};
+ if(map[id])map[id]()}
+function optCommand(raw){const s=normAr(raw);
+ const go=(id,msg)=>{addMsg(raw,"me");showScr("tools");
+  botSay(msg+" هتلاقيها في قسم «أدوات اختيارية — تنزيلها اختياري بس»، ومفيش حاجة هتنزل من غير موافقتك.");
+  openOptTool(id);return true};
+ if(/ادوات اختياريه|تنزيل اختياري/.test(s)){addMsg(raw,"me");showScr("tools");
+  botSay("قسم «أدوات اختيارية — تنزيلها اختياري بس» تحت في الأدوات ⬇️ كل أداة بتنزّل نموذجها أول مرة بس بعد موافقتك، والباقي شغال أوفلاين.");
+  return true}
+ if(/ازاله خلفيه فيديو|شيل خلفيه الفيديو|خلفيه فيديو كامل/.test(s))return go("bgvideo","فتحت إزالة خلفية فيديو كامل 🎬");
+ if(/ازاله الخلف|شيل الخلف|قص الشخص/.test(s))return go("bgimg","فتحت إزالة الخلفية للصور 🧍");
+ if(/فرغ|تفريغ الكلام|كلام ل كابشن/.test(s))return go("whisper","فتحت تفريغ الكلام 🎙️");
+ if(/تثبيت|ثبت الاهتزاز|اهتزاز/.test(s))return go("stab","فتحت تثبيت الاهتزاز 📐");
+ if(/بلور الوش|تتبع الوش|كشف الوش|تاطير.*وش|زووم.*وش/.test(s))return go("face","فتحت كشف وتتبع الوش 👤");
+ if(/تنعيم بشره|ريتوش|نعم البشره/.test(s))return go("skin","فتحت تنعيم البشرة ✨");
+ if(/تنقيه صوت|نقي الصوت|ازاله ضوضاء الصوت|شيل الضوضاء/.test(s))return go("denoise","فتحت تنقية الصوت 🔇");
+ if(/تعليق مولد|صوت مولد|نطق.*تصدير|tts/.test(s))return go("tts","فتحت التعليق الصوتي المولّد 🗣️");
+ if(/ffmpeg|تحويل mp4|حول.*mp4|استخرج mp3|اضغط المقطع/.test(s))return go("ffmpeg","فتحت ffmpeg ⚡");
+ if(/عكس كامل|اعكس.*بالصوت|عكس.*صوت/.test(s))return go("reverse","فتحت العكس الكامل بالصوت ⏪");
+ if(/كروما دقه كامله|كروما كامله/.test(s))return go("chromafull","فتحت كروما دقة كاملة 🟩");
+ if(/ترجم.*كابشن|ترجمه الكابشن/.test(s))return go("translate","فتحت ترجمة الكابشن 🌐");
+ if(/تكبير صوره|كبر الصوره|تحسين صوره|ابسكيل/.test(s))return go("upscale","فتحت تكبير وتحسين الصورة 🔎");
+ if(/ازاله عنصر|شيل عنصر|امسح اللوجو من الصوره/.test(s))return go("inpaint","فتحت إزالة عنصر 🧽");
+ return false}
+/* ---------- مساعدة محدثة ---------- */
+function openHelp(){openSheet(`<h3>SM1 — إيه اللي شغال وإيه اللي لأ</h3>
+ <div class="sub">بصراحة كاملة، عشان متتفاجئش بحاجة وقت التصدير. ${VERSION}.</div>
+ <div class="secTitle">🔍 فحص الميديا</div>
+ <div class="sub">زرار «افحص الميديا» بيفحص كل الميديا المرفوعة وبيطلع تقرير نواقص
+ بأرقام حقيقية. <b>مفيش إصلاح بيتنفذ تلقائيًا</b> — كل إصلاح محتاج موافقتك،
+ وبعد التنفيذ فيه ملخص وتراجع. الفحص بيقيس، مش بيفهم المحتوى.</div>
+ <div class="secTitle">✅ شغال على الجهاز (من غير نت)</div>
+ <div class="sub">كل أدوات القص والتحويل والحركة والنص والكابشن والألوان والمؤثرات
+ والانتقالات والرسومات وميكسر الصوت والقوالب والتصدير (فيديو/صوت/GIF/لقطة)
+ وحفظ المشاريع والأوامر العربية — زي ما هي، خفيفة وأوفلاين.</div>
+ <div class="secTitle">⬇️ أدوات اختيارية — تنزيلها اختياري بس</div>
+ <div class="sub">قسم واحد في الأدوات فيه كل اللي كان ناقص أو تجريبي:
+ تفريغ كلام Whisper، إزالة خلفية صورة وفيديو كامل، تثبيت اهتزاز، كشف وتتبع وش،
+ تنعيم بشرة، تنقية صوت RNNoise، تعليق صوتي مولّد Kokoro (مش عربي)،
+ ffmpeg للتحويل والضغط وMP3 والعكس الكامل بالصوت، كروما دقة كاملة،
+ ترجمة كابشن، تكبير وتحسين صورة ×2، وإزالة عنصر من صورة.
+ <b>مفيش حاجة بتنزل إلا لما تدوس وتوافق</b> على شاشة فيها الحجم التقريبي،
+ والنت مطلوب أول مرة بس وبعدها النموذج في كاش المتصفح وتقدر تمسحه.
+ كلها نماذج مجانية مفتوحة والمعالجة على جهازك — مفيش دفع ولا حساب.
+ اللي من غير تنزيل (تثبيت/كروما كاملة/إزالة عنصر) معالجة تقيلة اختيارية بس.</div>
+ <div class="secTitle">⚠️ حدود بصراحة</div>
+ <div class="sub">التصدير الأساسي في الوقت الحقيقي (ffmpeg الاختياري أسرع في التحويل).
+ إزالة خلفية الفيديو بطيئة وبدقة/إطارات مخفضة. كشف الوش ممكن يغلط في إضاءة ضعيفة.
+ التعليق المولّد مفيهوش عربي. الترجمة آلية وراجعها. إزالة العنصر ملء تقريبي.
+ مفيش نموذج إضاءة ذكاء اصطناعي مخصص هنا — التحسين المتاح هو التكبير ×2 مع ضبط إضاءة تلقائي.
+ الأدوات الاختيارية محتاجة تجربتك على موبايلك ونت حقيقي أول مرة.</div>
+ <div class="secTitle">💬 أمثلة أوامر</div>
+ <div class="sub">«افحص الميديا» · «فرّغ الكلام» · «شيل خلفية الفيديو» · «ثبّت الاهتزاز» ·
+ «بلور الوش» · «نقّي الصوت» · «ترجم الكابشن» · «أدوات اختيارية» · «مساعدة»</div>
+ <div class="row"><button class="gold" onclick="closeSheet()">تمام، فهمت</button></div>`)}
+/* ---------- تركيب ---------- */
+(function initOpt(){
+ const style=document.createElement("style");
+ style.textContent=".badge.exp{background:#3a2c07;color:var(--gold2)}";
+ document.head.appendChild(style);
+ const note=document.querySelector("#scr-tools .note");
+ if(note)note.textContent="الأدوات الأساسية شغالة على جهازك من غير نت. وتحت فيه قسم «أدوات اختيارية — تنزيلها اختياري بس»: كل أداة فيه بتنزّل نموذجها أول مرة بس بعد موافقتك الصريحة، ومفيش حاجة بتنزل لوحدها.";
+ const title=document.querySelector("#scr-tools .secTitle span");
+ if(title)title.textContent="الأساسية أوفلاين + قسم اختياري تحت";
+ if(typeof renderTools==="function")renderTools();
 })();
 
 </script>

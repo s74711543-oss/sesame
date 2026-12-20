@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>معركة الفرق — حرب أوفلاين ضد الكمبيوتر</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,14 +39,17 @@ html,body{height:100%;overflow:hidden;background:#1c1a16;font-family:'Segoe UI',
 
 <div id="setup">
   <h1>⚔️ معركة الفرق</h1>
-  <p>حرب أوفلاين ضد الكمبيوتر. اختار عدد فريقك بأي رقم، والعدو هينزل بنفس العدد. آخر فريق عايش هو الكسبان.</p>
+  <p>حرب أوفلاين ضد الكمبيوتر. اختار عدد فريقك من ١ لـ١٢، والعدو هينزل بنفس العدد. آخر فريق عايش هو الكسبان.</p>
   <div class="selrow">
-    <button id="plus">+</button>
+    <button id="plus" aria-label="زوّد عدد الفريق">+</button>
     <div id="count">3</div>
-    <button id="minus">−</button>
+    <button id="minus" aria-label="قلّل عدد الفريق">−</button>
   </div>
   <div class="vs">أنت + <span id="mates">2</span> من فريقك &nbsp;ضد&nbsp; <span id="foes">3</span> من العدو</div>
   <button id="start">ابدأ المعركة 🔥</button>
+  <div id="bestLine" style="font-size:13px;color:#c9bd9e"></div>
+  <a href="./index.html" style="color:#ffd479">← قائمة الألعاب</a>
+  <div style="font-size:12px;color:#8a7b52">نسخة 2026-12-20 — محسّنة</div>
   <div class="help">
     <b>على الموبايل:</b> شمال الشاشة عصاية تحريك (دوس واسحب)، ويمين الشاشة دوس وشاور عشان تضرب نار.<br>
     <b>على الكمبيوتر:</b> الحركة بالأسهم أو WASD، التصويب بالماوس، ودوس كليك عشان تضرب.<br>
@@ -64,13 +67,14 @@ html,body{height:100%;overflow:hidden;background:#1c1a16;font-family:'Segoe UI',
   </div>
   <div id="hpWrap"><div id="hpBar"></div></div>
 </div>
-<button id="quit">↺</button>
+<button id="quit" aria-label="اخرج من المعركة وارجع للإعداد" title="خروج">✕</button>
 <div id="banner">وقعت! فريقك لسه بيحارب… اتفرج</div>
 
 <div id="over">
   <div id="overTitle"></div>
   <div id="overSub"></div>
   <button id="again">العب تاني ↺</button>
+  <a href="./index.html" style="color:#ffd479">← قائمة الألعاب</a>
 </div>
 
 <script>
@@ -94,6 +98,8 @@ const WORLD={w:1600,h:1000};
 const R=14; // soldier radius
 let soldiers=[],bullets=[],parts=[],obstacles=[];
 let teamSize=3,kills=0,matchTime=0,state='setup',player=null;
+const warBest=(()=>{try{return JSON.parse(localStorage.getItem('war_best_v1')||'null')}catch(e){return null}})();
+function showWarBest(){const el=document.getElementById('bestLine');if(el)el.textContent=warBest?('أحسن معركة ليك: '+warBest.kills+' قتلة في فريق '+warBest.team+(warBest.win?' وكسبت 🏆':'')):'';}
 let cam={x:0,y:0};
 
 function buildWorld(){
@@ -118,7 +124,7 @@ function mk(team,x,y,isPlayer){
   return {x,y,team,isPlayer:!!isPlayer,alive:true,
     hp:isPlayer?130:100,maxHp:isPlayer?130:100,
     cool:Math.random()*0.5,angle:team?Math.PI:0,
-    strafe:Math.random()<0.5?1:-1,strafeT:1};
+    strafe:Math.random()<0.5?1:-1,strafeT:1,lastX:x,lastY:y,stuckT:0,sideT:0,side:1};
 }
 
 function startGame(n){
@@ -237,6 +243,14 @@ function botAI(b,dt){
     const sx=b.x-o.x,sy=b.y-o.y,sd=Math.hypot(sx,sy);
     if(sd<44&&sd>0){mx+=sx/sd*0.9;my+=sy/sd*0.9;}
   }
+  // لو البوت علق في ساتر، يلف من جنب بدل ما يفضل واقف
+  b.stuckT+=dt;
+  if(b.stuckT>0.6){
+    const moved=Math.hypot(b.x-b.lastX,b.y-b.lastY);
+    if(moved<12&&(mx||my)){b.sideT=0.8;b.side*=-1;}
+    b.lastX=b.x;b.lastY=b.y;b.stuckT=0;
+  }
+  if(b.sideT>0){b.sideT-=dt;const px=-my*b.side,py=mx*b.side;mx=px;my=py;}
   move(b,mx,my,dt,150);
   if(d<440&&los&&b.cool<=0){fire(b,b.angle,0.12,10);b.cool=0.7+Math.random()*0.7;}
 }
@@ -257,7 +271,7 @@ function update(dt){
     let aiming=false,ax=0,ay=0;
     if(aimT.id!==null){const w=toWorld(aimT.x,aimT.y);ax=w.x;ay=w.y;aiming=true;}
     else if(mouse.seen){const w=toWorld(mouse.x,mouse.y);ax=w.x;ay=w.y;aiming=true;}
-    if(aiming)player.angle=Math.atan2(ay-player.y,ax-player.x);
+    if(aiming&&Math.hypot(ax-player.x,ay-player.y)>24)player.angle=Math.atan2(ay-player.y,ax-player.x);
     else if(mv.dx||mv.dy)player.angle=Math.atan2(mv.dy,mv.dx);
     if((mouse.down||aimT.id!==null)&&player.cool<=0){fire(player,player.angle,0.04,15);player.cool=0.16;}
   }
@@ -368,6 +382,10 @@ function endGame(win){
   $('overSub').innerHTML=(win?'فريقك مسح العدو كله.':'فريقك كله وقع.')+
     '<br>قتلاتك: '+kills+' &nbsp;•&nbsp; الزمن: '+fmt(matchTime)+' &nbsp;•&nbsp; حجم الفريق: '+teamSize;
   overEl.style.display='flex';
+  try{
+    const rec={kills,team:teamSize,win};
+    if(!warBest||kills>warBest.kills||(win&&!warBest.win&&kills===warBest.kills)){localStorage.setItem('war_best_v1',JSON.stringify(rec));if(warBest)Object.assign(warBest,rec);}
+  }catch(e){}
 }
 function backToSetup(){
   state='setup';
@@ -377,7 +395,7 @@ function backToSetup(){
 }
 let sel=3;
 function refreshSel(){$('count').textContent=sel;$('mates').textContent=sel-1;$('foes').textContent=sel;}
-$('plus').onclick=()=>{sel=Math.min(12,sel+1);refreshSel();};
+$('plus').onclick=()=>{sel=Math.min(12,sel+1);refreshSel();showWarBest();};
 $('minus').onclick=()=>{sel=Math.max(1,sel-1);refreshSel();};
 $('start').onclick=()=>startGame(sel);
 $('again').onclick=backToSetup;
@@ -389,7 +407,7 @@ let last=0;
 function loop(t){
   requestAnimationFrame(loop);
   const dt=Math.min((t-last)/1000,0.05);last=t;
-  if(state==='play')update(dt);
+  if(state==='play'&&!document.hidden)update(dt);
   render();
 }
 requestAnimationFrame(loop);

@@ -3,26 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f46e5">
+<meta name="description" content="متتبع أنظمة سامي على الـAI — كل سيستماته وحالاتها ومواعيد تجديدها في مكان واحد، على الجهاز بس.">
 <title>شغلي على الـAI</title>
 <style>
-:root{--bg:#f5f6fa;--card:#fff;--tx:#1d2433;--mu:#6b7385;--ac:#4f46e5;--ok:#16a34a;--wa:#d97706;--bad:#dc2626;--ln:#e4e7ee}
-body.dark{--bg:#12151c;--card:#1b2030;--tx:#eef0f6;--mu:#9aa3b8;--ln:#2a3146}
+:root{--bg:#f5f6fa;--card:#fff;--tx:#1d2433;--mu:#5b6376;--ac:#4f46e5;--ok:#15803d;--wa:#b45309;--bad:#dc2626;--ln:#d9dee9}
+body.dark{--bg:#12151c;--card:#1b2030;--tx:#eef0f6;--mu:#a7b0c4;--ln:#2a3146}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;padding-bottom:90px}
-header{padding:18px 16px 6px;display:flex;justify-content:space-between;align-items:center}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;padding-bottom:96px}
+header{padding:18px 16px 6px;display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:auto}
 h1{font-size:22px;margin:0}
+.wrap{max-width:720px;margin:auto}
 .sub{color:var(--mu);font-size:14px;padding:0 16px}
+.lock{margin:10px 16px 0;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
+body.dark .lock{background:#3a1616;color:#fca5a5;border-color:#7a2a2a}
+.notice{margin:10px 16px 0;background:#eef2ff;color:#3730a3;border:1px solid #a5b4fc;border-radius:12px;padding:8px 12px;font-size:14px}
+body.dark .notice{background:#1e2340;color:#c7d2fe;border-color:#3b4470}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}
-.sum div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px;text-align:center}
-.sum b{font-size:26px;display:block}
+.sum button{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px;text-align:center;min-height:44px}
+.sum b{font-size:26px;display:block;line-height:1.2}
 .sum span{font-size:12px;color:var(--mu)}
 .att{margin:4px 16px 8px;background:#fff7ed;color:#7c3a0a;border:1px solid #fdba74;border-radius:14px;padding:10px 14px;font-size:15px}
 body.dark .att{background:#3a2a14;color:#fcd9a8;border-color:#7a5320}
 .att.good{background:#ecfdf5;color:#065f46;border-color:#6ee7b7}
 body.dark .att.good{background:#10301f;color:#a7f3d0;border-color:#1f6b4a}
 .att ul{margin:6px 0 0;padding:0 18px}
+.search{padding:2px 16px 8px}
+.filters{display:flex;gap:6px;padding:4px 16px 10px;overflow-x:auto}
+.filters button{white-space:nowrap;min-height:44px}.filters button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .list{padding:0 16px;display:grid;gap:10px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;border-right:6px solid var(--mu)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;border-right:6px solid var(--mu);overflow-wrap:anywhere}
 .card.s-run{border-right-color:var(--ok)}.card.s-test{border-right-color:var(--ac)}.card.s-need{border-right-color:var(--wa)}.card.s-stop{border-right-color:var(--bad)}
 .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .nm{font-size:18px;font-weight:700}
@@ -30,136 +40,418 @@ body.dark .att.good{background:#10301f;color:#a7f3d0;border-color:#1f6b4a}
 .row{font-size:14px;color:var(--mu);margin-top:4px}
 .row b{color:var(--tx);font-weight:600}
 .warn{color:var(--wa);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
 .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-button,.btn{font:inherit;font-size:14px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
-.fab{position:fixed;bottom:16px;left:16px;right:16px;max-width:520px;margin:auto;font-size:17px;padding:14px;border-radius:16px;box-shadow:0 6px 20px #0004}
-.filters{display:flex;gap:6px;padding:4px 16px 10px;overflow-x:auto}
-.filters button{white-space:nowrap}.filters button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-dialog{border:none;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--tx)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#theme{min-width:44px;font-size:18px}
+.fab{position:fixed;bottom:16px;left:16px;right:16px;max-width:520px;margin:auto;font-size:17px;padding:14px;border-radius:16px;box-shadow:0 6px 20px #0004;z-index:5}
+dialog{border:none;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--tx);max-height:92dvh;overflow:auto}
 dialog::backdrop{background:#0008}
 form{padding:16px;display:grid;gap:10px}
 label{font-size:13px;color:var(--mu);display:grid;gap:3px}
-input,select,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);width:100%}
+input,select,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);width:100%;min-height:44px}
+.err{color:var(--bad);font-weight:700;font-size:14px;min-height:1.2em}
 .empty{text-align:center;color:var(--mu);padding:30px 10px}
 .foot{padding:20px 16px;color:var(--mu);font-size:12px;text-align:center}
 details{margin:14px 16px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;font-size:14px}
-summary{cursor:pointer;font-weight:700}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#toast{position:fixed;bottom:84px;left:16px;right:16px;max-width:520px;margin:auto;background:#1d2433;color:#fff;border-radius:12px;padding:10px 14px;display:none;align-items:center;gap:10px;justify-content:space-between;z-index:6;box-shadow:0 6px 20px #0006}
+#toast.show{display:flex}
+#toast button{background:transparent;color:#a5b4fc;border-color:#a5b4fc;min-height:44px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><h1>🧭 شغلي على الـAI</h1><button id="theme">🌓</button></header>
+<div class="wrap">
+<header><h1>🧭 شغلي على الـAI</h1><button id="theme" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">🌓</button></header>
 <div class="sub">كل أنظمتك وتطبيقاتك في مكان واحد. افتح الملف وشوف فين وصلت كل حاجة.</div>
+<div class="lock" role="note">🔒 ما تكتبش هنا مفاتيح أو كلمات سر أبداً — الملف ده مش مكان آمن ليهم. بياناتك محفوظة على الجهاز ده بس.</div>
+<div id="notice"></div>
 <div class="sum" id="sum"></div>
-<div id="att"></div>
-<div class="filters" id="filters"></div>
+<div id="att" aria-live="polite"></div>
+<div class="search"><label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">دوّر بالاسم</label><input id="q" type="search" placeholder="🔍 دوّر بالاسم…" autocomplete="off"></div>
+<div class="filters" id="filters" role="group" aria-label="فلترة حسب الحالة"></div>
 <div class="list" id="list"></div>
 
 <details>
 <summary>إزاي أستخدمه؟ (30 ثانية)</summary>
 <ol>
 <li>كل كارت هو نظام أو تطبيق عندك. اللون على جنبه بيقولك حالته.</li>
-<li>الصندوق البرتقالي فوق بيقولك إيه اللي محتاج انتباهك دلوقتي، لوحده.</li>
+<li>الصندوق البرتقالي فوق بيقولك إيه اللي محتاج انتباهك دلوقتي، لوحده: ميعاد قرب أو عدّى، أو حاجة ماراجعتهاش من أسبوعين.</li>
 <li>دوس «حدّثت» لما تتأكد إن النظام شغال، عشان يسجل تاريخ آخر مرة بصيت عليه.</li>
 <li>دوس «تعديل» تغيّر الحالة أو الحد المجاني أو موعد التجديد أو تكتب ملاحظة.</li>
 <li>زرار «+ إضافة» تحت لأي نظام جديد. مفيش حد أقصى.</li>
 <li>مرة في الأسبوع دوس «نسخة احتياطية» واحفظ الملف. بياناتك محفوظة على الجهاز ده بس.</li>
 </ol>
-<p>ماتكتبش هنا مفاتيح أو كلمات سر. الملف مش مكان آمن ليهم.</p>
+<p><b>ماتكتبش هنا مفاتيح أو كلمات سر. الملف مش مكان آمن ليهم.</b></p>
 </details>
 <details>
 <summary>النسخة الاحتياطية والنقل</summary>
-<p>بياناتك بتتحفظ في المتصفح على الجهاز ده. لو مسحت بيانات المتصفح هتضيع، فاحفظ نسخة. تقدر تنقلها لجهاز تاني بـ«استرجاع».</p>
+<p>بياناتك بتتحفظ في المتصفح على الجهاز ده. لو مسحت بيانات المتصفح هتضيع، فاحفظ نسخة. تقدر تنقلها لجهاز تاني بـ«استرجاع». قبل أي استرجاع أو إعادة للبداية، هننزّل نسخة من اللي عندك دلوقتي احتياطياً الأول.</p>
 <div class="btns"><button id="exp">⬇️ نسخة احتياطية</button><button id="imp">⬆️ استرجاع</button><button id="reset">إعادة للبداية</button></div>
-<input type="file" id="file" accept=".json" hidden>
+<input type="file" id="file" accept=".json,application/json" hidden aria-label="اختار ملف النسخة الاحتياطية">
 </details>
-<div class="foot">ملفك أنت. يشتغل من غير نت، من غير حساب، ومن غير أي سيرفر.</div>
+<div class="foot">ملفك أنت. يشتغل من غير نت، من غير حساب، ومن غير أي سيرفر.<br>نسخة 2026-12-20 — محسّنة</div>
+</div>
 
 <button class="fab p" id="add">+ إضافة نظام أو تطبيق</button>
+<div id="toast" role="status" aria-live="polite"><span id="toastTx"></span><button id="toastUndo" type="button">تراجع</button></div>
 
-<dialog id="dlg"><form id="f" method="dialog">
+<dialog id="dlg" aria-labelledby="dt"><form id="f" method="dialog" novalidate>
 <b id="dt" style="font-size:18px">نظام</b>
-<label>الاسم<input name="name" required maxlength="60"></label>
+<label>الاسم<input name="name" required maxlength="60" autocomplete="off"></label>
 <label>النوع<select name="type"><option>تطبيق</option><option>نظام</option><option>مشروع</option><option>أداة</option><option>فكرة</option></select></label>
 <label>الحالة<select name="status">
 <option value="run">✅ شغال</option><option value="test">🧪 لسه بتجرّبه</option><option value="need">⚠️ محتاج انتباه</option><option value="stop">⛔ واقف</option><option value="idea">💡 فكرة</option></select></label>
-<label>اللينك (اختياري)<input name="url" type="url" inputmode="url" placeholder="https://..."></label>
-<label>الحد المجاني (مثلا: كام طلب في اليوم)<input name="limit" maxlength="80"></label>
+<label>اللينك (اختياري)<input name="url" type="text" inputmode="url" placeholder="https://... أو example.com" autocomplete="off" dir="ltr" style="text-align:left"></label>
+<label>الحد المجاني (مثلا: كام طلب في اليوم)<input name="limit" maxlength="80" autocomplete="off"></label>
 <label>موعد التجديد أو آخر ميعاد (اختياري)<input name="renew" type="date"></label>
-<label>ملاحظات<textarea name="note" rows="3" maxlength="400"></textarea></label>
+<label>ملاحظات (من غير مفاتيح ولا كلمات سر)<textarea name="note" rows="3" maxlength="400"></textarea></label>
+<div class="err" id="ferr" role="alert"></div>
 <div class="btns"><button class="p" value="save">حفظ</button><button type="button" id="cancel">إلغاء</button><button type="button" id="del" style="color:var(--bad)">مسح</button></div>
 </form></dialog>
 
 <script>
 (function(){
-var KEY='ai_tracker_v1';
+'use strict';
+var KEY='ai_tracker_v1', VER='2';
 var ST={run:['✅ شغال','s-run'],test:['🧪 بتجرّب','s-test'],need:['⚠️ محتاج انتباه','s-need'],stop:['⛔ واقف','s-stop'],idea:['💡 فكرة','']};
-var today=new Date();today.setHours(0,0,0,0);
-function iso(d){return d.toISOString().slice(0,10)}
-function seed(){var t=iso(new Date());return [
-{id:'s1',name:'تطبيق Sesame',type:'تطبيق',status:'test',url:'https://s74711543-oss.github.io/sesame/',limit:'محتاج مفتاح جيميني مجاني',renew:'',note:'محتاج تجيب مفتاح من aistudio.google.com وتحطه مرة واحدة. لسه ماتجرّبش بمفتاح حقيقي.',checked:''},
-{id:'s2',name:'نظام القناة',type:'نظام',status:'test',url:'',limit:'',renew:'',note:'اتسلّم الأول. اكتب هنا اللينك وإيه اللي فاضل.',checked:''},
-{id:'s3',name:'نظام الصفحات (Pagemaker)',type:'أداة',status:'test',url:'https://s74711543-oss.github.io/sesame/pagemaker.html',limit:'نفس مفتاح جيميني',renew:'',note:'لسه ماتجرّبش بمفتاح حقيقي. الدليل: pagemaker-guide.html',checked:''},
-{id:'s4',name:'نظام بناء التطبيقات (Factory)',type:'أداة',status:'test',url:'https://s74711543-oss.github.io/sesame/factory/',limit:'من غير حد. زرار جيميني اختياري',renew:'',note:'لسه ماتجرّبش على موبايل حقيقي ولا النشر على نيتليفاي.',checked:''},
-{id:'s5',name:'متابعة شغلي على الـAI',type:'مشروع',status:'run',url:'',limit:'',renew:'',note:'بدأ. اكتب هنا آخر تطوّر.',checked:''},
-{id:'s6',name:'مبيعات أمازون',type:'مشروع',status:'run',url:'',limit:'',renew:'',note:'بدأ. اكتب هنا آخر تطوّر.',checked:''}
+var TYPES=['تطبيق','نظام','مشروع','أداة','فكرة'];
+var BASE='https://s74711543-oss.github.io/sesame/';
+function pad(n){return (n<10?'0':'')+n}
+/* تاريخ محلي (مش UTC) عشان «حدّثت» بعد نص الليل ما تتسجلش امبارح */
+function isoLocal(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayDate(){var t=new Date();t.setHours(0,0,0,0);return t}
+function todayIso(){return isoLocal(new Date())}
+/* تاريخ صارم: YYYY-MM-DD حقيقي بس، 2026-02-30 و garbage يترفضوا */
+function parseDate(s){
+  if(typeof s!=='string')return null;
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());if(!m)return null;
+  var y=+m[1],mo=+m[2],da=+m[3];
+  if(y<2000||y>2100||mo<1||mo>12||da<1||da>31)return null;
+  var d=new Date(y,mo-1,da);
+  if(d.getFullYear()!==y||d.getMonth()!==mo-1||d.getDate()!==da)return null;
+  return d;
+}
+function daysUntil(s){var d=parseDate(s);if(!d)return null;return Math.round((d-todayDate())/864e5)}
+function daysAgo(s){var d=daysUntil(s);return d===null?null:Math.max(0,-d)}
+function plural(n){return n===1?'يوم':n===2?'يومين':n<=10?n+' أيام':n+' يوم'}
+function fmtDate(s){var d=parseDate(s);if(!d)return s;
+  try{return d.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}catch(e){return s}}
+function str(v,max){return typeof v==='string'?v.trim().slice(0,max):''}
+function cleanUrl(u){
+  u=str(u,500);if(!u)return '';
+  if(!/^https?:\/\//i.test(u))u='https://'+u;
+  try{var p=new URL(u);if(p.protocol!=='http:'&&p.protocol!=='https:')return '';if(!p.hostname||p.hostname.indexOf('.')<0&&p.hostname!=='localhost')return '';return p.href}catch(e){return ''}
+}
+var uidC=0;
+function uid(){return 'i'+Date.now().toString(36)+'_'+(++uidC)+Math.floor(Math.random()*1e6).toString(36)}
+function sanitize(x,seen){
+  if(!x||typeof x!=='object'||Array.isArray(x))return null;
+  var name=str(x.name,60);if(!name)return null;
+  var id=str(x.id,80)||uid();
+  if(seen){if(seen[id])id=uid();seen[id]=1}
+  var renew=parseDate(x.renew)?str(x.renew,10):'';
+  var checked=parseDate(x.checked)?str(x.checked,10):'';
+  if(checked&&daysUntil(checked)>0)checked=todayIso(); /* تاريخ مراجعة في المستقبل = غلطة ساعة */
+  return {
+    id:id,name:name,
+    type:TYPES.indexOf(x.type)>=0?x.type:'أداة',
+    status:ST[x.status]?x.status:'idea',
+    url:cleanUrl(x.url),
+    limit:str(x.limit,80),
+    renew:renew,
+    note:str(x.note,400),
+    checked:checked,
+    added:parseDate(x.added)?str(x.added,10):''
+  };
+}
+function seed(){var t=todayIso();return [
+{id:'sm1',name:'SM1 — محرر الفيديو',type:'أداة',status:'test',url:BASE+'tools/sm1.html',limit:'مجاني، بيشتغل على الجهاز',renew:'',note:'النسخة الكاملة منشورة. فاضل تجربتها على الموبايل: الكاميرا والأوامر الصوتية واللمس.',checked:'',added:t},
+{id:'pagemaker',name:'مصنع الصفحات',type:'أداة',status:'test',url:BASE+'pagemaker.html',limit:'محتاج مفتاح جيميني مجاني',renew:'',note:'بيعمل صفحة بيع. لسه ماتجرّبش بمفتاح حقيقي. الدليل: pagemaker-guide.html',checked:'',added:t},
+{id:'factory',name:'مصنع التطبيقات',type:'أداة',status:'test',url:BASE+'factory/',limit:'من غير حد. زرار جيميني اختياري',renew:'',note:'بيبني تطبيقات. لسه ماتجرّبش على موبايل حقيقي ولا النشر على نيتليفاي.',checked:'',added:t},
+{id:'tracker',name:'المتتبع — شغلي على الـAI',type:'مشروع',status:'run',url:BASE+'tracker/',limit:'من غير حد، على الجهاز بس',renew:'',note:'الملف ده نفسه. دوس «حدّثت» كل ما تراجع سيستماتك.',checked:t,added:t},
+{id:'amazon',name:'أمازون مصر — جاهزية البيع وحاسبة الربح',type:'مشروع',status:'test',url:BASE+'amazon/',limit:'مجاني',renew:'',note:'بيحسب جاهزيتك للبيع على أمازون مصر وربحك. راجعه ودوس «حدّثت».',checked:'',added:t},
+{id:'games',name:'الألعاب',type:'تطبيق',status:'test',url:BASE+'games/',limit:'مجاني',renew:'',note:'ألعاب أطفال وغيرها. راجعها ودوس «حدّثت».',checked:'',added:t}
 ]}
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))return d}catch(e){}return seed()}
-var items=load(),filter='all',editing=null,warned=false;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){if(!warned){warned=true;alert('المتصفح مش سامح يحفظ هنا. افتح الملف من متصفح عادي، أو استخدم النسخة الاحتياطية.')}}}
-function days(s){if(!s)return null;var p=s.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);return Math.round((d-today)/864e5)}
-function age(s){if(!s)return null;var p=s.split('-');return Math.round((today-new Date(+p[0],+p[1]-1,+p[2]))/864e5)}
-function reasons(x){var r=[];if(x.status==='need')r.push('حالته: محتاج انتباه');if(x.status==='stop')r.push('واقف');
-var d=days(x.renew);if(d!==null){if(d<0)r.push('الميعاد عدّى من '+(-d)+' يوم');else if(d<=3)r.push(d===0?'الميعاد النهارده':'باقي '+d+' يوم على الميعاد')}
-if(x.status==='run'||x.status==='test'){var a=age(x.checked);if(x.checked&&a>=14)r.push('ماراجعتوش من '+a+' يوم');}
-return r}
-function e(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML}
+var notices=[];
+function load(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){}
+  if(raw===null||raw==='')return {items:seed(),fresh:true};
+  var d=null;
+  try{d=JSON.parse(raw)}catch(e){}
+  if(!Array.isArray(d)){
+    try{if(!localStorage.getItem(KEY+'_corrupt'))localStorage.setItem(KEY+'_corrupt',raw)}catch(e){}
+    notices.push('لقينا بيانات محفوظة بايظة ومش عارفين نقراها، فبدأنا بالقائمة الافتراضية. النسخة البايظة محفوظة على جنب ومش اتمسحت. لو عندك نسخة احتياطية، اعمل «استرجاع» تحت.');
+    return {items:seed(),fresh:false};
+  }
+  var seen={},out=[],dropped=0;
+  d.forEach(function(x){var s=sanitize(x,seen);if(s)out.push(s);else dropped++});
+  if(dropped)notices.push('لقينا '+dropped+' سجل بايظ في بياناتك وشيلناه عشان الصفحة ما تقعش. الباقي زي ما هو.');
+  return {items:out,fresh:false};
+}
+/* ترقية آمنة لبيانات قديمة: نكمّل الناقص بس، ما نمسحش ولا نكتب فوق تعديلات المستخدم */
+function migrate(items){
+  var changed=[];
+  function hasUrl(u){return items.some(function(x){return x.url===u})}
+  function byId(id){return items.filter(function(x){return x.id===id})[0]}
+  var fixes=[
+    ['s3',BASE+'pagemaker.html','نظام الصفحات (Pagemaker)','مصنع الصفحات'],
+    ['s4',BASE+'factory/','نظام بناء التطبيقات (Factory)','مصنع التطبيقات'],
+    ['s5',BASE+'tracker/','متابعة شغلي على الـAI','المتتبع — شغلي على الـAI'],
+    ['s6',BASE+'amazon/','مبيعات أمازون','أمازون مصر — جاهزية البيع وحاسبة الربح']
+  ];
+  fixes.forEach(function(fx){var it=byId(fx[0]);if(!it)return;
+    if(!it.url&&!hasUrl(fx[1])){it.url=fx[1];changed.push('كمّلنا لينك «'+it.name+'»')}
+    if(it.name===fx[2])it.name=fx[3];
+  });
+  seed().forEach(function(sd){
+    if((sd.id==='sm1'||sd.id==='games')&&!hasUrl(sd.url)&&!byId(sd.id)){
+      items.push(sd);changed.push('ضفنا «'+sd.name+'»');
+    }
+  });
+  items.forEach(function(x){if(!x.added)x.added=todayIso()});
+  return changed;
+}
+var loaded=load(),items=loaded.items,filter='all',query='',editing=null,saveWarned=false;
+(function init(){
+  var v=null;try{v=localStorage.getItem(KEY+'_v')}catch(e){}
+  if(v!==VER){
+    if(!loaded.fresh&&items.length){
+      var changed=migrate(items);
+      if(changed.length)notices.push('حدّثنا قائمتك على آخر سيستماتك: '+changed.join('، ')+'. بياناتك وتعديلاتك زي ما هي.');
+    }
+    save();
+    try{localStorage.setItem(KEY+'_v',VER)}catch(e){}
+  }
+  if(notices.length){
+    document.getElementById('notice').innerHTML=notices.map(function(n){
+      return '<div class="notice" role="status">'+esc(n)+'</div>'}).join('');
+  }
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+})();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(items));return true}
+  catch(e){
+    if(!saveWarned){saveWarned=true;
+      document.getElementById('notice').innerHTML+='<div class="notice" role="alert">⚠️ المتصفح مش سامح يحفظ هنا، فتعديلاتك ممكن تضيع لما تقفل. افتح الملف من متصفح عادي، وخد «نسخة احتياطية» من تحت دلوقتي.</div>';
+    }
+    return false;
+  }
+}
+function reasons(x){
+  var r=[];
+  if(x.status==='need')r.push('حالته: محتاج انتباه');
+  if(x.status==='stop')r.push('واقف');
+  var d=daysUntil(x.renew);
+  if(d!==null){
+    if(d<0)r.push('الميعاد عدّى من '+plural(-d));
+    else if(d===0)r.push('الميعاد النهارده');
+    else if(d===1)r.push('الميعاد بكره');
+    else if(d<=7)r.push('باقي '+plural(d)+' على الميعاد');
+  }
+  if(x.status==='run'||x.status==='test'){
+    if(x.checked){var a=daysAgo(x.checked);if(a!==null&&a>=14)r.push('ماراجعتوش من '+plural(a))}
+    else if(!x.added||daysAgo(x.added)>=7)r.push('لسه ماراجعتوش ولا مرة');
+  }
+  return r;
+}
+function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
+var toastTimer=null,undoFn=null;
+function toast(msg,undo){
+  document.getElementById('toastTx').textContent=msg;
+  undoFn=undo||null;
+  document.getElementById('toastUndo').style.display=undo?'':'none';
+  var t=document.getElementById('toast');t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},6000);
+}
+document.getElementById('toastUndo').onclick=function(){
+  if(undoFn)undoFn();undoFn=null;
+  document.getElementById('toast').classList.remove('show');
+};
 function render(){
-var n=items.length,run=items.filter(function(x){return x.status==='run'}).length;
-var need=items.filter(function(x){return reasons(x).length});
-document.getElementById('sum').innerHTML='<div><b>'+n+'</b><span>إجمالي</span></div><div><b style="color:var(--ok)">'+run+'</b><span>شغّالة</span></div><div><b style="color:var(--wa)">'+need.length+'</b><span>محتاجة انتباه</span></div>';
-var a=document.getElementById('att');
-if(!n)a.innerHTML='';
-else if(!need.length)a.innerHTML='<div class="att good">✅ مفيش حاجة محتاجة انتباهك دلوقتي.</div>';
-else a.innerHTML='<div class="att"><b>⚠️ محتاج انتباهك:</b><ul>'+need.map(function(x){return '<li><b>'+e(x.name)+'</b>: '+reasons(x).map(e).join('، ')+'</li>'}).join('')+'</ul></div>';
-var fs=[['all','الكل'],['need','محتاج انتباه'],['run','شغّال'],['test','بتجرّب'],['idea','أفكار']];
-var fe=document.getElementById('filters');fe.innerHTML='';
-fs.forEach(function(f){var b=document.createElement('button');b.textContent=f[1];if(filter===f[0])b.className='on';b.onclick=function(){filter=f[0];render()};fe.appendChild(b)});
-var L=document.getElementById('list');L.innerHTML='';
-var shown=items.filter(function(x){return filter==='all'||(filter==='need'?reasons(x).length>0:x.status===filter)});
-if(!shown.length){L.innerHTML='<div class="empty">'+(n?'مفيش حاجة هنا.':'لسه مفيش حاجة. دوس «+ إضافة» تحت.')+'</div>';return}
-shown.forEach(function(x){
-var s=ST[x.status]||ST.idea,c=document.createElement('div');c.className='card '+s[1];
-var d=days(x.renew),h='<div class="top"><div class="nm">'+e(x.name)+'</div><span class="badge">'+s[0]+'</span></div><div class="row">'+e(x.type)+'</div>';
-if(x.limit)h+='<div class="row">الحد المجاني: <b>'+e(x.limit)+'</b></div>';
-if(x.renew)h+='<div class="row">التجديد: <b>'+e(x.renew)+'</b>'+(d===null?'':d<0?' <span class="warn">(عدّى)</span>':d<=3?' <span class="warn">(باقي '+d+' يوم)</span>':' (باقي '+d+' يوم)')+'</div>';
-if(x.note)h+='<div class="row">'+e(x.note)+'</div>';
-h+='<div class="row">آخر مراجعة: <b>'+(x.checked?(age(x.checked)===0?'النهارده':'من '+age(x.checked)+' يوم'):'لسه')+'</b></div><div class="btns"></div>';
-c.innerHTML=h;var B=c.querySelector('.btns');
-if(/^https?:\/\//.test(x.url)){var o=document.createElement('a');o.className='btn';o.href=x.url;o.target='_blank';o.rel='noopener';o.textContent='🔗 افتح';B.appendChild(o)}
-var u=document.createElement('button');u.className='p';u.textContent='✔ حدّثت';u.onclick=function(){x.checked=iso(new Date());save();render()};B.appendChild(u);
-var ed=document.createElement('button');ed.textContent='✏️ تعديل';ed.onclick=function(){openDlg(x)};B.appendChild(ed);
-L.appendChild(c)})}
+  var n=items.length;
+  var run=items.filter(function(x){return x.status==='run'}).length;
+  var need=items.filter(function(x){return reasons(x).length});
+  var sum=document.getElementById('sum');sum.innerHTML='';
+  [['all',n,'إجمالي',''],['run',run,'شغّالة','var(--ok)'],['need',need.length,'محتاجة انتباه','var(--wa)']].forEach(function(s){
+    var b=document.createElement('button');b.type='button';
+    b.setAttribute('aria-label','عرض: '+s[2]+' ('+s[1]+')');
+    b.innerHTML='<b'+(s[3]?' style="color:'+s[3]+'"':'')+'>'+s[1]+'</b><span>'+s[2]+'</span>';
+    b.onclick=function(){filter=s[0];render()};
+    sum.appendChild(b);
+  });
+  var a=document.getElementById('att');
+  if(!n)a.innerHTML='';
+  else if(!need.length)a.innerHTML='<div class="att good">✅ مفيش حاجة محتاجة انتباهك دلوقتي.</div>';
+  else a.innerHTML='<div class="att"><b>⚠️ محتاج انتباهك:</b><ul>'+need.map(function(x){
+    return '<li><b>'+esc(x.name)+'</b>: '+reasons(x).map(esc).join('، ')+'</li>'}).join('')+'</ul></div>';
+  var fs=[['all','الكل'],['need','محتاج انتباه'],['run','شغّال'],['test','بتجرّب'],['stop','واقف'],['idea','أفكار']];
+  var fe=document.getElementById('filters');fe.innerHTML='';
+  fs.forEach(function(f){
+    var b=document.createElement('button');b.type='button';b.textContent=f[1];
+    b.setAttribute('aria-pressed',filter===f[0]?'true':'false');
+    if(filter===f[0])b.className='on';
+    b.onclick=function(){filter=f[0];render()};fe.appendChild(b);
+  });
+  var L=document.getElementById('list');L.innerHTML='';
+  var q=query.trim().toLowerCase();
+  var shown=items.filter(function(x){
+    if(q&&(x.name+' '+x.type+' '+x.note).toLowerCase().indexOf(q)<0)return false;
+    return filter==='all'||(filter==='need'?reasons(x).length>0:x.status===filter);
+  });
+  if(!shown.length){
+    var msg=!n?'لسه مفيش حاجة. دوس «+ إضافة» تحت وابدأ.':
+      q?'مفيش نتيجة لـ«'+esc(query.trim())+'». جرّب كلمة تانية أو امسح البحث.':
+      filter==='need'?'✅ مفيش حاجة محتاجة انتباهك دلوقتي.':'مفيش حاجة في الفلتر ده.';
+    L.innerHTML='<div class="empty">'+msg+'</div>';return;
+  }
+  shown.forEach(function(x){
+    var s=ST[x.status]||ST.idea,c=document.createElement('div');c.className='card '+s[1];
+    var d=daysUntil(x.renew);
+    var h='<div class="top"><div class="nm">'+esc(x.name)+'</div><span class="badge">'+s[0]+'</span></div><div class="row">'+esc(x.type)+'</div>';
+    if(x.limit)h+='<div class="row">الحد المجاني: <b>'+esc(x.limit)+'</b></div>';
+    if(x.renew)h+='<div class="row">التجديد / آخر ميعاد: <b>'+esc(fmtDate(x.renew))+'</b>'+
+      (d===null?' <span class="bad">(تاريخ مكتوب غلط — عدّله)</span>':
+       d<0?' <span class="bad">(عدّى من '+plural(-d)+')</span>':
+       d===0?' <span class="warn">(النهارده)</span>':
+       d===1?' <span class="warn">(بكره)</span>':
+       d<=7?' <span class="warn">(باقي '+plural(d)+')</span>':' (باقي '+plural(d)+')')+'</div>';
+    if(x.note)h+='<div class="row">'+esc(x.note)+'</div>';
+    var a2=daysAgo(x.checked);
+    h+='<div class="row">آخر مراجعة: <b>'+(x.checked&&a2!==null?(a2===0?'النهارده':a2===1?'امبارح':'من '+plural(a2)):'لسه')+'</b></div><div class="btns"></div>';
+    c.innerHTML=h;var B=c.querySelector('.btns');
+    if(x.url){
+      var o=document.createElement('a');o.className='btn';o.href=x.url;o.target='_blank';o.rel='noopener noreferrer';
+      var host=x.url;try{host=new URL(x.url).hostname}catch(e){}
+      o.textContent='🔗 افتح';o.setAttribute('aria-label','افتح '+x.name+' ('+host+') في تبويب جديد');
+      o.title=x.url;B.appendChild(o);
+    }
+    var u=document.createElement('button');u.type='button';u.className='p';u.textContent='✔ حدّثت';
+    u.setAttribute('aria-label','سجّل إنك راجعت '+x.name+' النهارده');
+    u.onclick=function(){
+      if(x.checked===todayIso()){toast('«'+x.name+'» متراجعة النهارده أصلاً ✅');return}
+      var prev=x.checked;x.checked=todayIso();save();render();
+      toast('اتسجلت مراجعة «'+x.name+'» النهارده ✅',function(){x.checked=prev;save();render()});
+    };
+    B.appendChild(u);
+    var ed=document.createElement('button');ed.type='button';ed.textContent='✏️ تعديل';
+    ed.setAttribute('aria-label','تعديل '+x.name);
+    ed.onclick=function(){openDlg(x)};B.appendChild(ed);
+    L.appendChild(c);
+  });
+}
 var dlg=document.getElementById('dlg'),f=document.getElementById('f');
-function openDlg(x){editing=x||null;document.getElementById('dt').textContent=x?'تعديل':'إضافة جديد';
-['name','type','status','url','limit','renew','note'].forEach(function(k){f.elements[k].value=x?(x[k]||''):(k==='status'?'test':k==='type'?'تطبيق':'')});
-document.getElementById('del').style.display=x?'':'none';
-if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
+function openDlg(x){
+  editing=x||null;
+  document.getElementById('dt').textContent=x?'تعديل: '+x.name:'إضافة جديد';
+  document.getElementById('ferr').textContent='';
+  ['name','type','status','url','limit','renew','note'].forEach(function(k){
+    f.elements[k].value=x?(x[k]||''):(k==='status'?'test':k==='type'?'تطبيق':'');
+  });
+  document.getElementById('del').style.display=x?'':'none';
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  setTimeout(function(){f.elements.name.focus()},50);
+}
 function closeDlg(){if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
-f.onsubmit=function(ev){ev.preventDefault();var v={};['name','type','status','url','limit','renew','note'].forEach(function(k){v[k]=f.elements[k].value.trim()});
-if(!v.name)return;
-if(v.url&&!/^https?:\/\//.test(v.url))v.url='https://'+v.url;
-if(editing){for(var k in v)editing[k]=v[k]}else{v.id='i'+Date.now();v.checked='';items.unshift(v)}
-save();closeDlg();render()};
+dlg.addEventListener('click',function(ev){if(ev.target===dlg)closeDlg()});
+function formError(msg,field){
+  document.getElementById('ferr').textContent=msg;
+  if(field)f.elements[field].focus();
+}
+f.onsubmit=function(ev){
+  ev.preventDefault();
+  var v={};
+  ['name','type','status','url','limit','renew','note'].forEach(function(k){v[k]=f.elements[k].value.trim()});
+  if(!v.name){formError('اكتب اسم الأول — الاسم ماينفعش يبقى فاضي.','name');return}
+  if(v.url){
+    var cu=cleanUrl(v.url);
+    if(!cu){formError('اللينك ده مش مظبوط. اكتبه زي example.com أو https://example.com','url');return}
+    v.url=cu;
+  }
+  if(v.renew&&!parseDate(v.renew)){formError('تاريخ التجديد مش مظبوط. اختار تاريخ حقيقي من التقويم.','renew');return}
+  if(editing){for(var k in v)editing[k]=v[k];toast('اتحفظ تعديل «'+v.name+'» ✅')}
+  else{v.id=uid();v.checked='';v.added=todayIso();items.unshift(v);toast('اتضاف «'+v.name+'» ✅')}
+  save();closeDlg();render();
+};
 document.getElementById('cancel').onclick=closeDlg;
-document.getElementById('del').onclick=function(){if(editing&&confirm('تمسح «'+editing.name+'»؟')){items=items.filter(function(i){return i!==editing});save();closeDlg();render()}};
+document.getElementById('del').onclick=function(){
+  if(!editing)return;
+  if(confirm('تمسح «'+editing.name+'»؟ تقدر تتراجع بعدها على طول من زرار «تراجع».')){
+    var idx=items.indexOf(editing),gone=editing;
+    items=items.filter(function(i){return i!==editing});
+    save();closeDlg();render();
+    toast('اتمسح «'+gone.name+'»',function(){items.splice(Math.min(idx,items.length),0,gone);save();render()});
+  }
+};
 document.getElementById('add').onclick=function(){openDlg(null)};
-document.getElementById('theme').onclick=function(){document.body.classList.toggle('dark');try{localStorage.setItem(KEY+'_t',document.body.classList.contains('dark')?'1':'0')}catch(e){}};
-try{if(localStorage.getItem(KEY+'_t')==='1')document.body.classList.add('dark')}catch(e){}
-document.getElementById('exp').onclick=function(){var b=new Blob([JSON.stringify(items,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ai-tracker-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove()};
+document.getElementById('q').addEventListener('input',function(ev){query=ev.target.value;render()});
+/* الوضع الليلي: اختيار المستخدم أولاً، وبعده إعداد الجهاز */
+function setTheme(dark,saveIt){
+  document.body.classList.toggle('dark',dark);
+  if(saveIt){try{localStorage.setItem(KEY+'_t',dark?'1':'0')}catch(e){}}
+}
+(function(){
+  var saved=null;try{saved=localStorage.getItem(KEY+'_t')}catch(e){}
+  if(saved==='1')setTheme(true,false);
+  else if(saved===null&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)setTheme(true,false);
+})();
+document.getElementById('theme').onclick=function(){
+  setTheme(!document.body.classList.contains('dark'),true);
+};
+function downloadBackup(prefix){
+  var payload={app:'ai-tracker',version:2,exportedAt:new Date().toISOString(),items:items};
+  var b=new Blob([JSON.stringify(payload,null,1)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download=(prefix||'ai-tracker-backup-')+todayIso()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+}
+document.getElementById('exp').onclick=function(){
+  downloadBackup();
+  toast('نزّلت نسخة احتياطية فيها '+items.length+' نظام ⬇️ احفظها في مكان أمان.');
+};
 document.getElementById('imp').onclick=function(){document.getElementById('file').click()};
-document.getElementById('file').onchange=function(ev){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;if(confirm('هيستبدل اللي عندك بالنسخة دي. متأكد؟')){items=d.map(function(x){return {id:String(x.id||Math.random()),name:String(x.name||'بدون اسم'),type:String(x.type||''),status:ST[x.status]?x.status:'idea',url:String(x.url||''),limit:String(x.limit||''),renew:String(x.renew||''),note:String(x.note||''),checked:String(x.checked||'')}});save();render()}}catch(e){alert('الملف ده مش نسخة صالحة.')}};if(ev.target.files[0])r.readAsText(ev.target.files[0]);ev.target.value=''};
-document.getElementById('reset').onclick=function(){if(confirm('هيرجّع القائمة الأولى ويمسح تعديلاتك. متأكد؟')){items=seed();save();render()}};
+document.getElementById('file').onchange=function(ev){
+  var file=ev.target.files[0];ev.target.value='';
+  if(!file)return;
+  if(file.size>1024*1024){alert('الملف ده كبير قوي ('+Math.round(file.size/1024)+' كيلوبايت) ومش شكله نسخة من المتتبع. النسخة الصح بتكون صغيرة.');return}
+  var r=new FileReader();
+  r.onerror=function(){alert('معرفناش نقرا الملف ده. جرّب تختاره تاني.')};
+  r.onload=function(){
+    var d=null;
+    try{d=JSON.parse(r.result)}catch(e){}
+    var arr=Array.isArray(d)?d:(d&&Array.isArray(d.items)?d.items:null);
+    if(!arr){alert('الملف ده مش نسخة صالحة من المتتبع. اختار ملف النسخة الاحتياطية اللي نزّلته من هنا قبل كده.');return}
+    if(!arr.length){alert('النسخة دي فاضية (مفيهاش أي نظام)، فمش هنستبدل بيها اللي عندك.');return}
+    if(arr.length>500){alert('الملف ده فيه '+arr.length+' سجل، وده أكتر بكتير من الطبيعي. شكله مش نسخة متتبع.');return}
+    var seen={},clean=[],dropped=0;
+    arr.forEach(function(x){var s=sanitize(x,seen);if(s){if(!s.added)s.added=s.checked||todayIso();clean.push(s)}else dropped++});
+    if(!clean.length){alert('الملف ده مفيهوش أي نظام صالح للاسترجاع. اللي عندك زي ما هو، ما اتمسش.');return}
+    var when=(d&&d.exportedAt&&parseDate(String(d.exportedAt).slice(0,10)))?' من نسخة اتعملت '+fmtDate(String(d.exportedAt).slice(0,10)):'';
+    var msg='الملف فيه '+clean.length+' نظام'+when+(dropped?' ('+dropped+' سجل بايظ هيتشال)':'')+
+      '.\nهيستبدل الـ'+items.length+' اللي عندك دلوقتي.\nقبل ما نستبدل، هننزّل نسخة من اللي عندك احتياطياً.\nمتأكد؟';
+    if(!confirm(msg))return;
+    downloadBackup('ai-tracker-before-restore-');
+    items=clean;save();render();
+    toast('اتاسترجعت النسخة: '+clean.length+' نظام ✅');
+  };
+  r.readAsText(file);
+};
+document.getElementById('reset').onclick=function(){
+  if(confirm('هيرجّع القائمة الافتراضية ('+seed().length+' سيستمات) ويمسح تعديلاتك.\nقبلها هننزّل نسخة من اللي عندك احتياطياً.\nمتأكد؟')){
+    downloadBackup('ai-tracker-before-reset-');
+    items=seed();save();render();
+    toast('رجعنا للبداية. نسختك القديمة نزلت كملف احتياطي.');
+  }
+};
+/* لو الصفحة فضلت مفتوحة لبعد نص الليل، حدّث حسابات التواريخ */
+document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+window.addEventListener('focus',render);
 render();
 })();
 </script>

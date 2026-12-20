@@ -14,10 +14,16 @@ h1{font-size:26px;margin:8px 0 2px}
 .card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .card h2{font-size:18px;margin:0 0 10px}
 label{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
-.hint{font-weight:400;color:#7a7466;font-size:13px}
+.hint{font-weight:400;color:#5f594c;font-size:13px}
 input,textarea,select{width:100%;font:inherit;padding:12px;border:1.5px solid #d8d2c2;border-radius:10px;background:#fffdf8}
 textarea{min-height:90px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:none;border-color:#1f7a4d}
+input:focus,textarea:focus,select:focus{outline:3px solid rgba(31,122,77,.35);border-color:#1f7a4d}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid rgba(31,122,77,.5);outline-offset:2px}
+input[aria-invalid="true"]{border-color:#b3261e;background:#fff5f4}
+.topnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}.topnav a{background:#e8e2d2;color:#1d1b16;text-decoration:none;font-weight:700;border-radius:20px;padding:8px 14px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+.warn{background:#fff4d6;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.thumb{position:relative}.thumb button{position:absolute;top:-6px;inset-inline-end:-6px;width:28px;height:28px;min-height:28px;padding:0;margin:0;border-radius:50%;background:#b3261e;font-size:15px;line-height:1}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}.chk input{width:22px;height:22px;flex:none;margin-top:3px}
 .row{display:flex;gap:10px}.row>*{flex:1}
 button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;background:#1f7a4d;color:#fff;width:100%;font-size:17px;margin-top:12px}
 button.sec{background:#e8e2d2;color:#1d1b16}
@@ -35,60 +41,71 @@ code{background:#eee8d8;padding:1px 6px;border-radius:5px;direction:ltr;unicode-
 </head>
 <body>
 <div class="wrap">
+<nav class="topnav" aria-label="روابط"><a href="./pagemaker-guide.html">📖 الدليل</a><a href="./tracker/">🧭 المتتبع (باقي السيستمات)</a></nav>
 <h1>مصنع الصفحات</h1>
-<p class="sub">اكتب اسم المنتج أو الفكرة، واطلع بصفحة بيع كاملة جاهزة: عنوان ووصف وصور وزرار شراء.</p>
+<p class="sub">اكتب اسم المنتج أو الفكرة، واطلع بصفحة بيع كاملة جاهزة: عنوان ووصف وصور وزرار شراء. <span class="tag">نسخة 2026-12-20 — محسّنة</span></p>
 
 <div class="card">
 <h2>١. إعداداتك (مرة واحدة)</h2>
-<label>مفتاح جيميني <span class="hint">(مجاني من aistudio.google.com، بيتحفظ على جهازك بس)</span></label>
+<label for="key">مفتاح جيميني <span class="hint">(مجاني من aistudio.google.com، بيتحفظ على جهازك بس)</span></label>
 <input id="key" type="password" placeholder="AIza..." autocomplete="off" dir="ltr">
-<label>رقم واتساب للطلبات <span class="hint">(بالكود الدولي من غير +، مثال 201001234567)</span></label>
-<input id="wa" inputmode="numeric" placeholder="20100xxxxxxx" dir="ltr">
+<label for="wa">رقم واتساب للطلبات <span class="hint">(بالكود الدولي من غير +، مثال 201001234567)</span></label>
+<input id="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="20100xxxxxxx" dir="ltr">
 <details style="margin-top:12px"><summary>إعدادات اختيارية (صور جاهزة، نشر أوتوماتيك)</summary>
-<label>مفتاح Pexels <span class="hint">(مجاني من pexels.com/api، لصور ستوك لو مفيش صور عندك)</span></label>
+<label for="pexels">مفتاح Pexels <span class="hint">(مجاني من pexels.com/api، لصور ستوك لو مفيش صور عندك)</span></label>
 <input id="pexels" type="password" dir="ltr" autocomplete="off">
-<label>GitHub: اسم المستخدم</label>
+<label for="ghuser">GitHub: اسم المستخدم</label>
 <input id="ghuser" dir="ltr" autocomplete="off">
-<label>GitHub: توكن <span class="hint">(classic token بصلاحية repo، بيتحفظ على جهازك بس)</span></label>
+<label for="ghtoken">GitHub: توكن <span class="hint">(classic token بصلاحية repo، بيتحفظ على جهازك بس)</span></label>
 <input id="ghtoken" type="password" dir="ltr" autocomplete="off">
-<label>GitHub: اسم المستودع اللي هتتنشر فيه الصفحات</label>
+<label for="ghrepo">GitHub: اسم المستودع اللي هتتنشر فيه الصفحات</label>
 <input id="ghrepo" dir="ltr" value="my-pages">
 </details>
+<div class="warn">⚠️ المفتاح والتوكن زي كلمة السر: ما تشاركهمش مع أي حد، ولا تبعتهم في رسالة أو صورة. بيتحفظوا على جهازك بس (localStorage)، وبيتبعتوا لجوجل/GitHub بس وقت الاستخدام. وضع «من غير مفتاح» تحت بيشتغل من غير أي مفتاح ومن غير نت.</div>
 <button class="sec" id="save">حفظ الإعدادات</button>
+<button class="sec" id="clearset" type="button">مسح الإعدادات والمفاتيح من الجهاز</button>
+<div class="log" id="savelog" role="status" aria-live="polite"></div>
 </div>
 
 <div class="card">
 <h2>٢. المنتج</h2>
-<label>اسم المنتج أو الفكرة</label>
+<label for="idea">اسم المنتج أو الفكرة</label>
 <textarea id="idea" placeholder="مثال: شنطة جلد يدوية للابتوب، أو كورس تعلم التصوير بالموبايل"></textarea>
 <div class="row">
-<div><label>السعر <span class="hint">(اختياري)</span></label><input id="price" placeholder="٣٥٠ جنيه"></div>
-<div><label>اللغة</label><select id="lang"><option value="ar">عربي</option><option value="en">English</option></select></div>
+<div><label for="price">السعر <span class="hint">(اختياري)</span></label><input id="price" inputmode="text" placeholder="٣٥٠ جنيه"></div>
+<div><label for="lang">اللغة</label><select id="lang"><option value="ar">عربي</option><option value="en">English</option></select></div>
 </div>
-<label>لينك الشراء <span class="hint">(اختياري. لو سبته فاضي الزرار هيفتح واتساب برسالة جاهزة)</span></label>
-<input id="buy" dir="ltr" placeholder="https://...">
-<label>صور المنتج بتاعتك <span class="hint">(اختياري، أحسن حاجة للمبيعات. لحد ٣ صور)</span></label>
+<label for="buy">لينك الشراء <span class="hint">(اختياري. لو سبته فاضي الزرار هيفتح واتساب برسالة جاهزة)</span></label>
+<input id="buy" type="url" inputmode="url" dir="ltr" placeholder="https://...">
+<label for="photos">صور المنتج بتاعتك <span class="hint">(اختياري، أحسن حاجة للمبيعات. لحد ٣ صور)</span></label>
 <input id="photos" type="file" accept="image/*" multiple>
 <div class="thumbs" id="thumbs"></div>
-<button id="go">اعمل الصفحة</button>
-<div class="log" id="log"></div>
+<label class="chk" for="skipimg"><input type="checkbox" id="skipimg"><span>تخطّي توليد الصور بالذكاء الاصطناعي <span class="hint">(أسرع وبيوفّر حصّة جيميني؛ هيتحط تصميم بديل مكان الصور الناقصة)</span></span></label>
+<button id="go">اعمل الصفحة بجيميني (محتاج نت ومفتاح)</button>
+<button class="sec" id="manual" type="button">اعمل صفحة من غير مفتاح — وضع يدوي أوفلاين</button>
+<p class="hint">الوضع اليدوي بيبني الصفحة من كلامك إنت بس، من غير ذكاء اصطناعي ومن غير نت، وكل النص قابل للتعديل بعدها. راجعه وكمّله بنفسك قبل النشر.</p>
+<div class="log" id="log" role="status" aria-live="polite"></div>
 </div>
 
 <div class="card hide" id="out">
 <h2>٣. صفحتك</h2>
-<iframe id="prev" title="معاينة"></iframe>
+<iframe id="prev" title="معاينة الصفحة" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+<p class="hint">المعاينة بتتحدث لوحدها وانت بتعدّل. زرار الشراء في المعاينة بيفتح في تبويب جديد لو دوست عليه.</p>
 <details open style="margin-top:12px"><summary>عدّل النص</summary>
-<label>العنوان</label><input id="e_title">
-<label>الجملة تحت العنوان</label><input id="e_tag">
-<label>الوصف</label><textarea id="e_desc"></textarea>
-<label>السعر</label><input id="e_price">
-<label>كلمة الزرار</label><input id="e_cta">
+<label for="e_title">العنوان</label><input id="e_title">
+<label for="e_tag">الجملة تحت العنوان</label><input id="e_tag">
+<label for="e_desc">الوصف</label><textarea id="e_desc"></textarea>
+<label for="e_price">السعر <span class="hint">(سيبه فاضي لو مش عايز سعر يظهر)</span></label><input id="e_price">
+<label for="e_cta">كلمة الزرار</label><input id="e_cta">
 <button class="sec" id="upd">حدّث المعاينة</button>
 </details>
+<label for="e_file">اسم ملف الصفحة عند التنزيل <span class="hint">(حروف إنجليزي وأرقام وشرطة بس)</span></label><input id="e_file" dir="ltr">
 <button id="dl">نزّل الصفحة (ملف HTML)</button>
+<div class="log" id="dllog" role="status" aria-live="polite"></div>
 <button class="sec" id="pub">انشر على GitHub Pages (لينك مجاني)</button>
-<div class="log" id="publog"></div>
-<p class="hint">النشر اليدوي: نزّل الملف وارفعه على app.netlify.com/drop أو أي استضافة مجانية.</p>
+<div class="log" id="publog" role="status" aria-live="polite"></div>
+<p class="hint">النشر اليدوي: نزّل الملف وارفعه على <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> أو أي استضافة مجانية. من غير حساب اللينك ممكن يبقى مؤقت؛ الحساب المجاني بيخليه ثابت. النشر على GitHub بيعمل مستودع <b>عام</b> (أي حد يقدر يشوف الصفحات المنشورة) — التوكن نفسه ما بيتنشرش.</p>
+<nav class="topnav" aria-label="روابط سفلية"><a href="./pagemaker-guide.html">📖 الدليل</a><a href="./tracker/">🧭 المتتبع (باقي السيستمات)</a></nav>
 </div>
 </div>
 
@@ -97,13 +114,73 @@ code{background:#eee8d8;padding:1px 6px;border-radius:5px;direction:ltr;unicode-
 var $ = function(i){return document.getElementById(i)};
 var S = {page:null, images:[], own:[]};
 
+/* ---------- safe storage (private mode / blocked storage must not kill the app) ---------- */
+var store={
+  get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set:function(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},
+  del:function(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+/* ---------- validation ---------- */
+function arDigits(t){return String(t||"").replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c)}).replace(/[۰-۹]/g,function(c){return "۰۱۲۳۴۵۶۷۸۹".indexOf(c)})}
+function normWa(t){return arDigits(t).replace(/[^0-9]/g,"").replace(/^00/,"")}
+function waError(t){
+  var d=normWa(t); if(!d)return "";
+  if(/^0/.test(d))return "رقم واتساب لازم يبدأ بكود الدولة من غير صفر في الأول. مثال مصر: 201001234567 (مش 01001234567).";
+  if(d.length<8||d.length>15)return "رقم واتساب شكله ناقص أو طويل زيادة ("+d.length+" رقم). اكتبه بالكود الدولي من غير + ومن غير مسافات، مثال 201001234567.";
+  return "";
+}
+function buyError(t){
+  t=String(t||"").trim(); if(!t)return "";
+  var u; try{u=new URL(t)}catch(e){return "لينك الشراء مش مفهوم. انسخه كامل زي https://example.com/order أو سيبه فاضي والزرار هيفتح واتساب."}
+  if(u.protocol!=="https:")return "لينك الشراء لازم يبدأ بـ https:// عشان يبقى آمن ويشتغل. اللي كتبته بيبدأ بـ "+u.protocol+" وده مرفوض.";
+  if(!u.hostname||u.hostname.indexOf(".")<0)return "لينك الشراء ناقص اسم الموقع. انسخه كامل من المتصفح.";
+  return "";
+}
+function priceError(t){
+  t=String(t||"").trim(); if(!t)return "";
+  if(/[<>{}]/.test(t))return "السعر فيه رموز غريبة. اكتبه ببساطة زي: ٣٥٠ جنيه.";
+  var n=arDigits(t).replace(/,/g,"");
+  if(/-\s*\d/.test(n))return "السعر بالسالب؟ اكتب سعر موجب زي: ٣٥٠ جنيه، أو سيبه فاضي.";
+  var m=n.match(/\d+(\.\d+)?/);
+  if(m&&parseFloat(m[0])===0)return "السعر صفر شكله غلطة. اكتب السعر الحقيقي أو سيب الخانة فاضية واكتب «السعر عند الطلب» في الوصف.";
+  return "";
+}
+function markBad(id,bad){var e=$(id);if(e)e.setAttribute("aria-invalid",bad?"true":"false");return bad}
+function checkCommon(){
+  /* returns error string or "" ; marks fields */
+  var e;
+  e=waError($("wa").value); markBad("wa",!!e); if(e)return e;
+  e=buyError($("buy").value); markBad("buy",!!e); if(e)return e;
+  e=priceError($("price").value); markBad("price",!!e); if(e)return e;
+  if(!$("buy").value.trim()&&!normWa($("wa").value))return "حط رقم واتساب أو لينك شراء، عشان زرار الشراء يشتغل. من غيرهم الصفحة هتبقى من غير طريقة طلب.";
+  return "";
+}
 /* ---------- settings ---------- */
 ["key","wa","pexels","ghuser","ghtoken","ghrepo"].forEach(function(k){
-  var v = localStorage.getItem("pm_"+k); if(v) $(k).value = v;
+  var v = store.get("pm_"+k); if(v) $(k).value = v;
 });
-$("save").onclick = function(){
-  ["key","wa","pexels","ghuser","ghtoken","ghrepo"].forEach(function(k){localStorage.setItem("pm_"+k,$(k).value.trim())});
-  say("اتحفظت الإعدادات على جهازك.");
+/* draft of the product (not photos, not secrets) so a reload does not lose work */
+["idea","price","lang","buy"].forEach(function(k){
+  var v=store.get("pm_draft_"+k); if(v&&!$(k).value)$(k).value=v;
+  $(k).addEventListener("input",function(){store.set("pm_draft_"+k,$(k).value)});
+  $(k).addEventListener("change",function(){store.set("pm_draft_"+k,$(k).value)});
+});
+function saveSettings(quiet){
+  var e=waError($("wa").value); markBad("wa",!!e);
+  if(e){if(!quiet){var l=$("savelog");l.className="log err";l.textContent="ما اتحفظش: "+e;$("wa").focus()}return false}
+  $("wa").value=normWa($("wa").value);
+  var ok=true;
+  ["key","wa","pexels","ghuser","ghtoken","ghrepo"].forEach(function(k){if(!store.set("pm_"+k,$(k).value.trim()))ok=false});
+  if(!quiet){var l2=$("savelog");l2.className="log"+(ok?"":" err");
+    l2.textContent=ok?"اتحفظت الإعدادات على جهازك بس. ما تشاركش المفتاح ولا التوكن مع حد.":"المتصفح رفض الحفظ (وضع خاص؟). الإعدادات هتفضل شغالة لحد ما تقفل الصفحة بس.";}
+  return ok;
+}
+$("save").onclick=function(){saveSettings(false)};
+$("clearset").onclick=function(){
+  if(!confirm("هتمسح المفاتيح والتوكن ورقم واتساب ومسودة المنتج من الجهاز ده. متأكد؟"))return;
+  ["key","wa","pexels","ghuser","ghtoken","ghrepo"].forEach(function(k){store.del("pm_"+k);$(k).value=k==="ghrepo"?"my-pages":""});
+  ["idea","price","buy"].forEach(function(k){store.del("pm_draft_"+k);$(k).value=""});
+  var l=$("savelog");l.className="log";l.textContent="اتمسحت الإعدادات من الجهاز.";
 };
 function say(t,bad){var l=$("log");l.textContent=t;l.className="log"+(bad?" err":"")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -121,19 +198,48 @@ function shrink(file,max){
     fr.onerror=rej;fr.readAsDataURL(file);
   });
 }
+function renderThumbs(){
+  $("thumbs").innerHTML=S.own.map(function(src,i){
+    return '<span class="thumb"><img src="'+src+'" alt="صورة منتج '+(i+1)+'"><button type="button" data-rm="'+i+'" aria-label="شيل صورة '+(i+1)+'">×</button></span>';
+  }).join("");
+  Array.prototype.forEach.call($("thumbs").querySelectorAll("[data-rm]"),function(b){
+    b.onclick=function(){S.own.splice(+b.getAttribute("data-rm"),1);renderThumbs();if(S.page){S.images=[S.own[0]||null,S.own[1]||null,S.own[2]||null];render()}say("اتشالت الصورة. فاضل "+S.own.length+" صورة.")};
+  });
+}
 $("photos").onchange=function(){
-  var fs=Array.prototype.slice.call($("photos").files,0,3);
+  var all=Array.prototype.slice.call($("photos").files),fs=all.slice(0,3),notes=[];
+  if(all.length>3)notes.push("اخترت "+all.length+" صور، هنستخدم أول ٣ بس.");
+  var bad=fs.filter(function(f){return !/^image\//.test(f.type)});
+  if(bad.length){say("في ملف مش صورة ("+bad.map(function(f){return f.name}).join("، ")+"). اختار صور بس (JPG أو PNG).",1);$("photos").value="";return}
+  var big=fs.filter(function(f){return f.size>15*1024*1024});
+  if(big.length){say("في صورة أكبر من ١٥ ميجا ("+big[0].name+")، صغّرها الأول.",1);$("photos").value="";return}
+  if(!fs.length){S.own=[];renderThumbs();return}
+  say("بنجهّز الصور...");
   Promise.all(fs.map(function(f){return shrink(f,1000)})).then(function(a){
-    S.own=a;$("thumbs").innerHTML=a.map(function(s){return '<img src="'+s+'">'}).join("");
+    S.own=a;renderThumbs();
+    say((notes.length?notes.join(" ")+" ":"")+"اتجهزت "+a.length+" صورة من صورك.");
+    if(S.page){S.images=[S.own[0]||null,S.own[1]||null,S.own[2]||null];render()}
+  }).catch(function(){
+    say("في صورة المتصفح ما عرفش يقراها (ممكن HEIC من آيفون). جرّب JPG أو PNG.",1);$("photos").value="";
   });
 };
 
 /* ---------- Gemini text ---------- */
 var TEXT_MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash-latest"];
 async function gemini(model,body,key,noRetry){
-  var u="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
+  var u="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent";
   for(var i=0;i<3;i++){
-    var r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    var ctl=("AbortController" in window)?new AbortController():null;
+    var timer=ctl?setTimeout(function(){ctl.abort()},90000):null;
+    var r;
+    try{
+      r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined});
+    }catch(e){
+      if(timer)clearTimeout(timer);
+      if(e&&e.name==="AbortError")throw new Error("جيميني أخد وقت طويل وما ردش. جرّب تاني، أو استخدم الوضع اليدوي الأوفلاين.");
+      throw new Error("ما وصلناش لجيميني. شكله مفيش نت أو النت قطع. اتأكد من الاتصال، أو استخدم الوضع اليدوي الأوفلاين.");
+    }
+    if(timer)clearTimeout(timer);
     if((r.status===429||r.status===503)&&!noRetry){await sleep(4000*(i+1));continue}
     var j=await r.json().catch(function(){return {}});
     if(!r.ok){var e=new Error((j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;throw e}
@@ -171,7 +277,9 @@ async function writeCopy(idea,price,lang,key){
   for(var i=0;i<TEXT_MODELS.length;i++){
     try{
       var j=await gemini(TEXT_MODELS[i],body,key);
-      var t=j.candidates[0].content.parts.map(function(p){return p.text||""}).join("");
+      var cand=j.candidates&&j.candidates[0];
+      if(!cand||!cand.content||!cand.content.parts)throw new Error("جيميني رد من غير نص (ممكن المحتوى اترفض). غيّر صياغة المنتج وجرّب تاني.");
+      var t=cand.content.parts.map(function(p){return p.text||""}).join("");
       var d=extractJSON(t);
       if(!d.title||!d.benefits||!d.benefits.length)throw new Error("رد ناقص");
       return clean(d);
@@ -188,7 +296,7 @@ async function geminiImage(prompt,key){
       var j=await gemini(IMG_MODELS[i],{contents:[{parts:[{text:prompt+". Photorealistic, clean, no text, no logos, no watermark."}]}],generationConfig:{responseModalities:["TEXT","IMAGE"]}},key,true);
       var ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content.parts)||[];
       for(var k=0;k<ps.length;k++){var d=ps[k].inlineData||ps[k].inline_data;if(d&&d.data){return await shrinkData("data:"+(d.mimeType||d.mime_type||"image/png")+";base64,"+d.data)}}
-    }catch(e){ if(e.status===429||e.status===404||e.status===400||e.status===403){continue} }
+    }catch(e){ if(e.status===403){S.imgBlocked=true;return null} if(e.status===429||e.status===404||e.status===400){continue} }
   }
   return null;
 }
@@ -209,8 +317,10 @@ async function pexelsImage(term,key,n){
 }
 async function getImages(d,key){
   var out=[null,null,null],pk=($("pexels").value||"").trim(),src=[];
+  var skip=$("skipimg").checked;
   for(var i=0;i<3;i++){
     if(S.own[i]){out[i]=S.own[i];src.push("صورتك");continue}
+    if(skip){src.push("تصميم");continue}
     say("بعمل صورة "+(i+1)+" من 3...");
     var im=await geminiImage((d.image_prompts&&d.image_prompts[i])||d.title,key);
     if(im){out[i]=im;src.push("جيميني");continue}
@@ -226,9 +336,16 @@ function buyHref(buy,wa,title,lang){
   var msg=lang==="ar"?("عايز أطلب: "+title):("I want to order: "+title);
   return "https://wa.me/"+String(wa||"").replace(/\D/g,"")+"?text="+encodeURIComponent(msg);
 }
-function hex(c){return /^#[0-9a-f]{6}$/i.test(c||"")?c:"#1f7a4d"}
+function hex(c){
+  if(!/^#[0-9a-f]{6}$/i.test(c||""))return "#1f7a4d";
+  var r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);
+  var lum=(0.2126*r+0.7152*g+0.0722*b)/255;
+  while(lum>0.45){r=Math.round(r*0.8);g=Math.round(g*0.8);b=Math.round(b*0.8);lum=(0.2126*r+0.7152*g+0.0722*b)/255}
+  function h(n){return ("0"+n.toString(16)).slice(-2)}
+  return "#"+h(r)+h(g)+h(b);
+}
 function buildPage(d,imgs,o){
-  var ar=o.lang==="ar",acc=hex(d.accent),href=buyHref(o.buy,o.wa,d.title,o.lang);
+  var ar=o.lang==="ar",acc=hex(d.accent),href=buyHref(buyError(o.buy)?"":o.buy,o.wa,d.title,o.lang);
   var paras=String(d.description||"").split(/\n\s*\n/).map(function(p){return "<p>"+esc(p)+"</p>"}).join("");
   function pic(i,cls){return imgs[i]?'<img class="'+cls+'" src="'+imgs[i]+'" alt="'+esc(d.title)+'">':""}
   var hero=imgs[0]?pic(0,"hero"):'<div class="hero art"><span>'+esc(Array.from(String(d.title||"؟").trim())[0]||"؟")+'</span></div>';
@@ -249,70 +366,171 @@ function buildPage(d,imgs,o){
   'details{background:#f6f4ee;border-radius:12px;padding:12px 14px;margin:8px 0}summary{font-weight:700;cursor:pointer}details p{margin:8px 0 0}'+
   '.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -2px 12px rgba(0,0,0,.15);padding:10px 16px}.bar .btn{margin:0;max-width:680px;margin:0 auto}</style></head><body>'+
   '<header><div class="w"><h1>'+esc(d.title)+'</h1><p class="tg">'+esc(d.tagline)+'</p></div></header>'+hero+
-  '<div class="w">'+price+'<a class="btn" href="'+esc(href)+'">'+cta+'</a>'+
-  '<section>'+paras+(imgs[1]?pic(1,"im"):"")+'</section>'+
-  '<section><h2>'+hd.why+'</h2><div class="g">'+ben+'</div>'+(imgs[2]?pic(2,"im"):"")+'</section>'+
+  '<div class="w">'+price+'<a class="btn" target="_blank" rel="noopener" href="'+esc(href)+'">'+cta+'</a>'+
+  (paras||imgs[1]?'<section>'+paras+(imgs[1]?pic(1,"im"):"")+'</section>':"")+
+  (ben||imgs[2]?'<section>'+(ben?'<h2>'+hd.why+'</h2><div class="g">'+ben+'</div>':"")+(imgs[2]?pic(2,"im"):"")+'</section>':"")+
   (steps?'<section><h2>'+hd.how+'</h2><ol>'+steps+'</ol></section>':"")+
   (faq?'<section><h2>'+hd.faq+'</h2>'+faq+'</section>':"")+
-  '<a class="btn" href="'+esc(href)+'">'+cta+'</a></div><div class="bar"><a class="btn" href="'+esc(href)+'">'+cta+(o.price?" · "+esc(o.price):"")+'</a></div></body></html>';
+  '<a class="btn" target="_blank" rel="noopener" href="'+esc(href)+'">'+cta+'</a></div><div class="bar"><a class="btn" target="_blank" rel="noopener" href="'+esc(href)+'">'+cta+(o.price?" · "+esc(o.price):"")+'</a></div></body></html>';
 }
 
 /* ---------- flow ---------- */
-function opts(){return{lang:$("lang").value,buy:$("buy").value.trim(),wa:$("wa").value.trim(),price:$("e_price").value||$("price").value.trim(),cta:$("e_cta").value.trim()}}
+function opts(){return{lang:$("lang").value,buy:$("buy").value.trim(),wa:normWa($("wa").value),price:$("e_price").value.trim(),cta:$("e_cta").value.trim()}}
 function render(){
+  if(!S.page)return false;
   var d=S.page;
-  d.title=clean($("e_title").value)||d.title;d.tagline=clean($("e_tag").value)||d.tagline;d.description=clean($("e_desc").value)||d.description;
-  var o=opts();S.html=buildPage(d,S.images,o);$("prev").srcdoc=S.html;
+  var t=clean($("e_title").value);
+  if(!t){markBad("e_title",true);say("العنوان فاضي. اكتب عنوان للصفحة عشان المعاينة تتحدث.",1);return false}
+  markBad("e_title",false);
+  var pe=priceError($("e_price").value);markBad("e_price",!!pe);
+  if(pe){say(pe,1);return false}
+  d.title=t;d.tagline=clean($("e_tag").value);d.description=clean($("e_desc").value);
+  var o=opts();S.html=buildPage(d,S.images,o);$("prev").srcdoc=S.html;return true;
+}
+["e_title","e_tag","e_desc","e_price","e_cta"].forEach(function(id){
+  $(id).addEventListener("input",function(){if(S.page)render()});
+});
+function showPage(d,images,note){
+  S.page=d;S.images=images;
+  $("e_title").value=d.title||"";$("e_tag").value=d.tagline||"";$("e_desc").value=d.description||"";
+  $("e_price").value=$("price").value.trim();$("e_cta").value=d.cta||"";
+  $("e_file").value=(d.slug||"page").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"page";
+  $("out").classList.remove("hide");render();
+  say(note);
+  $("out").scrollIntoView({behavior:"smooth"});
 }
 $("go").onclick=async function(){
   var key=$("key").value.trim(),idea=$("idea").value.trim();
-  if(!key)return say("حط مفتاح جيميني الأول (الخطوة ١).",1);
-  if(!idea)return say("اكتب اسم المنتج أو الفكرة.",1);
-  if(!$("buy").value.trim()&&!$("wa").value.trim())return say("حط رقم واتساب أو لينك شراء، عشان الزرار يشتغل.",1);
-  $("go").disabled=true;
+  if(!idea){markBad("idea",true);$("idea").focus();return say("اكتب اسم المنتج أو الفكرة الأول.",1)}
+  markBad("idea",false);
+  if(!key){$("key").focus();return say("حط مفتاح جيميني الأول (الخطوة ١)، أو دوس «اعمل صفحة من غير مفتاح» لو عايز تشتغل أوفلاين.",1)}
+  if(key.length<10){markBad("key",true);$("key").focus();return say("مفتاح جيميني شكله ناقص. انسخه كامل من aistudio.google.com من غير مسافات.",1)}
+  markBad("key",false);
+  var e=checkCommon(); if(e)return say(e,1);
+  saveSettings(true);
+  $("go").disabled=true;$("manual").disabled=true;
   try{
-    say("بكتب النص...");
+    say("بكتب النص بجيميني... (محتاج نت، ممكن ياخد لحد دقيقة)");
     var d=await writeCopy(idea,$("price").value.trim(),$("lang").value,key);
-    S.page=d;S.images=await getImages(d,key);
-    $("e_title").value=d.title;$("e_tag").value=d.tagline;$("e_desc").value=d.description;$("e_price").value=$("price").value.trim();$("e_cta").value=d.cta||"";
-    $("out").classList.remove("hide");render();
-    say("جاهزة. الصور: "+S.imgSrc.join("، ")+(S.imgSrc.indexOf("تصميم")>=0?"\nمفيش صورة اتعملت لبعض الأماكن، فاتحطت تصميم بديل. ارفع صورك بتاعتك وجرب تاني لو عايز.":""));
-    $("out").scrollIntoView({behavior:"smooth"});
-  }catch(e){say("حصلت مشكلة: "+(e.message||e),1)}
-  $("go").disabled=false;
+    S.imgBlocked=false;
+    var images=await getImages(d,key);
+    showPage(d,images,"جاهزة. الصور: "+S.imgSrc.join("، ")+
+      (S.imgSrc.indexOf("تصميم")>=0?"\nفي أماكن مفيهاش صورة فاتحط تصميم بديل. ارفع صورك الحقيقية (أحسن للبيع) واعمل الصفحة تاني لو عايز.":"")+
+      "\nراجع النص كويس قبل النشر: الذكاء الاصطناعي ممكن يغلط.");
+  }catch(err){say("حصلت مشكلة: "+(err.message||err),1)}
+  $("go").disabled=false;$("manual").disabled=false;
+};
+/* ---------- manual / offline mode: no key, no network, no invented claims ---------- */
+$("manual").onclick=function(){
+  var idea=$("idea").value.trim();
+  if(!idea){markBad("idea",true);$("idea").focus();return say("اكتب اسم المنتج أو الفكرة الأول، وبعدين هنبني الصفحة منها.",1)}
+  markBad("idea",false);
+  var e=checkCommon(); if(e)return say(e,1);
+  var ar=$("lang").value==="ar";
+  var firstLine=idea.split(/\n/)[0].trim();
+  var title=firstLine.length>60?firstLine.slice(0,60).trim():firstLine;
+  var rest=idea.slice(firstLine.length).trim();
+  var d={
+    title:title,
+    tagline:ar?"اطلب دلوقتي وهنرد عليك على طول":"Order now and we will get back to you",
+    description:rest||(ar?"دي صفحة "+title+". اكتب هنا وصف المنتج بنفسك: هو إيه، لمين، وإيه اللي بيميّزه.\n\nعدّل النص ده من خانة «الوصف» تحت المعاينة قبل ما تنشر.":
+      "This is the page for "+title+". Write your own description here: what it is, who it is for, and what makes it different.\n\nEdit this text below the preview before publishing."),
+    benefits:ar?[
+      {icon:"✔",title:"اكتب ميزة",text:"عدّل الميزة دي من كلامك عن المنتج."},
+      {icon:"✔",title:"اكتب ميزة تانية",text:"إيه أهم حاجة العميل هيكسبها؟"},
+      {icon:"✔",title:"اكتب ميزة تالتة",text:"خليك صادق: مفيش أرقام أو وعود مش حقيقية."},
+      {icon:"✔",title:"اكتب ميزة رابعة",text:"امسح اللي مش محتاجه وانت بتعدّل الصفحة النهائية."}
+    ]:[
+      {icon:"✔",title:"Add a benefit",text:"Edit this with your own words about the product."},
+      {icon:"✔",title:"Add another benefit",text:"What is the main thing the customer gains?"},
+      {icon:"✔",title:"Add a third benefit",text:"Stay honest: no invented numbers or promises."},
+      {icon:"✔",title:"Add a fourth benefit",text:"Delete what you do not need in the final page."}
+    ],
+    steps:ar?[
+      {title:"دوس زرار الطلب",text:"هيفتح واتساب أو لينك الشراء اللي حطيته."},
+      {title:"ابعت طلبك",text:"اكتب اسمك والكمية والعنوان لو محتاج توصيل."},
+      {title:"هنأكد معاك",text:"هنرد عليك بتأكيد الطلب وطريقة الدفع والتوصيل."}
+    ]:[
+      {title:"Tap the order button",text:"It opens WhatsApp or the buy link you set."},
+      {title:"Send your order",text:"Write your name, quantity and address if needed."},
+      {title:"We confirm",text:"We reply with confirmation, payment and delivery details."}
+    ],
+    faq:ar?[
+      {q:"إزاي أطلب؟",a:"دوس زرار الطلب وابعت رسالتك، وهنرد عليك."},
+      {q:"الدفع والتوصيل إزاي؟",a:"اكتب هنا طريقة الدفع والتوصيل الحقيقية عندك."},
+      {q:"لو عندي سؤال؟",a:"كلمنا على واتساب من نفس زرار الطلب."}
+    ]:[
+      {q:"How do I order?",a:"Tap the order button and send your message."},
+      {q:"Payment and delivery?",a:"Write your real payment and delivery details here."},
+      {q:"I have a question",a:"Message us on WhatsApp from the order button."}
+    ],
+    cta:ar?"اطلب دلوقتي":"Order now",
+    accent:"#1f7a4d",hero_emoji:"",slug:"my-page",image_prompts:[],search_terms:[]
+  };
+  var images=[S.own[0]||null,S.own[1]||null,S.own[2]||null];
+  var src=images.map(function(x){return x?"صورتك":"تصميم"});
+  showPage(d,images,"اتعملت الصفحة في الوضع اليدوي (من غير نت ومن غير مفتاح). الصور: "+src.join("، ")+".\nالنص قالب بداية من كلامك: عدّل العنوان والوصف والسعر تحت المعاينة، وراجع كل حاجة قبل النشر.");
 };
 $("upd").onclick=render;
 function slug(){var s=(S.page&&S.page.slug||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30);return (s||"page")+"-"+Math.random().toString(36).slice(2,6)}
 $("dl").onclick=function(){
-  render();var b=new Blob([S.html],{type:"text/html"}),a=document.createElement("a");
-  a.href=URL.createObjectURL(b);a.download=(S.page.slug||"page")+".html";document.body.appendChild(a);a.click();a.remove();
+  var L=$("dllog");
+  if(!S.page){L.className="log err";L.textContent="اعمل الصفحة الأول.";return}
+  if(!render()){L.className="log err";L.textContent="صلّح اللي فوق الأول (العنوان أو السعر) وبعدين نزّل.";return}
+  var name=($("e_file").value||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"page";
+  $("e_file").value=name;
+  var b=new Blob([S.html],{type:"text/html;charset=utf-8"}),a=document.createElement("a");
+  var url=URL.createObjectURL(b);
+  a.href=url;a.download=name+".html";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  L.className="log";
+  L.textContent="اتنزّل ملف "+name+".html ("+Math.max(1,Math.round(b.size/1024))+" كيلوبايت). افتحه في المتصفح للتأكد، وبعدين ارفعه على استضافة مجانية أو انشره من هنا.";
 };
 
 /* ---------- GitHub Pages publish ---------- */
 function b64(s){return btoa(unescape(encodeURIComponent(s)))}
 $("pub").onclick=async function(){
   var u=$("ghuser").value.trim(),t=$("ghtoken").value.trim(),r=$("ghrepo").value.trim()||"my-pages",L=$("publog");
-  if(!u||!t){L.className="log err";L.textContent="املا اسم مستخدم GitHub والتوكن في الإعدادات الاختيارية.";return}
+  if(!S.page){L.className="log err";L.textContent="اعمل الصفحة الأول وبعدين انشرها.";return}
+  if(!u||!t){L.className="log err";L.textContent="املا اسم مستخدم GitHub والتوكن في الإعدادات الاختيارية (الخطوة ١).";return}
+  if(!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(u)){markBad("ghuser",true);L.className="log err";L.textContent="اسم مستخدم GitHub شكله غلط. هو الاسم اللي في لينك حسابك: github.com/الاسم";return}
+  markBad("ghuser",false);
+  if(!/^[A-Za-z0-9._-]{1,100}$/.test(r)||r==="."||r===".."){markBad("ghrepo",true);L.className="log err";L.textContent="اسم المستودع لازم حروف إنجليزي وأرقام و - أو _ أو نقطة بس، من غير مسافات.";return}
+  markBad("ghrepo",false);
+  if(!confirm("النشر هيعمل/يستخدم مستودع عام اسمه "+r+" على حسابك، والصفحة هتبقى أي حد يقدر يشوفها باللينك. التوكن ما بيتنشرش. أكمّل؟"))return;
   $("pub").disabled=true;L.className="log";
   var H={Authorization:"Bearer "+t,Accept:"application/vnd.github+json","Content-Type":"application/json"},A="https://api.github.com";
   try{
-    render();
-    var g=await fetch(A+"/repos/"+u+"/"+r,{headers:H});
+    if(!render())throw new Error("صلّح العنوان أو السعر الأول وبعدين انشر.");
+    var eu=encodeURIComponent(u),er=encodeURIComponent(r),branch="main";
+    var g=await fetch(A+"/repos/"+eu+"/"+er,{headers:H});
     if(g.status===404){
-      L.textContent="بعمل المستودع...";
+      L.textContent="بعمل المستودع العام...";
       var c=await fetch(A+"/user/repos",{method:"POST",headers:H,body:JSON.stringify({name:r,auto_init:true,private:false,description:"Landing pages"})});
-      if(!c.ok)throw new Error("مقدرتش أعمل المستودع ("+c.status+")");
+      if(!c.ok)throw new Error("مقدرتش أعمل المستودع ("+c.status+"). اتأكد إن التوكن classic وعلّمت على صلاحية repo.");
+      var cj=await c.json().catch(function(){return {}});branch=cj.default_branch||"main";
       await sleep(3000);
-    }else if(!g.ok)throw new Error("GitHub رفض ("+g.status+"). اتأكد من التوكن.");
+    }else if(g.ok){
+      var gj=await g.json().catch(function(){return {}});branch=gj.default_branch||"main";
+      if(gj.private)throw new Error("المستودع ده خاص (private)، وGitHub Pages المجاني محتاج مستودع عام. غيّر اسم المستودع لاسم جديد أو خليه عام من إعداداته.");
+    }else if(g.status===401)throw new Error("GitHub رفض التوكن (401). التوكن غلط أو انتهى. اعمل توكن classic جديد بصلاحية repo وما تشاركهوش مع حد.");
+    else throw new Error("GitHub رفض ("+g.status+"). اتأكد من التوكن واسم المستخدم.");
     var sl=slug();L.textContent="برفع الصفحة...";
-    var p=await fetch(A+"/repos/"+u+"/"+r+"/contents/"+sl+"/index.html",{method:"PUT",headers:H,body:JSON.stringify({message:"add "+sl,content:b64(S.html)})});
-    if(!p.ok)throw new Error("الرفع فشل ("+p.status+")");
-    var pg=await fetch(A+"/repos/"+u+"/"+r+"/pages",{headers:H});
+    var p=await fetch(A+"/repos/"+eu+"/"+er+"/contents/"+encodeURIComponent(sl)+"/index.html",{method:"PUT",headers:H,body:JSON.stringify({message:"add "+sl,content:b64(S.html)})});
+    if(!p.ok)throw new Error("الرفع فشل ("+p.status+"). اتأكد إن التوكن له صلاحية repo وإن المستودع بتاعك.");
+    var pagesOk=true;
+    var pg=await fetch(A+"/repos/"+eu+"/"+er+"/pages",{headers:H});
     if(pg.status===404){
-      await fetch(A+"/repos/"+u+"/"+r+"/pages",{method:"POST",headers:H,body:JSON.stringify({source:{branch:"main",path:"/"}})});
-    }
+      var pe=await fetch(A+"/repos/"+eu+"/"+er+"/pages",{method:"POST",headers:H,body:JSON.stringify({source:{branch:branch,path:"/"}})});
+      pagesOk=pe.ok;
+    }else if(!pg.ok)pagesOk=false;
     var url="https://"+u.toLowerCase()+".github.io/"+r+"/"+sl+"/";
-    L.innerHTML="اترفعت. اللينك هيشتغل بعد دقيقة أو اتنين:<br><a href=\""+esc(url)+"\" target=\"_blank\" dir=\"ltr\">"+esc(url)+"</a>";
+    if(pagesOk){
+      L.innerHTML="اترفعت. اللينك هيشتغل بعد دقيقة أو اتنين:<br><a href=\""+esc(url)+"\" target=\"_blank\" rel=\"noopener\" dir=\"ltr\">"+esc(url)+"</a>";
+    }else{
+      L.className="log err";
+      L.innerHTML="الصفحة اترفعت للمستودع، بس تفعيل GitHub Pages ما تمش من هنا. فعّله يدوي: المستودع ← Settings ← Pages ← Branch: "+esc(branch)+" ← Save، وبعدين اللينك ده هيشتغل:<br><a href=\""+esc(url)+"\" target=\"_blank\" rel=\"noopener\" dir=\"ltr\">"+esc(url)+"</a>";
+    }
   }catch(e){L.className="log err";L.textContent="حصلت مشكلة: "+(e.message||e)}
   $("pub").disabled=false;
 };

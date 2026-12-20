@@ -37,6 +37,7 @@
   button.sec { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25); }
   button.danger { background: #e57373; color: #fff; }
   button:disabled { opacity: .45; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
   .feed { max-height: 220px; overflow-y: auto; font-size: .88rem; }
   .feed div { padding: 6px 4px; border-bottom: 1px dashed rgba(255,255,255,.12); color: #e7f6ec; }
   .feed div:first-child { color: #ffd54a; font-weight: bold; }
@@ -56,6 +57,7 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div class="wrap center" style="margin-top:6px"><a href="./index.html" style="color:#ffd54a">← قائمة الألعاب</a><div class="muted" style="margin-top:6px">نسخة 2026-12-20 — محسّنة</div></div>
 
 <script>
 "use strict";
@@ -88,6 +90,8 @@ const RETIRE_ASK = 34, RETIRE_FORCE = 40;
 let S = null;         // حالة اللعبة
 let pending = null;   // حدث مستني قرار
 let seasonOffers = null;
+let DEMO = false;
+let justInjured = false;
 
 function newCareer(name) {
   return {
@@ -109,11 +113,26 @@ function overall() {
   return Math.round((k.speed + k.shoot + k.pass + k.def + k.fit) / 5);
 }
 
-function save() { try { localStorage.setItem("careerSave", JSON.stringify(S)); } catch (e) {} }
+function save() {
+  if (DEMO || !S) return;
+  try {
+    const data = Object.assign({}, S, {
+      _pending: pending === "retireAsk" ? "retireAsk" : (pending ? EVENTS.indexOf(pending) : null),
+      _offers: seasonOffers
+    });
+    localStorage.setItem("careerSave", JSON.stringify(data));
+  } catch (e) {}
+}
 function load() {
   try {
     const d = localStorage.getItem("careerSave");
-    return d ? JSON.parse(d) : null;
+    if (!d) return null;
+    const o = JSON.parse(d);
+    if (!o || typeof o !== "object" || !o.skills || typeof o.age !== "number" || !Array.isArray(o.log)) return null;
+    ["speed","shoot","pass","def","fit"].forEach(k => { if (typeof o.skills[k] !== "number") o.skills[k] = 20; });
+    if (!Array.isArray(o.trophies)) o.trophies = [];
+    if (!Array.isArray(o.history)) o.history = [];
+    return o;
   } catch (e) { return null; }
 }
 function bestCareer() {
@@ -142,11 +161,11 @@ function skillCap() {
 
 // ============ الأكشنز ============
 function train(skill) {
-  if (pending || S.injured > 0 || S.energy < 15) return;
+  if (pending || S.injured > 0 || S.energy < 20) return;
   const cap = skillCap();
   let gain = 0;
   if (S.skills[skill] < cap) gain = ri(1, S.age <= 22 ? 3 : 2);
-  S.skills[skill] = clamp(S.skills[skill] + gain, 1, 99);
+  S.skills[skill] = clamp(S.skills[skill] + gain, 1, Math.max(cap, S.skills[skill]));
   S.energy = clamp(S.energy - 20, 0, 100);
   if (gain > 0) say("تمرّنت على " + SKILL_NAMES[skill] + " وزادت " + gain + " درجة.");
   else say("تمرّنت على " + SKILL_NAMES[skill] + " بس جسمك مش مستوعب زيادة دلوقتي.");
@@ -168,10 +187,10 @@ function playMatch() {
   const perf = clamp(Math.round(5 + edge / 8 + rnd(-2.5, 2.5)), 1, 10);
 
   let g = 0, a = 0;
-  const gChance = (S.skills.shoot + ov) / 200;
+  const gChance = (S.skills.shoot + ov) / 280;
   if (Math.random() < gChance) g = 1;
-  if (Math.random() < gChance * 0.4) g += 1;
-  if (Math.random() < (S.skills.pass + ov) / 220) a = 1;
+  if (Math.random() < gChance * 0.3) g += 1;
+  if (Math.random() < (S.skills.pass + ov) / 280) a = 1;
 
   S.energy = clamp(S.energy - 35, 0, 100);
   S.apps++; S.seasonApps++; S.seasonPerfSum += perf;
@@ -196,6 +215,7 @@ function playMatch() {
   const injChance = S.energy < 25 ? 0.18 : S.energy < 50 ? 0.08 : 0.04;
   if (Math.random() < injChance && S.injured === 0) {
     S.injured = ri(1, 3);
+    justInjured = true;
     say("إصابة! هتقعد " + S.injured + (S.injured === 1 ? " أسبوع" : " أسابيع") + " برا الملعب.");
   }
   // تطور بسيط من اللعب
@@ -214,7 +234,8 @@ function afterAction() {
 }
 
 function advanceWeek() {
-  if (S.injured > 0) {
+  if (justInjured) { justInjured = false; }
+  else if (S.injured > 0) {
     S.injured--;
     S.energy = clamp(S.energy + 30, 0, 100);
     if (S.injured === 0) say("رجعت من الإصابة وجاهز تلعب تاني.");
@@ -285,10 +306,10 @@ function endSeason() {
 
   // ألقاب
   let title = "";
-  if (S.clubTier >= 70 && avg >= 6.5 && Math.random() < 0.6) title = "الدوري";
-  else if (S.clubTier >= 85 && avg >= 7 && Math.random() < 0.5) title = "الدوري ودوري الأبطال";
+  if (S.clubTier >= 85 && avg >= 7 && Math.random() < 0.5) title = "الدوري ودوري الأبطال";
+  else if (S.clubTier >= 70 && avg >= 6.5 && Math.random() < 0.6) title = "الدوري";
   if (title) { S.trophies.push(title + " (" + S.club + "، موسم " + S.season + ")"); say("بطولة! خدت " + title + " مع " + S.club + "."); }
-  if (S.seasonGoals >= 15) { S.trophies.push("هداف الموسم " + S.season + " (" + S.seasonGoals + " جون)"); say("إنت هداف الموسم بـ" + S.seasonGoals + " جون!"); }
+  if (S.seasonGoals >= 10) { S.trophies.push("هداف الموسم " + S.season + " (" + S.seasonGoals + " جون)"); say("إنت هداف الموسم بـ" + S.seasonGoals + " جون!"); }
   if (S.fame >= 60 && S.age >= 18 && S.age <= 32 && Math.random() < 0.4) {
     S.fame = clamp(S.fame + 5, 0, 100);
     say("استدعاء لمنتخب مصر! لعبت مع الفراعنة وشرّفت بلدك. الشهرة +5.");
@@ -302,7 +323,7 @@ function endSeason() {
 
   // عروض الانتقال
   const reach = overall() + S.fame / 2 + 8;
-  const candidates = CLUBS.filter(c => c.t <= reach && c.n !== S.club && c.t > S.clubTier - 20)
+  const candidates = CLUBS.filter(c => c.t <= reach && c.n !== S.club && c.t > S.clubTier)
     .sort((a, b) => b.t - a.t).slice(0, 3);
   seasonOffers = candidates;
 
@@ -361,10 +382,11 @@ function renderStart() {
   if (saved && !saved.retired) {
     html += '<div class="statline center">عندك مسيرة شغالة: <b>' + esc(saved.name) + '</b>، ' + saved.age + ' سنة، في ' + esc(saved.club) + '</div>';
     html += '<button onclick="startContinue()">أكمّل مسيرتي</button>';
-    html += '<button class="sec" onclick="startNew()">ابدأ مسيرة جديدة من الأول</button>';
+    html += '<div class="statline muted center">لو بدأت من الأول، مسيرتك الحالية هتتمسح.</div>';
+    html += '<button class="sec" onclick="if(confirm(\'متأكد؟ مسيرتك الحالية هتتمسح وتبدأ من الصفر.\'))startNew()">ابدأ مسيرة جديدة من الأول</button>';
   } else {
-    html += '<div class="statline">اسمك إيه يا نجم؟</div>';
-    html += '<input id="pname" maxlength="20" placeholder="اكتب اسمك هنا">';
+    html += '<label class="statline" for="pname">اسمك إيه يا نجم؟</label>';
+    html += '<input id="pname" maxlength="20" placeholder="اكتب اسمك هنا" autocomplete="name">';
     html += '<button onclick="startNew()">ابدأ المسيرة</button>';
   }
   if (best) {
@@ -381,7 +403,19 @@ function startNew() {
   S = newCareer(name); pending = null; seasonOffers = null;
   save(); render();
 }
-function startContinue() { S = load(); render(); }
+function startContinue() {
+  S = load();
+  if (!S) { renderStart(); return; }
+  seasonOffers = Array.isArray(S._offers) ? S._offers : null;
+  pending = S._pending === "retireAsk" ? "retireAsk" : (typeof S._pending === "number" && EVENTS[S._pending] ? EVENTS[S._pending] : null);
+  delete S._offers; delete S._pending;
+  // حفظ قديم كان واقف عند نهاية موسم من غير عروض: نرجّعه لاختيار العروض بدل ما يكرر الموسم
+  if (!seasonOffers && S.week > WEEKS_PER_SEASON) {
+    const reach = overall() + S.fame / 2 + 8;
+    seasonOffers = CLUBS.filter(c => c.t <= reach && c.n !== S.club && c.t > S.clubTier).sort((a,b)=>b.t-a.t).slice(0,3);
+  }
+  render();
+}
 
 function skillBar(label, val) {
   return '<div class="skill"><div class="row"><span>' + label + '</span><span>' + val + '</span></div>' +
@@ -413,7 +447,7 @@ function render() {
     html += '<button class="sec" onclick="resolveEvent(1)">' + pending.b.t + '</button></div>';
   } else {
     html += '<div class="card"><div class="big center">إيه الخطة الأسبوع ده؟</div>';
-    const canTrain = S.energy >= 15, canPlay = S.energy >= 30;
+    const canTrain = S.energy >= 20, canPlay = S.energy >= 30;
     html += '<div class="statline muted center">التمرين بيكلّف ٢٠ طاقة، والماتش ٣٥</div>';
     Object.keys(SKILL_NAMES).forEach(k => {
       html += '<button class="sec" ' + (canTrain ? '' : 'disabled') + ' onclick="train(\'' + k + '\')">تمرين ' + SKILL_NAMES[k] + '</button>';
@@ -466,6 +500,7 @@ function renderRetired() {
   html += '<div class="card"><div class="big">رحلتك:</div>';
   S.history.forEach(h => { html += '<div class="statline muted">موسم ' + h.season + ' (' + h.age + ' سنة): ' + esc(h.club) + ' — ' + h.goals + ' جون في ' + h.apps + ' ماتش</div>'; });
   html += '</div>';
+  html += '<div class="card"><label class="statline" for="pname">اسم النجم في المسيرة الجاية</label><input id="pname" maxlength="20" value="' + esc(S.name) + '"></div>';
   html += '<button onclick="startNew()">العب مسيرة جديدة</button>';
   app.innerHTML = html;
 }
@@ -490,7 +525,7 @@ function demoRun() {
 }
 function startNewSilently(n) { S = newCareer(n); pending = null; seasonOffers = null; }
 
-if (location.hash === "#demo") { try { demoRun(); } catch (e) { app.innerHTML = "demo error: " + e.message; } }
+if (location.hash === "#demo") { DEMO = true; try { demoRun(); } catch (e) { app.innerHTML = "demo error: " + e.message; } }
 else renderStart();
 </script>
 </body>

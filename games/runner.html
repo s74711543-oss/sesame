@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>جري لا نهائي</title>
 <style>
 html,body{margin:0;height:100%;background:#12122a;overflow:hidden;font-family:system-ui,Tahoma,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -10,11 +10,11 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 .ov button{margin-top:16px;font-size:22px;padding:12px 38px;border:0;border-radius:30px;background:#ffd23f;color:#222;font-weight:bold}
 .hide{display:none}
 </style></head><body>
-<canvas id="c"></canvas>
+<canvas id="c" role="img" aria-label="لعبة جري: اسحب يمين وشمال عشان تغير المسار، لفوق تنط، لتحت تنزلق"></canvas>
 <div class="ov" id="start"><h1>🏃 جري لا نهائي</h1>
-<p>اسحب يمين أو شمال عشان تغيّر المسار<br>اسحب لفوق تنط · اسحب لتحت تنزلق<br>(كيبورد: الأسهم أو A/D/W/S أو مسافة)</p>
-<p>الأفضل: <b id="b0">0</b></p><button id="go">ابدأ</button></div>
-<div class="ov hide" id="over"><h1>خسرت! 💥</h1><p>النتيجة: <b id="sc">0</b></p><p>🪙 عملات: <b id="cn">0</b></p><p id="nb"></p><p>الأفضل: <b id="b1">0</b></p><button id="again">العب تاني</button></div>
+<p>اسحب يمين أو شمال عشان تغيّر المسار (أو دوس على جنب الشاشة)<br>اسحب لفوق تنط · اسحب لتحت تنزلق<br>(كيبورد: الأسهم أو A/D/W/S أو مسافة)</p>
+<p>الأفضل: <b id="b0">0</b></p><button id="go">ابدأ</button><p><a href="./index.html" style="color:#ffd23f">← قائمة الألعاب</a></p><p style="font-size:12px;opacity:.7">نسخة 2026-12-20 — محسّنة</p></div>
+<div class="ov hide" id="over"><h1>خسرت! 💥</h1><p>النتيجة: <b id="sc">0</b></p><p>🪙 عملات: <b id="cn">0</b></p><p id="nb"></p><p>الأفضل: <b id="b1">0</b></p><button id="again">العب تاني</button><p><a href="./index.html" style="color:#ffd23f">← قائمة الألعاب</a></p></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
@@ -44,7 +44,8 @@ let tx,ty,tt;
 addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=1},{passive:true});
 addEventListener('touchmove',e=>{if(!tt)return;const p=e.touches[0],dx=p.clientX-tx,dy=p.clientY-ty;
 if(Math.max(Math.abs(dx),Math.abs(dy))>28){if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else dy<0?jump():down();tt=0}},{passive:true});
-addEventListener('touchend',()=>{tt=0});
+let tStartT=0;addEventListener('touchstart',e=>{tStartT=performance.now()},{passive:true});
+addEventListener('touchend',e=>{const was=tt;tt=0;if(st!=='play'||!was)return;const p=e.changedTouches[0];if(performance.now()-tStartT<250&&Math.abs(p.clientX-tx)<14&&Math.abs(p.clientY-ty)<14){if(p.clientX<W*0.38)move(-1);else if(p.clientX>W*0.62)move(1);else jump();}});
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 function spawn(){
  const r=Math.random(),l=Math.floor(Math.random()*3),z=70;
@@ -60,12 +61,12 @@ function update(dt){
  laneX+=(lane-laneX)*Math.min(1,dt*14);
  if(py>0||vy>0){vy-=34*dt;py+=vy*dt;if(py<=0){py=0;vy=0}}
  if(slide>0)slide-=dt;
- spawnT-=d;if(spawnT<=0){spawn();spawnT=Math.max(26-dist*0.004,12)+Math.random()*8}
+ spawnT-=d;if(spawnT<=0){spawn();spawnT=Math.max(30-dist*0.004,19)+Math.random()*8}
  for(const o of obs){o.z-=d;
-  if(!o.hit&&o.z<0.7&&o.z>-0.7&&o.l===lane){
+  if(!o.hit&&o.z<0.7&&o.z>-0.7&&Math.abs(laneX-o.l)<0.55){
    let hit=o.t==='tall'||(o.t==='low'&&py<1.6)||(o.t==='high'&&slide<=0);
    if(hit){o.hit=1;die()}}}
- for(const c of cns){c.z-=d;if(!c.got&&c.z<0.8&&c.z>-0.8&&c.l===lane&&py<2.5){c.got=1;coins++;flash=0.1}}
+ for(const c of cns){c.z-=d;if(!c.got&&c.z<0.8&&c.z>-0.8&&Math.abs(laneX-c.l)<0.6&&py<2.5){c.got=1;coins++;flash=0.1}}
  obs=obs.filter(o=>o.z>-2);cns=cns.filter(c=>c.z>-2&&!c.got);
 }
 function die(){st='over';shake=0.4;const sc=Math.floor(dist/2)+coins*10;sc_=sc;

@@ -64,12 +64,12 @@ textarea.f{min-height:92px;resize:vertical;line-height:1.7}
 .hint{font-size:12.5px;color:var(--tx2);margin-top:8px;line-height:1.6}
 .emojis{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .emojis button{
-  width:46px;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--card2);
+  width:48px;height:48px;border-radius:13px;border:1px solid var(--line);background:var(--card2);
   font-size:22px;cursor:pointer;display:grid;place-items:center;padding:0;
 }
 .emojis button.on{border-color:var(--c);background:rgba(20,184,166,.18)}
 .colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.colors button{width:42px;height:42px;border-radius:13px;border:2px solid transparent;cursor:pointer;padding:0}
+.colors button{width:46px;height:46px;border-radius:13px;border:2px solid transparent;cursor:pointer;padding:0}
 .colors button.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
 .tabedit{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .tabhead{display:flex;align-items:center;gap:8px}
@@ -77,9 +77,20 @@ textarea.f{min-height:92px;resize:vertical;line-height:1.7}
 .tabhead input{flex:1;min-width:0;background:transparent;border:0;color:var(--tx);font:inherit;font-weight:700;font-size:15.5px;outline:none;padding:6px 2px;border-bottom:1px dashed transparent}
 .tabhead input:focus{border-bottom-color:var(--c)}
 .mini{
-  border:1px solid var(--line);background:var(--card2);color:var(--tx2);width:34px;height:34px;border-radius:10px;
-  font-size:15px;display:grid;place-items:center;cursor:pointer;flex:0 0 34px;
+  border:1px solid var(--line);background:var(--card2);color:var(--tx2);width:40px;height:40px;border-radius:11px;
+  font-size:15px;display:grid;place-items:center;cursor:pointer;flex:0 0 40px;
 }
+.mini[disabled]{opacity:.35}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.tabhead input.tabicon{flex:0 0 46px;width:46px;text-align:center;font-size:19px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:7px 2px}
+.syslink{display:inline-block;margin-top:14px;color:var(--tx2);font-size:13px;text-decoration:none}
+.syslink b{color:var(--c)}
+.ver{font-size:11.5px;color:var(--tx2);margin-top:10px}
+.pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.pickgrid button{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:16px 10px;font:inherit;font-weight:700;cursor:pointer;min-height:56px}
+.customrow{display:flex;gap:10px;margin-top:10px}
+.customrow input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:13px;padding:12px 14px;font:inherit;font-size:16px}
+.customrow input[type=color]{flex:0 0 64px;padding:6px;height:50px;cursor:pointer}
 .mini:active{transform:scale(.93)}
 .mini.del{color:var(--bad)}
 .tabbody{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -99,7 +110,7 @@ textarea.f{min-height:92px;resize:vertical;line-height:1.7}
 .previewbox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;margin-bottom:14px}
 .phone{
   width:100%;max-width:390px;margin:0 auto;border-radius:26px;overflow:hidden;border:1px solid var(--line);
-  background:#000;height:620px;
+  background:#000;height:min(620px,72vh);min-height:480px;
 }
 .phone iframe{width:100%;height:100%;border:0;display:block;background:#0b1013}
 .statline{display:flex;justify-content:space-between;font-size:13px;color:var(--tx2);margin:10px 2px 0}
@@ -172,8 +183,11 @@ dialog .small{margin-bottom:12px}
         <button class="btn ghost sm" id="ideaBtn" type="button">اقترح لي شكل</button>
         <button class="btn ghost sm" id="aiBtn" type="button">جيميني يظبطها</button>
       </div>
-      <p class="hint" id="aiHint">زرار جيميني اختياري: بيحتاج مفتاح مجاني من aistudio.google.com، وبيتخزن على جهازك بس.</p>
+      <p class="hint" id="aiHint">زرار جيميني اختياري وبيحتاج نت: بيحتاج مفتاح مجاني من aistudio.google.com، وبيتخزن على جهازك بس. لما تدوسه، فكرتك بتتبعت لجوجل عشان يظبط الشكل. من غيره المصنع شغال أوفلاين عادي.</p>
+      <button class="btn ghost sm" id="aiKeyBtn" type="button" style="margin-top:10px" hidden>غيّر أو امسح مفتاح جيميني</button>
     </div>
+    <a class="syslink" href="../tracker/">↩ رجوع لـ<b>المتتبع وباقي السيستمات</b></a>
+    <p class="ver">نسخة 2026-12-20 — محسّنة · مسودتك بتتحفظ لوحدها على الجهاز ده وانت شغال، فلو الصفحة قفلت هتلاقي شغلك زي ما هو.</p>
   </section>
 
   <!-- 2: الشكل -->
@@ -187,8 +201,15 @@ dialog .small{margin-bottom:12px}
       <input class="f" id="appTag" maxlength="80" placeholder="مثلاً: كل جنيه في مكانه">
       <label class="f">الأيقونة</label>
       <div class="emojis" id="emojiGrid"></div>
+      <div class="customrow">
+        <input id="customEmoji" maxlength="8" placeholder="أو اكتب إيموجي من عندك" aria-label="إيموجي مخصص">
+      </div>
       <label class="f">اللون</label>
       <div class="colors" id="colorGrid"></div>
+      <div class="customrow">
+        <input type="color" id="customColor" value="#0f766e" aria-label="لون مخصص">
+        <span class="hint" style="align-self:center;margin:0">أو اختار أي لون من هنا</span>
+      </div>
     </div>
   </section>
 
@@ -198,13 +219,13 @@ dialog .small{margin-bottom:12px}
     <p class="lead">دي الشاشات اللي هتظهر تحت. عدّل الأسماء والمحتوى، أو زوّد شاشة.</p>
     <div id="tabsEditor"></div>
     <button class="btn ghost" id="addTabBtn" type="button">+ ضيف شاشة</button>
-    <p class="hint">أقصى عدد شاشات ٥، لأن الشريط اللي تحت بيبقى مقروء على الموبايل.</p>
+    <p class="hint">أقصى عدد شاشات ٥، لأن الشريط اللي تحت بيبقى مقروء على الموبايل. دوس على إيموجي الشاشة لو عايز تغيّره.</p>
   </section>
 
   <!-- 4: جاهز -->
   <section id="s4" hidden>
     <h2>تطبيقك جاهز 🎉</h2>
-    <p class="lead">جرّبه من هنا، وبعدين نزّله عندك.</p>
+    <p class="lead">جرّبه من هنا، وبعدين نزّله عندك. اللي هتكتبه في المعاينة للتجربة بس، ومش بيتنقل للملف اللي هتنزّله.</p>
     <div class="previewbox">
       <div class="phone"><iframe id="preview" title="معاينة التطبيق"></iframe></div>
       <div class="statline"><span>الحجم: <b id="sizeTxt">—</b></span><span id="tabsTxt">—</span></div>
@@ -222,7 +243,7 @@ dialog .small{margin-bottom:12px}
       <h3 style="font-size:16px;margin-bottom:6px">إزاي يبقى ليه لينك ويعمل أيقونة على الموبايل</h3>
       <ol class="stepslist" style="margin-top:12px">
         <li><b>نزّل حزمة النشر (ZIP)</b><span>دي فيها كل الملفات اللي الموقع محتاجها.</span></li>
-        <li><b>افتح app.netlify.com/drop</b><span>سجّل بحساب جوجل، واسحب الحزمة على الصفحة. مجاني.</span></li>
+        <li><b>افتح app.netlify.com/drop</b><span>هيطلب تعمل حساب (مجاني)، واسحب حزمة الـZIP على الصفحة. حدود الخطة المجانية ممكن تتغيّر من عندهم.</span></li>
         <li><b>خد اللينك اللي هيظهرلك</b><span>افتحه من الموبايل.</span></li>
         <li><b>من المتصفح: «إضافة للشاشة الرئيسية»</b><span>كده بقى ليه أيقونة ويفتح لوحده زي أي تطبيق.</span></li>
       </ol>
@@ -258,21 +279,30 @@ dialog .small{margin-bottom:12px}
     <br><br>
     الملف ده ملكك: تقدر تنسخه، توزعه، أو تبيعه، وتغيّر فيه براحتك.
   </p>
+  <p class="small" style="margin-bottom:12px">نسخة 2026-12-20 — محسّنة. مسودتك بتتحفظ لوحدها على جهازك وانت شغال.</p>
   <a class="btn ghost" href="guide.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px">افتح الدليل الكامل</a>
+  <a class="btn ghost" href="../tracker/" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px">المتتبع وباقي السيستمات</a>
   <button class="btn" id="helpClose" type="button">تمام</button>
 </dialog>
 
 <dialog id="aiDlg">
   <h3>مفتاح جيميني</h3>
-  <p class="small">لو معاك مفتاح من aistudio.google.com، الصقه هنا. بيتحفظ على جهازك بس وبيستخدم في إنه يقرا فكرتك ويختار شكل التطبيق. من غير مفتاح، المصنع شغال عادي.</p>
+  <p class="small">لو معاك مفتاح مجاني من aistudio.google.com، الصقه هنا. بيتحفظ على جهازك بس، وفكرتك بتتبعت لجوجل لما تدوس «جيميني يظبطها» بس. من غير مفتاح، المصنع شغال عادي وأوفلاين.</p>
   <input class="f" id="aiKey" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false" dir="ltr">
   <div class="btnrow">
     <button class="btn ghost" id="aiCancel" type="button">إلغاء</button>
     <button class="btn" id="aiSave" type="button">احفظ</button>
   </div>
+  <button class="btn ghost" id="aiDelete" type="button" style="margin-top:10px" hidden>امسح المفتاح المحفوظ</button>
 </dialog>
 
-<div class="toast" id="toast"></div>
+<dialog id="tabDlg">
+  <h3>شاشة جديدة نوعها إيه؟</h3>
+  <div class="pickgrid" id="tabPick"></div>
+  <button class="btn ghost" id="tabCancel" type="button" style="margin-top:12px">إلغاء</button>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ==========================================================================
@@ -298,6 +328,21 @@ dialog .small{margin-bottom:12px}
   function clamp(n, a, b) { n = Number(n); if (!isFinite(n)) n = a; return Math.min(b, Math.max(a, n)); }
   function newId() {
     return 'app-' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+  }
+  function shade(hex, f) {
+    var n = parseInt(String(hex).slice(1), 16);
+    var r = Math.round(((n >> 16) & 255) * f), g = Math.round(((n >> 8) & 255) * f), b = Math.round((n & 255) * f);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  function emojiSlice(v, fallback) {
+    var t = String(v || '').trim();
+    if (!t) return fallback;
+    return Array.from(t).slice(0, 4).join('');
+  }
+  function hashStr(t) {
+    var h = 5381;
+    for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
+    return h.toString(36);
   }
 
   /* ---------- أنواع التابات ---------- */
@@ -350,8 +395,8 @@ header.app{
 .htxt h1{font-size:20px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .htxt p{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{
-  border:0;background:rgba(255,255,255,.16);color:#fff;width:40px;height:40px;border-radius:12px;
-  font-size:18px;display:grid;place-items:center;cursor:pointer;flex:0 0 40px;
+  border:0;background:rgba(255,255,255,.16);color:#fff;width:44px;height:44px;border-radius:12px;
+  font-size:18px;display:grid;place-items:center;cursor:pointer;flex:0 0 44px;
 }
 .iconbtn:active{transform:scale(.94)}
 main{padding-top:16px;min-height:60vh}
@@ -365,13 +410,13 @@ h2.tabtitle span{font-size:13px;font-weight:600;opacity:.85}
 .item .m{font-size:13px;color:var(--tx2);margin-top:3px;word-break:break-word;white-space:pre-wrap}
 .item .m b{color:var(--tx);font-weight:600}
 .item .acts{display:flex;gap:6px;flex:0 0 auto}
-.mini{border:0;background:var(--card2);color:var(--tx2);width:34px;height:34px;border-radius:10px;font-size:15px;display:grid;place-items:center;cursor:pointer}
+.mini{border:0;background:var(--card2);color:var(--tx2);width:38px;height:38px;border-radius:10px;font-size:15px;display:grid;place-items:center;cursor:pointer}
 .mini:active{transform:scale(.92)}
 .mini.del{color:var(--bad)}
 .big{font-size:30px;font-weight:800;letter-spacing:-.5px}
 .total{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px;background:var(--card2);border-radius:14px;margin-top:4px;font-size:14px;color:var(--tx2)}
 .total b{font-size:19px;color:var(--tx)}
-.warnbar{background:rgba(251,191,36,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.3);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:12px 0}
+.warnbar{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.3);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:12px 0}
 .bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0 4px}
 .bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .25s}
 .chk{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:9px;cursor:pointer}
@@ -409,8 +454,13 @@ nav.tabs{
 nav.tabs button{
   flex:1;border:0;background:none;color:var(--tx2);font:inherit;font-size:11px;font-weight:600;
   padding:6px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
-  max-width:110px;
+  max-width:110px;min-height:52px;
 }
+nav.tabs button span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+:root[data-theme="light"] .warnbar{color:#92400e;background:rgba(251,191,36,.22)}
+.searchrow{display:flex;gap:8px;align-items:center}
+.searchrow input{flex:1}
 nav.tabs button .ic{font-size:20px;line-height:1}
 nav.tabs button.on{color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 :root[data-theme="light"] nav.tabs button.on{color:var(--c2)}
@@ -463,12 +513,32 @@ var SPEC = JSON.parse(document.getElementById('appspec').textContent);
 var DATA_KEY = 'af:' + SPEC.id + ':data:v1';
 var THEME_KEY = 'af:' + SPEC.id + ':theme';
 var data = loadData();
+var searchQ = {};
 var cur = 0;
 var editId = null;
 var flipped = false;
 var cardIdx = 0;
 
-function loadData(){ try { return JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch(e){ return {}; } }
+function loadData(){ try { return sanitize(JSON.parse(localStorage.getItem(DATA_KEY))); } catch(e){ return {}; } }
+function sanitize(d){
+  if(!d || typeof d !== 'object' || Array.isArray(d)) return {};
+  var out = {};
+  Object.keys(d).forEach(function(k){
+    var v = d[k];
+    if(!v || typeof v !== 'object' || Array.isArray(v)) return;
+    var o = {};
+    if(Array.isArray(v.items)) o.items = v.items.filter(function(x){ return x && typeof x === 'object'; });
+    if(typeof v.v === 'number' && isFinite(v.v)) o.v = v.v;
+    if(typeof v.i === 'number' && isFinite(v.i)) o.i = Math.max(0, Math.floor(v.i));
+    if(Array.isArray(v.known)) o.known = v.known.filter(function(x){ return typeof x === 'number'; });
+    out[k] = o;
+  });
+  return out;
+}
+function storageOk(){
+  try { localStorage.setItem(DATA_KEY + ':probe', '1'); localStorage.removeItem(DATA_KEY + ':probe'); return true; }
+  catch(e){ return false; }
+}
 var warnShown = false;
 function saveData(){
   try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); }
@@ -491,6 +561,7 @@ function store(i){
 }
 function initTab(tab){
   if(tab.type === 'checklist') return { items: (tab.items||[]).map(function(t){ return { id: uid(), t: t, d: false }; }) };
+  if(tab.type === 'notes') return { items: [] };
   if(tab.type === 'cards') return { i: 0, known: [] };
   if(tab.type === 'counter') return { v: 0 };
   return { items: [] };
@@ -499,7 +570,22 @@ function uid(){ return 'i' + Math.random().toString(36).slice(2, 9); }
 function esc(s){
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-function num(v){ var n = parseFloat(String(v).replace(/[^0-9.\-]/g,'')); return isFinite(n) ? n : 0; }
+function num(v){
+  var t = String(v == null ? '' : v)
+    .replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+    .replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+    .replace(/٫/g, '.').replace(/٬/g, '').replace(/,/g, '')
+    .replace(/[^0-9.\-]/g, '');
+  var n = parseFloat(t); return isFinite(n) ? n : 0;
+}
+function fmtVal(fd, v){
+  if(fd.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(String(v))){
+    var d = new Date(v + 'T00:00:00');
+    if(!isNaN(d)) return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  if(fd.type === 'number' && v !== '') return fmt(num(v));
+  return v;
+}
 function fmt(n){
   var r = Math.round(n * 100) / 100;
   return r.toLocaleString('en-US');
@@ -528,7 +614,7 @@ function toggleTheme(){
 function renderNav(){
   var nav = document.getElementById('nav');
   nav.innerHTML = SPEC.tabs.map(function(t, i){
-    return '<button type="button" data-tab="' + i + '" class="' + (i === cur ? 'on' : '') + '">' +
+    return '<button type="button" data-tab="' + i + '" class="' + (i === cur ? 'on' : '') + '"' + (i === cur ? ' aria-current="page"' : '') + '>' +
       '<span class="ic">' + esc(t.icon || '•') + '</span><span>' + esc(t.name) + '</span></button>';
   }).join('');
   nav.style.display = SPEC.tabs.length > 1 ? '' : 'none';
@@ -540,7 +626,7 @@ function render(){
   var view = document.getElementById('view');
   view.innerHTML = renderTab(tab, cur);
   var fab = document.getElementById('fab');
-  fab.hidden = !(tab.type === 'list' || tab.type === 'notes' || tab.type === 'checklist' && false);
+  fab.hidden = !(tab.type === 'list' || tab.type === 'notes' || tab.type === 'checklist');
   fab.textContent = '+';
   window.scrollTo(0, 0);
 }
@@ -563,28 +649,29 @@ function renderList(tab, i){
   var items = st.items || [];
   var sum = 0, sumField = tab.sumField;
   if(sumField) items.forEach(function(it){ sum += num(it.fields && it.fields[sumField]); });
-  var q = (st.q || '').trim().toLowerCase();
+  var q = (searchQ[i] || '').trim().toLowerCase();
   var shown = q ? items.filter(function(it){
     return JSON.stringify(it.fields || {}).toLowerCase().indexOf(q) >= 0;
   }) : items;
   var out = head(tab, items.length ? items.length + ' عنصر' : '');
-  out += '<div class="card" style="padding:10px"><input class="f" id="q" placeholder="دور…" value="' + esc(st.q || '') + '" style="border:0;background:var(--card2)"></div>';
+  out += '<div class="card" style="padding:10px"><div class="searchrow"><input class="f" id="q" type="search" aria-label="دوّر في القائمة" placeholder="دوّر…" value="' + esc(searchQ[i] || '') + '" style="border:0;background:var(--card2)">' +
+    (q ? '<button class="mini" type="button" data-clearq="1" aria-label="امسح البحث">✕</button>' : '') + '</div></div>';
   if(!shown.length){
-    out += '<div class="empty">' + esc(tab.empty || 'لسه مفيش حاجة. دوس + وابدأ.') + '</div>';
+    out += '<div class="empty">' + (q ? 'مفيش حاجة مطابقة لـ«' + esc(searchQ[i]) + '». جرّب كلمة تانية أو امسح البحث.' : esc(tab.empty || 'لسه مفيش حاجة. دوس + وابدأ.')) + '</div>';
   } else {
     out += shown.map(function(it){
       var f = it.fields || {};
       var title = f[tab.titleField || 'title'] || (tab.fields[0] && f[tab.fields[0].key]) || 'بدون اسم';
       var meta = tab.fields.filter(function(fd){ return fd.key !== (tab.titleField || 'title') && f[fd.key] !== '' && f[fd.key] != null; })
-        .map(function(fd){ return '<b>' + esc(fd.label) + ':</b> ' + esc(f[fd.key]); }).join(' · ');
+        .map(function(fd){ return '<b>' + esc(fd.label) + ':</b> ' + esc(fmtVal(fd, f[fd.key])); }).join(' · ');
       return '<div class="item"><div class="body"><div class="t">' + esc(title) + '</div>' +
         (meta ? '<div class="m">' + meta + '</div>' : '') + '</div>' +
-        '<div class="acts"><button class="mini" type="button" data-edit="' + esc(it.id) + '">✏️</button>' +
-        '<button class="mini del" type="button" data-del="' + esc(it.id) + '">✕</button></div></div>';
+        '<div class="acts"><button class="mini" type="button" data-edit="' + esc(it.id) + '" aria-label="عدّل">✏️</button>' +
+        '<button class="mini del" type="button" data-del="' + esc(it.id) + '" aria-label="امسح">✕</button></div></div>';
     }).join('');
   }
   if(sumField){
-    out += '<div class="total"><span>' + esc(tab.sumLabel || 'الإجمالي') + '</span><b>' + fmt(sum) + '</b></div>';
+    out += '<div class="total"><span>' + esc(tab.sumLabel || 'الإجمالي') + (q ? ' (كل العناصر، مش البحث بس)' : '') + '</span><b>' + fmt(sum) + '</b></div>';
   }
   return out;
 }
@@ -600,8 +687,10 @@ function renderChecklist(tab, i){
     '<button class="btn ghost" type="button" data-reset="1" style="margin-top:12px;padding:10px">ابدأ من الأول</button></div>';
   if(!items.length) out += '<div class="empty">مفيش عناصر. دوس + وزوّد.</div>';
   out += items.map(function(x){
-    return '<div class="chk ' + (x.d ? 'done' : '') + '" data-toggle="' + esc(x.id) + '"><span class="box">' + (x.d ? '✓' : '') + '</span>' +
-      '<span class="t">' + esc(x.t) + '</span><button class="mini del" type="button" data-delitem="' + esc(x.id) + '">✕</button></div>';
+    return '<div class="chk ' + (x.d ? 'done' : '') + '" data-toggle="' + esc(x.id) + '" role="checkbox" aria-checked="' + (!!x.d) + '" tabindex="0" aria-label="' + esc(x.t) + '"><span class="box">' + (x.d ? '✓' : '') + '</span>' +
+      '<span class="t">' + esc(x.t) + '</span>' +
+      '<button class="mini" type="button" data-edititem="' + esc(x.id) + '" aria-label="عدّل العنصر">✏️</button>' +
+      '<button class="mini del" type="button" data-delitem="' + esc(x.id) + '" aria-label="امسح العنصر">✕</button></div>';
   }).join('');
   return out;
 }
@@ -613,11 +702,14 @@ function renderCards(tab, i){
   var idx = (st.i || 0) % cards.length;
   var c = cards[idx];
   var known = (st.known || []).length;
+  var isKnown = (st.known || []).indexOf(idx) >= 0;
   var out = head(tab, (idx + 1) + ' من ' + cards.length);
-  out += '<div class="flash"><div class="fcard ' + (flipped ? 'back' : '') + '" data-flip="1">' +
+  out += '<div class="flash"><div class="fcard ' + (flipped ? 'back' : '') + '" data-flip="1" role="button" tabindex="0" aria-label="اقلب الكارت">' +
     esc(flipped ? c.a : c.q) + '<span class="hint">' + (flipped ? 'دوس ترجع للسؤال' : 'دوس تشوف الجواب') + '</span></div></div>';
   out += '<div class="btnrow"><button class="btn ghost" type="button" data-card="prev">السابق</button>' +
     '<button class="btn" type="button" data-card="next">اللي بعده</button></div>';
+  out += '<div class="btnrow"><button class="btn ' + (isKnown ? '' : 'ghost') + '" type="button" data-known="1" aria-pressed="' + isKnown + '">' +
+    (isKnown ? '✓ عرفتها (دوس لو لسه)' : 'عرفتها ✓') + '</button></div>';
   out += '<div class="small" style="text-align:center">عرفت ' + known + ' من ' + cards.length + '</div>';
   return out;
 }
@@ -631,7 +723,7 @@ function renderCounter(tab, i){
     '<div class="crow"><button class="cbtn" type="button" data-count="-1">−</button>' +
     '<button class="cbtn plus" type="button" data-count="1">+</button></div>';
   if(goal > 0){
-    var pct = Math.min(100, Math.round(v / goal * 100));
+    var pct = Math.max(0, Math.min(100, Math.round(v / goal * 100)));
     out += '<div class="bar" style="margin-top:22px"><i style="width:' + pct + '%"></i></div>' +
       '<div class="small">الهدف ' + fmt(goal) + ' — وصلت ' + pct + '%</div>';
   }
@@ -646,7 +738,8 @@ function renderNotes(tab, i){
   if(!items.length) out += '<div class="empty">مفيش ملاحظات. دوس + واكتب أول واحدة.</div>';
   out += items.map(function(n){
     return '<div class="note"><div class="d">' + esc(n.d || '') + '</div><div class="x">' + esc(n.t) + '</div>' +
-      '<div style="margin-top:8px"><button class="mini del" type="button" data-delnote="' + esc(n.id) + '" style="width:auto;padding:0 12px">✕ مسح</button></div></div>';
+      '<div style="margin-top:8px;display:flex;gap:8px"><button class="mini" type="button" data-editnote="' + esc(n.id) + '" style="width:auto;padding:0 12px">✏️ تعديل</button>' +
+      '<button class="mini del" type="button" data-delnote="' + esc(n.id) + '" style="width:auto;padding:0 12px">✕ مسح</button></div></div>';
   }).join('');
   return out;
 }
@@ -666,8 +759,10 @@ function renderLinks(tab, i){
 }
 
 /* ---------- الشيت (إضافة/تعديل) ---------- */
-function openSheet(title, html, onSave, onDelete){
+function openSheet(title, html, onSave, onDelete, opts){
   var sheet = document.getElementById('sheet');
+  sheet.setAttribute('aria-label', title);
+  document.getElementById('sheetSave').hidden = !!(opts && opts.hideSave);
   document.getElementById('sheetTitle').textContent = title;
   var body = document.getElementById('sheetBody');
   body.innerHTML = html;
@@ -687,11 +782,12 @@ function closeSheet(){ document.getElementById('sheet').hidden = true; editId = 
 
 function fieldHtml(fd, val){
   var v = val == null ? '' : val;
-  var label = '<label class="f">' + esc(fd.label) + '</label>';
-  if(fd.type === 'longtext') return label + '<textarea class="f" data-k="' + esc(fd.key) + '">' + esc(v) + '</textarea>';
-  if(fd.type === 'date') return label + '<input class="f" type="date" data-k="' + esc(fd.key) + '" value="' + esc(v) + '">';
-  if(fd.type === 'number') return label + '<input class="f" type="number" inputmode="decimal" step="any" data-k="' + esc(fd.key) + '" value="' + esc(v) + '">';
-  return label + '<input class="f" type="text" data-k="' + esc(fd.key) + '" value="' + esc(v) + '">';
+  var id = 'fld-' + fd.key;
+  var label = '<label class="f" for="' + esc(id) + '">' + esc(fd.label) + (fd.required ? ' *' : '') + '</label>';
+  if(fd.type === 'longtext') return label + '<textarea class="f" id="' + esc(id) + '" data-k="' + esc(fd.key) + '">' + esc(v) + '</textarea>';
+  if(fd.type === 'date') return label + '<input class="f" id="' + esc(id) + '" type="date" data-k="' + esc(fd.key) + '" value="' + esc(v) + '">';
+  if(fd.type === 'number') return label + '<input class="f" id="' + esc(id) + '" type="text" inputmode="decimal" dir="auto" data-k="' + esc(fd.key) + '" value="' + esc(v) + '" placeholder="اكتب الرقم، عربي أو إنجليزي">';
+  return label + '<input class="f" id="' + esc(id) + '" type="text" data-k="' + esc(fd.key) + '" value="' + esc(v) + '">';
 }
 
 function openItem(tab, i, id){
@@ -713,31 +809,40 @@ function openItem(tab, i, id){
   } : null);
 }
 
-function openNote(tab, i){
+function openNote(tab, i, id){
   var st = store(i);
-  openSheet('ملاحظة جديدة', '<textarea class="f" data-k="t" placeholder="اكتب هنا…" style="min-height:150px"></textarea>', function(body){
-    var t = body.querySelector('[data-k="t"]').value.trim();
-    if(!t){ toast('اكتب حاجة'); return false; }
-    st.items = st.items || [];
-    st.items.push({ id: uid(), t: t, d: new Date().toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) });
-    saveData(); render(); toast('اتحفظت');
-  });
+  var existing = id ? (st.items || []).filter(function(x){ return x.id === id; })[0] : null;
+  openSheet(existing ? 'تعديل ملاحظة' : 'ملاحظة جديدة',
+    '<label class="f" for="noteTxt">الملاحظة</label><textarea class="f" id="noteTxt" data-k="t" placeholder="اكتب هنا…" style="min-height:150px">' + esc(existing ? existing.t : '') + '</textarea>',
+    function(body){
+      var t = body.querySelector('[data-k="t"]').value.trim();
+      if(!t){ toast('اكتب حاجة الأول'); return false; }
+      if(existing){ existing.t = t; }
+      else {
+        st.items = st.items || [];
+        st.items.push({ id: uid(), t: t, d: new Date().toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) });
+      }
+      saveData(); render(); toast('اتحفظت');
+    });
 }
 
-function openCheckItem(tab, i){
+function openCheckItem(tab, i, id){
   var st = store(i);
-  openSheet('عنصر جديد', '<input class="f" type="text" data-k="t" placeholder="اكتب العنصر…">', function(body){
-    var t = body.querySelector('[data-k="t"]').value.trim();
-    if(!t){ toast('اكتب حاجة'); return false; }
-    st.items = st.items || [];
-    st.items.push({ id: uid(), t: t, d: false });
-    saveData(); render();
-  });
+  var existing = id ? (st.items || []).filter(function(x){ return x.id === id; })[0] : null;
+  openSheet(existing ? 'تعديل عنصر' : 'عنصر جديد',
+    '<label class="f" for="chkTxt">العنصر</label><input class="f" id="chkTxt" type="text" data-k="t" placeholder="اكتب العنصر…" value="' + esc(existing ? existing.t : '') + '">',
+    function(body){
+      var t = body.querySelector('[data-k="t"]').value.trim();
+      if(!t){ toast('اكتب حاجة الأول'); return false; }
+      if(existing){ existing.t = t; }
+      else { st.items = st.items || []; st.items.push({ id: uid(), t: t, d: false }); }
+      saveData(); render();
+    });
 }
 
 /* ---------- أحداث ---------- */
 document.addEventListener('click', function(e){
-  var t = e.target.closest('[data-tab],[data-toggle],[data-delitem],[data-reset],[data-flip],[data-card],[data-count],[data-edit],[data-del],[data-delnote]');
+  var t = e.target.closest('[data-tab],[data-toggle],[data-delitem],[data-edititem],[data-reset],[data-flip],[data-card],[data-known],[data-count],[data-edit],[data-del],[data-delnote],[data-editnote],[data-clearq]');
   if(!t) return;
   var tab = SPEC.tabs[cur];
   if(t.hasAttribute('data-tab')){
@@ -748,25 +853,39 @@ document.addEventListener('click', function(e){
     st.items.forEach(function(x){ if(x.id === id) x.d = !x.d; });
     saveData(); render(); return;
   }
+  if(t.hasAttribute('data-clearq')){ searchQ[cur] = ''; render(); return; }
+  if(t.hasAttribute('data-edititem')){
+    e.stopPropagation();
+    openCheckItem(tab, cur, t.getAttribute('data-edititem')); return;
+  }
   if(t.hasAttribute('data-delitem')){
     e.stopPropagation();
+    if(!confirm('تمسح العنصر ده؟')) return;
     var st2 = store(cur);
     st2.items = st2.items.filter(function(x){ return x.id !== t.getAttribute('data-delitem'); });
     saveData(); render(); return;
   }
   if(t.hasAttribute('data-reset')){
+    if(!confirm('ترجّع كل العناصر لغير منجزة؟')) return;
     store(cur).items.forEach(function(x){ x.d = false; }); saveData(); render(); toast('اتصفّر'); return;
   }
   if(t.hasAttribute('data-flip')){ flipped = !flipped; render(); return; }
   if(t.hasAttribute('data-card')){
     var stc = store(cur), n = (tab.cards || []).length;
     stc.i = ((stc.i || 0) + (t.getAttribute('data-card') === 'next' ? 1 : -1) + n) % n;
-    flipped = false; render(); return;
+    flipped = false; saveData(); render(); return;
+  }
+  if(t.hasAttribute('data-known')){
+    var stk = store(cur), idxk = (stk.i || 0) % ((tab.cards || []).length || 1);
+    stk.known = stk.known || [];
+    var pos = stk.known.indexOf(idxk);
+    if(pos >= 0) stk.known.splice(pos, 1); else stk.known.push(idxk);
+    saveData(); render(); return;
   }
   if(t.hasAttribute('data-count')){
     var stv = store(cur), d = t.getAttribute('data-count');
-    if(d === 'reset') stv.v = 0;
-    else stv.v = num(stv.v) + Number(d) * (num(tab.step) || 1);
+    if(d === 'reset'){ if(!confirm('تصفّر العداد؟')) return; stv.v = 0; }
+    else stv.v = Math.max(0, num(stv.v) + Number(d) * (num(tab.step) || 1));
     saveData(); render(); return;
   }
   if(t.hasAttribute('data-edit')){ openItem(tab, cur, t.getAttribute('data-edit')); return; }
@@ -776,7 +895,9 @@ document.addEventListener('click', function(e){
     st3.items = st3.items.filter(function(x){ return x.id !== id3; });
     saveData(); render(); toast('اتمسح'); return;
   }
+  if(t.hasAttribute('data-editnote')){ openNote(tab, cur, t.getAttribute('data-editnote')); return; }
   if(t.hasAttribute('data-delnote')){
+    if(!confirm('تمسح الملاحظة دي؟')) return;
     var st4 = store(cur);
     st4.items = st4.items.filter(function(x){ return x.id !== t.getAttribute('data-delnote'); });
     saveData(); render(); return;
@@ -785,7 +906,7 @@ document.addEventListener('click', function(e){
 
 document.addEventListener('input', function(e){
   if(e.target.id === 'q'){
-    store(cur).q = e.target.value;
+    searchQ[cur] = e.target.value;
     var tab = SPEC.tabs[cur];
     var pos = e.target.selectionStart;
     document.getElementById('view').innerHTML = renderList(tab, cur);
@@ -803,11 +924,17 @@ document.getElementById('fab').addEventListener('click', function(){
 document.getElementById('themeBtn').addEventListener('click', toggleTheme);
 document.getElementById('sheetCancel').addEventListener('click', closeSheet);
 document.getElementById('sheet').addEventListener('click', function(e){ if(e.target.id === 'sheet') closeSheet(); });
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){ closeSheet(); return; }
+  if((e.key === 'Enter' || e.key === ' ') && e.target.closest){
+    var el = e.target.closest('[data-toggle],[data-flip]');
+    if(el && e.target === el){ e.preventDefault(); el.click(); }
+  }
+});
 
 /* ---------- نسخة احتياطية ---------- */
 function backup(){
-  var blob = new Blob([JSON.stringify({ app: SPEC.name, at: new Date().toISOString(), data: data }, null, 2)], { type: 'application/json' });
+  var blob = new Blob([JSON.stringify({ app: SPEC.name, appId: SPEC.id, at: new Date().toISOString(), data: data }, null, 2)], { type: 'application/json' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = SPEC.id + '-backup.json';
@@ -819,7 +946,7 @@ document.getElementById('menuBtn').addEventListener('click', function(){
     '<div class="btnrow"><button class="btn ghost" type="button" id="bck">تنزيل نسخة</button>' +
     '<button class="btn" type="button" id="rst">استرجاع نسخة</button></div>' +
     '<input type="file" id="fileIn" accept="application/json,.json" hidden>',
-    function(){ return false; });
+    function(){ return false; }, null, { hideSave: true });
   document.getElementById('bck').onclick = function(){ backup(); };
   document.getElementById('rst').onclick = function(){ document.getElementById('fileIn').click(); };
   document.getElementById('fileIn').onchange = function(ev){
@@ -828,27 +955,34 @@ document.getElementById('menuBtn').addEventListener('click', function(){
     fr.onload = function(){
       try {
         var j = JSON.parse(fr.result);
-        if(!j || typeof j.data !== 'object') throw new Error('bad');
-        data = j.data; saveData(); closeSheet(); render(); toast('اترجع');
-      } catch(err){ toast('الملف مش سليم'); }
+        if(!j || !j.data || typeof j.data !== 'object' || Array.isArray(j.data)) throw new Error('bad');
+        var clean = sanitize(j.data);
+        var warn = (j.appId && j.appId !== SPEC.id)
+          ? 'النسخة دي بتاعة تطبيق تاني («' + (j.app || 'غير معروف') + '»). استرجاعها هيبدّل بياناتك الحالية. متأكد؟'
+          : 'استرجاع النسخة هيبدّل بياناتك الحالية كلها. متأكد؟';
+        if(!confirm(warn)) return;
+        data = clean; saveData(); closeSheet(); render(); toast('اترجعت البيانات');
+      } catch(err){ toast('الملف ده مش نسخة احتياطية سليمة'); }
     };
     fr.readAsText(f);
   };
 });
 
 /* ---------- إقلاع ---------- */
-if('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+if(document.querySelector('link[rel="manifest"]') && 'serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
   navigator.serviceWorker.register('sw.js').catch(function(){});
 }
 theme();
 document.getElementById('themeBtn').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
 document.title = SPEC.name;
 render();
+if(!storageOk()) showWarn();
 })();
 `;
 
   /* ---------- بناء التطبيق ---------- */
-  function buildApp(input) {
+  function buildApp(input, opts) {
+    var publish = !!(opts && opts.publish);
     var spec = normalizeSpec(input);
     var json = JSON.stringify(spec).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var icon = spec.emoji || '📱';
@@ -868,25 +1002,25 @@ render();
       '<meta name="apple-mobile-web-app-title" content="' + esc(spec.name) + '">\n' +
       '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n' +
       '<link rel="icon" href="' + favicon + '">\n' +
-      '<link rel="manifest" href="manifest.webmanifest">\n' +
-      '<style>' + APP_CSS.replace('--c:' + '#0f766e', '--c:' + spec.color) + '</style>\n' +
+      (publish ? '<link rel="manifest" href="manifest.webmanifest">\n' : '') +
+      '<style>' + APP_CSS.replace('--c:#0f766e;--c2:#115e59', '--c:' + spec.color + ';--c2:' + shade(spec.color, 0.72)) + '</style>\n' +
       '</head>\n<body>\n' +
       '<header class="app"><div class="wrap"><div class="hrow">' +
       '<div class="logo">' + esc(icon) + '</div>' +
-      '<div class="htxt"><h1>' + esc(spec.name) + '</h1><p>' + esc(spec.tagline || '') + '</p></div>' +
+      '<div class="htxt"><h1>' + esc(spec.name) + '</h1>' + (spec.tagline ? '<p>' + esc(spec.tagline) + '</p>' : '') + '</div>' +
       '<button class="iconbtn" id="menuBtn" type="button" aria-label="نسخة احتياطية">⋯</button>' +
       '<button class="iconbtn" id="themeBtn" type="button" aria-label="الوضع">☀️</button>' +
       '</div></div></header>\n' +
       '<main><div class="wrap" id="view"></div></main>\n' +
       '<button id="fab" type="button" aria-label="إضافة">+</button>\n' +
       '<nav class="tabs" id="nav"></nav>\n' +
-      '<div class="sheet" id="sheet" hidden><div class="panel">' +
+      '<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="إضافة"><div class="panel">' +
       '<h3 id="sheetTitle">إضافة</h3><div id="sheetBody"></div>' +
       '<div class="btnrow"><button class="btn ghost" id="sheetCancel" type="button">إلغاء</button>' +
       '<button class="btn" id="sheetSave" type="button">حفظ</button></div>' +
       '<button class="btn danger" id="sheetDel" type="button" hidden style="margin-top:10px">مسح العنصر</button>' +
       '</div></div>\n' +
-      '<div class="toast" id="toast"></div>\n' +
+      '<div class="toast" id="toast" role="status" aria-live="polite"></div>\n' +
       '<script id="appspec" type="application/json">' + json + '<\/script>\n' +
       '<script>' + APP_JS + '<\/script>\n' +
       '</body>\n</html>\n';
@@ -909,17 +1043,17 @@ render();
       icons: [
         { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
         { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-        { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
       ]
     }, null, 2);
   }
 
-  function buildSW(input) {
+  function buildSW(input, version) {
     var spec = normalizeSpec(input);
-    var cache = 'app-' + safeId(spec.id) + '-v1';
+    var cache = 'app-' + safeId(spec.id) + '-' + safeId(version || hashStr(JSON.stringify(spec)));
     return "'use strict';\n" +
       "var CACHE = '" + cache + "';\n" +
-      "var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];\n" +
+      "var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];\n" +
       "self.addEventListener('install', function (e) {\n" +
       "  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));\n" +
       "});\n" +
@@ -930,12 +1064,21 @@ render();
       "});\n" +
       "self.addEventListener('fetch', function (e) {\n" +
       "  if (e.request.method !== 'GET') return;\n" +
+      "  var url = new URL(e.request.url);\n" +
+      "  if (url.origin !== self.location.origin) return;\n" +
+      "  var isPage = e.request.mode === 'navigate' || /\\/(index\\.html)?$/.test(url.pathname);\n" +
+      "  if (isPage) {\n" +
+      "    e.respondWith(fetch(e.request).then(function (res) {\n" +
+      "      if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); }); }\n" +
+      "      return res;\n" +
+      "    }).catch(function () { return caches.match('./index.html'); }));\n" +
+      "    return;\n" +
+      "  }\n" +
       "  e.respondWith(caches.match(e.request).then(function (hit) {\n" +
       "    return hit || fetch(e.request).then(function (res) {\n" +
-      "      var copy = res.clone();\n" +
-      "      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });\n" +
+      "      if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }\n" +
       "      return res;\n" +
-      "    }).catch(function () { return caches.match('./index.html'); });\n" +
+      "    });\n" +
       "  }));\n" +
       "});\n";
   }
@@ -945,8 +1088,8 @@ render();
     var s = input || {};
     var spec = {
       id: safeId(s.id || newId()),
-      name: String(s.name || 'تطبيقي').slice(0, 40),
-      emoji: String(s.emoji || '📱').slice(0, 8),
+      name: String(s.name || '').trim().slice(0, 40) || 'تطبيقي',
+      emoji: emojiSlice(s.emoji, '📱'),
       color: /^#[0-9a-fA-F]{6}$/.test(s.color || '') ? s.color : '#0f766e',
       tagline: String(s.tagline || '').slice(0, 80),
       tabs: []
@@ -957,22 +1100,27 @@ render();
       var type = TAB_TYPES[t.type] ? t.type : 'list';
       var tab = {
         type: type,
-        name: String(t.name || TAB_TYPES[type].label).slice(0, 18),
-        icon: String(t.icon || TAB_TYPES[type].icon).slice(0, 8)
+        name: String(t.name || '').trim().slice(0, 18) || TAB_TYPES[type].label,
+        icon: emojiSlice(t.icon, TAB_TYPES[type].icon)
       };
       if (type === 'list') {
         var fields = Array.isArray(t.fields) && t.fields.length ? t.fields : [{ key: 'title', label: 'الاسم', type: 'text', required: true }];
+        var usedKeys = {};
         tab.fields = fields.slice(0, 6).map(function (f, j) {
+          f = f || {};
           var ft = FIELD_TYPES.indexOf(f.type) >= 0 ? f.type : 'text';
+          var key = safeId(f.key || ('f' + j));
+          if (usedKeys[key]) { var n = 2; while (usedKeys[key + '-' + n]) n++; key = key + '-' + n; }
+          usedKeys[key] = 1;
           return {
-            key: safeId(f.key || ('f' + j)),
-            label: String(f.label || ('حقل ' + (j + 1))).slice(0, 20),
+            key: key,
+            label: String(f.label || '').trim().slice(0, 20) || ('حقل ' + (j + 1)),
             type: ft,
-            required: !!f.required
+            required: j === 0 ? true : !!f.required
           };
         });
-        tab.titleField = tab.fields[0].key;
-        if (t.sumField && tab.fields.some(function (f) { return f.key === t.sumField; })) {
+        tab.titleField = tab.fields.some(function (f) { return f.key === t.titleField; }) ? t.titleField : tab.fields[0].key;
+        if (t.sumField && tab.fields.some(function (f) { return f.key === t.sumField && f.type === 'number'; })) {
           tab.sumField = t.sumField;
           tab.sumLabel = String(t.sumLabel || 'الإجمالي').slice(0, 20);
         }
@@ -999,9 +1147,13 @@ render();
             name: String((l && l.name) || '').slice(0, 40),
             url: url,
             desc: String((l && l.desc) || '').slice(0, 80),
-            emoji: String((l && l.emoji) || '🔗').slice(0, 8)
+            emoji: emojiSlice(l && l.emoji, '🔗')
           };
-        }).filter(function (l) { return l.name && /^https?:\/\//i.test(l.url); });
+        }).filter(function (l) {
+          if (!l.name || !/^https?:\/\//i.test(l.url)) return false;
+          var host = l.url.replace(/^https?:\/\//i, '').split(/[/?#]/)[0];
+          return host.indexOf('.') > 0 || /^localhost(:\d+)?$/i.test(host);
+        });
       }
       return tab;
     });
@@ -1043,6 +1195,9 @@ render();
       return { name: utf8(f.name), data: typeof f.data === 'string' ? utf8(f.data) : f.data, crc: 0 };
     });
     var offset = 0, parts = [], central = [];
+    var now = new Date();
+    var dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+    var dosDate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
     entries.forEach(function (e) {
       e.crc = crc32(e.data);
       var local = new Uint8Array(30 + e.name.length);
@@ -1051,7 +1206,7 @@ render();
       dv.setUint16(4, 20, true);
       dv.setUint16(6, 0x0800, true); // UTF-8 names
       dv.setUint16(8, 0, true);
-      dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+      dv.setUint16(10, dosTime, true); dv.setUint16(12, dosDate, true);
       dv.setUint32(14, e.crc, true);
       dv.setUint32(18, e.data.length, true);
       dv.setUint32(22, e.data.length, true);
@@ -1065,14 +1220,14 @@ render();
       cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
       cv.setUint16(8, 0x0800, true);
       cv.setUint16(10, 0, true);
-      cv.setUint16(12, 0, true); cv.setUint16(14, 0, true);
+      cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
       cv.setUint32(16, e.crc, true);
       cv.setUint32(20, e.data.length, true);
       cv.setUint32(24, e.data.length, true);
       cv.setUint16(28, e.name.length, true);
       cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
       cv.setUint16(34, 0, true); cv.setUint16(36, 0, true);
-      cv.setUint32(38, 0, true);
+      cv.setUint32(38, (0o100644 << 16) >>> 0, true);
       cv.setUint32(42, offset, true);
       cd.set(e.name, 46);
       central.push(cd);
@@ -1183,7 +1338,7 @@ render();
   root.AppEngine = {
     esc: esc, safeId: safeId, newId: newId,
     buildApp: buildApp, buildManifest: buildManifest, buildSW: buildSW,
-    normalizeSpec: normalizeSpec, makeZip: makeZip,
+    normalizeSpec: normalizeSpec, makeZip: makeZip, hashStr: hashStr,
     PRESETS: PRESETS, TAB_TYPES: TAB_TYPES, FIELD_TYPES: FIELD_TYPES
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1193,8 +1348,9 @@ render();
 (function () {
   'use strict';
   var E = window.AppEngine;
-  var state = { step: 1, spec: null, html: '' };
+  var state = { step: 1, spec: null, html: '', dirty: false };
   var DRAFT_KEY = 'af:drafts:v1';
+  var WORK_KEY = 'af:work:v1';
   var KEY_KEY = 'af:gemini:key';
 
   var $ = function (id) { return document.getElementById(id); };
@@ -1203,6 +1359,30 @@ render();
     clearTimeout(t._x); t._x = setTimeout(function () { t.classList.remove('show'); }, 2000);
   }
   function esc(s) { return E.esc(s); }
+
+  /* ---------- حفظ تلقائي للمسودة ---------- */
+  var saveTimer = null, saveWarned = false;
+  function saveWork() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        if (!state.spec) { localStorage.removeItem(WORK_KEY); return; }
+        state.spec.name = $('appName').value;
+        state.spec.tagline = $('appTag').value;
+        localStorage.setItem(WORK_KEY, JSON.stringify({
+          step: state.step, spec: state.spec, idea: $('idea').value, at: Date.now()
+        }));
+      } catch (e) {
+        if (!saveWarned) { saveWarned = true; toast('المتصفح رافض يحفظ المسودة هنا، فخلي بالك ما تقفلش الصفحة'); }
+      }
+    }, 250);
+  }
+  function clearWork() {
+    clearTimeout(saveTimer);
+    try { localStorage.removeItem(WORK_KEY); } catch (e) {}
+  }
+  document.addEventListener('input', function () { if (state.spec) { state.dirty = true; saveWork(); } });
+  document.addEventListener('change', function () { if (state.spec) { state.dirty = true; saveWork(); } });
 
   var EMOJIS = ['📱','🛠️','💸','✅','🃏','🔢','📝','🔗','🎬','📈','🍽️','🏋️','📚','🧠','🎯','💰','🛒','📅','🎵','✈️','🏠','🧾','⚡','🌙'];
   var COLORS = ['#0f766e','#2563eb','#7c3aed','#db2777','#dc2626','#ea580c','#ca8a04','#16a34a','#0ea5e9','#334155'];
@@ -1215,62 +1395,84 @@ render();
     var dots = $('steps').children;
     for (var i = 0; i < dots.length; i++) dots[i].className = (step >= 1 && i < step) ? 'on' : '';
     $('steps').style.visibility = step === 0 ? 'hidden' : '';
-    $('backBtn').style.visibility = step === 0 ? 'hidden' : '';
+    $('backBtn').style.visibility = (step === 0 || step === 1) ? 'hidden' : '';
     $('nextBtn').hidden = step === 0;
     $('stepNote').textContent = step === 0 ? '' : (['','١','٢','٣','٤'][step] + ' / ٤');
     $('nextBtn').textContent = step === 4 ? 'تطبيق جديد' : 'التالي';
     $('nextBtn').disabled = false;
     window.scrollTo(0, 0);
     if (step === 4) buildPreview();
+    saveWork();
   }
 
   /* ---------- الخطوة ١ ---------- */
   function renderPresets() {
     $('presetGrid').innerHTML = E.PRESETS.map(function (p, i) {
-      return '<button class="pcard" type="button" data-preset="' + i + '">' +
+      return '<button class="pcard" type="button" data-preset="' + i + '" aria-label="اختار نوع ' + esc(p.name) + '">' +
         '<span class="em">' + esc(p.emoji) + '</span>' +
         '<span class="nm">' + esc(p.name) + '</span>' +
         '<span class="bl">' + esc(p.blurb) + '</span></button>';
     }).join('');
   }
+  function confirmReplace() {
+    return !state.spec || !state.dirty ||
+      confirm('عندك شغل لسه ما حفظتوش في «تطبيقاتي». تبدأ من الأول ويمسح الشغل ده؟');
+  }
   function pickPreset(i) {
+    if (!confirmReplace()) return;
     var p = E.PRESETS[i];
     state.spec = JSON.parse(JSON.stringify(p.spec));
     state.spec.id = E.newId();
+    state.dirty = false;
     fillStep2(); renderTabs(); go(2);
-    toast('اخترت: ' + p.name);
+    toast('اخترت: ' + p.name + ' — تقدر تغيّر كل حاجة في الخطوات الجاية');
   }
 
   function guessFromIdea(text) {
     var t = (text || '').toLowerCase();
     var scores = { tracker: 0, checklist: 0, cards: 0, counter: 0, notes: 0, links: 0 };
     var kw = {
-      tracker: ['مصروف','مصاريف','فلوس','أرباح','ارباح','مبيعات','دخل','حساب','مبلغ','تكلفة','سعر','إيراد','ايراد','ميزانية'],
-      checklist: ['مهم','مهام','شيك','خطوات','تودو','إنجاز','انجاز','قائمة أعمال','تنفيذ'],
-      cards: ['كروت','مراجعة','مذاكرة','حفظ','سؤال','فلاش','امتحان','تعلم'],
-      counter: ['عداد','عد','مرات','أيام','مياه','تمارين','هدف','عدّاد','تكرار'],
-      notes: ['ملاحظ','أفكار','افكار','يوميات','تدوين','نوتس','سجل'],
-      links: ['روابط','أدوات','ادوات','مواقع','لينكات','مفاتيح']
+      tracker: ['مصروف','مصاريف','فلوس','أرباح','ارباح','مبيعات','دخل','حساب','مبلغ','تكلفة','سعر','إيراد','ايراد','ميزانية','مبيعاتي','وزن','أقساط','اقساط','ديون','مخزون','طلبات','حجوزات','مواعيد','زباين','عملاء'],
+      checklist: ['مهم','مهام','شيك','خطوات','تودو','إنجاز','انجاز','قائمة أعمال','تنفيذ','روتين','تمارين اليوم','مشتريات','قائمة تسوق'],
+      cards: ['كروت','مراجعة','مذاكرة','حفظ','سؤال','فلاش','امتحان','تعلم','كلمات','إنجليزي','انجليزي','قرآن','أذكار','اذكار'],
+      counter: ['عداد','عدّاد','مرات','أيام','مياه','هدف','تكرار','تسبيح','صفحات','أكواب','اكواب','سجاير','تدخين'],
+      notes: ['ملاحظ','أفكار','افكار','يوميات','تدوين','نوتس','خواطر','مذكرات'],
+      links: ['روابط','أدوات','ادوات','مواقع','لينكات']
     };
     Object.keys(kw).forEach(function (k) {
       kw[k].forEach(function (w) { if (t.indexOf(w) >= 0) scores[k] += 1; });
     });
-    var best = 'tracker', bestScore = -1;
+    var best = null, bestScore = 0;
     Object.keys(scores).forEach(function (k) { if (scores[k] > bestScore) { bestScore = scores[k]; best = k; } });
-    return best;
+    return { key: best, score: bestScore };
   }
+
+  var NAME_HINTS = [
+    ['أرباح', 'أرباحي'], ['ارباح', 'أرباحي'], ['مصاريف', 'مصاريفي'], ['مصروف', 'مصاريفي'],
+    ['مبيعات', 'مبيعاتي'], ['مهام', 'مهامي'], ['مذاكرة', 'مذاكرتي'], ['كلمات', 'كلماتي'],
+    ['مياه', 'عداد المياه'], ['ملاحظ', 'ملاحظاتي'], ['أفكار', 'أفكاري'], ['افكار', 'أفكاري'],
+    ['روابط', 'روابطي'], ['أدوات', 'أدواتي'], ['ادوات', 'أدواتي'], ['مواعيد', 'مواعيدي'],
+    ['حجوزات', 'حجوزاتي'], ['طلبات', 'طلباتي'], ['وزن', 'وزني'], ['تمارين', 'تماريني'],
+    ['مشتريات', 'مشترياتي'], ['أذكار', 'أذكاري'], ['اذكار', 'أذكاري'], ['تسبيح', 'المسبحة']
+  ];
 
   function applyIdea() {
     var text = $('idea').value.trim();
-    if (!text) { toast('اكتب فكرتك الأول'); return; }
-    var key = guessFromIdea(text);
+    if (!text) { toast('اكتب فكرتك الأول، ولو في سطر واحد'); $('idea').focus(); return; }
+    if (!confirmReplace()) return;
+    var guess = guessFromIdea(text);
+    var key = guess.key || 'blank';
     var p = E.PRESETS.filter(function (x) { return x.key === key; })[0] || E.PRESETS[0];
     state.spec = JSON.parse(JSON.stringify(p.spec));
     state.spec.id = E.newId();
-    var words = text.split(/[.!؟?\n]/)[0].trim();
-    if (words.length > 2) state.spec.tagline = words.slice(0, 70);
+    state.dirty = false;
+    var lower = text.toLowerCase();
+    for (var i = 0; i < NAME_HINTS.length; i++) {
+      if (lower.indexOf(NAME_HINTS[i][0]) >= 0) { state.spec.name = NAME_HINTS[i][1]; break; }
+    }
     fillStep2(); renderTabs(); go(2);
-    toast('اخترت شكل: ' + p.name);
+    if (guess.key) toast('أقرب شكل لفكرتك: ' + p.name + ' — عدّل الاسم والشاشات براحتك');
+    else toast('فكرتك مش من الأنواع الجاهزة، فبدأت لك بقائمة فاضية تظبطها بنفسك');
   }
 
   /* ---------- الخطوة ٢ ---------- */
@@ -1279,21 +1481,31 @@ render();
     $('appName').value = s.name || '';
     $('appTag').value = s.tagline || '';
     $('emojiGrid').innerHTML = EMOJIS.map(function (e) {
-      return '<button type="button" data-emoji="' + e + '" class="' + (e === s.emoji ? 'on' : '') + '">' + e + '</button>';
+      return '<button type="button" data-emoji="' + e + '" class="' + (e === s.emoji ? 'on' : '') +
+        '" aria-pressed="' + (e === s.emoji) + '" aria-label="أيقونة ' + e + '">' + e + '</button>';
     }).join('');
     $('colorGrid').innerHTML = COLORS.map(function (c) {
-      return '<button type="button" data-color="' + c + '" style="background:' + c + '" class="' + (c === s.color ? 'on' : '') + '"></button>';
+      return '<button type="button" data-color="' + c + '" style="background:' + c + '" class="' + (c === s.color ? 'on' : '') +
+        '" aria-pressed="' + (c === s.color) + '" aria-label="لون ' + c + '"></button>';
     }).join('');
+    if (/^#[0-9a-fA-F]{6}$/.test(s.color || '')) $('customColor').value = s.color;
   }
   $('appName').addEventListener('input', function () { state.spec.name = this.value; });
   $('appTag').addEventListener('input', function () { state.spec.tagline = this.value; });
   $('emojiGrid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-emoji]'); if (!b) return;
-    state.spec.emoji = b.getAttribute('data-emoji'); fillStep2();
+    state.spec.emoji = b.getAttribute('data-emoji'); state.dirty = true; $('customEmoji').value = ''; fillStep2(); saveWork();
   });
   $('colorGrid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-color]'); if (!b) return;
-    state.spec.color = b.getAttribute('data-color'); fillStep2();
+    state.spec.color = b.getAttribute('data-color'); state.dirty = true; fillStep2(); saveWork();
+  });
+  $('customEmoji').addEventListener('input', function () {
+    var v = this.value.trim();
+    if (v && state.spec) { state.spec.emoji = Array.from(v).slice(0, 4).join(''); saveWork(); }
+  });
+  $('customColor').addEventListener('input', function () {
+    if (state.spec) { state.spec.color = this.value; saveWork(); }
   });
 
   /* ---------- الخطوة ٣ ---------- */
@@ -1305,11 +1517,11 @@ render();
     host.innerHTML = tabs.map(function (t, i) {
       return '<div class="tabedit" data-tabcard="' + i + '">' +
         '<div class="tabhead">' +
-        '<span class="em">' + esc(tabIcon(t)) + '</span>' +
-        '<input value="' + esc(t.name) + '" data-tabname="' + i + '" maxlength="18" aria-label="اسم الشاشة">' +
-        '<button class="mini" type="button" data-up="' + i + '" aria-label="فوق">↑</button>' +
-        '<button class="mini" type="button" data-down="' + i + '" aria-label="تحت">↓</button>' +
-        (tabs.length > 1 ? '<button class="mini del" type="button" data-deltab="' + i + '" aria-label="امسح">✕</button>' : '') +
+        '<input class="tabicon" value="' + esc(tabIcon(t)) + '" data-tabicon="' + i + '" maxlength="8" aria-label="إيموجي الشاشة">' +
+        '<input value="' + esc(t.name) + '" data-tabname="' + i + '" maxlength="18" aria-label="اسم الشاشة" placeholder="اسم الشاشة">' +
+        '<button class="mini" type="button" data-up="' + i + '" aria-label="حرّك الشاشة لفوق"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button class="mini" type="button" data-down="' + i + '" aria-label="حرّك الشاشة لتحت"' + (i === tabs.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        (tabs.length > 1 ? '<button class="mini del" type="button" data-deltab="' + i + '" aria-label="امسح الشاشة">✕</button>' : '') +
         '</div>' +
         '<div class="tabbody">' + tabBody(t, i) + '</div>' +
         '</div>';
@@ -1331,17 +1543,23 @@ render();
             '</div>';
         }).join('') +
         '<button class="btn ghost sm" type="button" data-addfield="' + i + '" style="margin-top:6px">+ حقل</button>' +
-        (t.fields.length > 1 ? '<div class="frow" style="margin-top:12px"><span style="font-size:13px;color:var(--tx2);flex:1">اجمع إجمالي حقل</span>' +
-          '<select data-sum="' + i + '"><option value="">مفيش</option>' +
-          t.fields.map(function (f) { return '<option value="' + f.key + '"' + (t.sumField === f.key ? ' selected' : '') + '>' + esc(f.label) + '</option>'; }).join('') +
-          '</select></div>' : '');
+        (function () {
+          var numFields = t.fields.filter(function (f) { return f.type === 'number'; });
+          if (!numFields.length) return '<p class="hint">لو عايز إجمالي بيتحسب لوحده، خلي حقل من الحقول نوعه «رقم».</p>';
+          return '<div class="frow" style="margin-top:12px"><span style="font-size:13px;color:var(--tx2);flex:1">اجمع إجمالي حقل</span>' +
+            '<select data-sum="' + i + '" aria-label="حقل الإجمالي"><option value="">مفيش</option>' +
+            numFields.map(function (f) { return '<option value="' + f.key + '"' + (t.sumField === f.key ? ' selected' : '') + '>' + esc(f.label) + '</option>'; }).join('') +
+            '</select></div>' +
+            (t.sumField ? '<div class="frow"><span style="font-size:13px;color:var(--tx2);flex:0 0 86px">اسم الإجمالي</span>' +
+              '<input value="' + esc(t.sumLabel || 'الإجمالي') + '" data-sumlabel="' + i + '" maxlength="20" aria-label="اسم الإجمالي"></div>' : '');
+        })();
     }
     if (t.type === 'checklist') {
-      return '<label class="f">العناصر، كل واحد في سطر</label>' +
+      return '<label class="f">العناصر، كل واحد في سطر (أقصى ٣٠)</label>' +
         '<textarea class="f" data-lines="' + i + '">' + esc((t.items || []).join('\n')) + '</textarea>';
     }
     if (t.type === 'cards') {
-      return '<label class="f">كل سطر: السؤال | الجواب</label>' +
+      return '<label class="f">كل سطر: السؤال | الجواب (أقصى ٨٠ كارت)</label>' +
         '<textarea class="f" data-cardlines="' + i + '">' +
         esc((t.cards || []).map(function (c) { return c.q + ' | ' + c.a; }).join('\n')) + '</textarea>';
     }
@@ -1349,12 +1567,14 @@ render();
       return '<div class="frow"><span style="font-size:13px;color:var(--tx2);flex:0 0 46px">الوحدة</span>' +
         '<input value="' + esc(t.unit || '') + '" data-unit="' + i + '" placeholder="مرة / كوب / صفحة"></div>' +
         '<div class="frow"><span style="font-size:13px;color:var(--tx2);flex:0 0 46px">الهدف</span>' +
-        '<input type="number" value="' + (t.goal || 0) + '" data-goal="' + i + '" inputmode="decimal"></div>';
+        '<input type="text" value="' + (t.goal || 0) + '" data-goal="' + i + '" inputmode="decimal" aria-label="الهدف"></div>' +
+        '<div class="frow"><span style="font-size:13px;color:var(--tx2);flex:0 0 46px">كل دوسة</span>' +
+        '<input type="text" value="' + (t.step || 1) + '" data-step="' + i + '" inputmode="decimal" aria-label="قيمة كل دوسة"></div>';
     }
     if (t.type === 'links') {
-      return '<label class="f">كل سطر: الاسم | الرابط</label>' +
+      return '<label class="f">كل سطر: الاسم | الرابط | وصف اختياري (أقصى ٤٠)</label>' +
         '<textarea class="f" data-linklines="' + i + '">' +
-        esc((t.links || []).map(function (l) { return l.name + ' | ' + l.url; }).join('\n')) + '</textarea>';
+        esc((t.links || []).map(function (l) { return l.name + ' | ' + l.url + (l.desc ? ' | ' + l.desc : ''); }).join('\n')) + '</textarea>';
     }
     return '<p class="small">مفيش إعدادات للشاشة دي.</p>';
   }
@@ -1364,6 +1584,9 @@ render();
     var v = el.value;
     var k;
     if ((k = el.getAttribute('data-tabname')) !== null) { state.spec.tabs[+k].name = v; return; }
+    if ((k = el.getAttribute('data-tabicon')) !== null) { state.spec.tabs[+k].icon = v.trim(); return; }
+    if ((k = el.getAttribute('data-sumlabel')) !== null) { state.spec.tabs[+k].sumLabel = v; return; }
+    if ((k = el.getAttribute('data-step')) !== null) { state.spec.tabs[+k].step = v; return; }
     if ((k = el.getAttribute('data-fieldlabel')) !== null) {
       var p = k.split(':'); state.spec.tabs[+p[0]].fields[+p[1]].label = v; return;
     }
@@ -1372,30 +1595,40 @@ render();
     }
     if ((k = el.getAttribute('data-cardlines')) !== null) {
       state.spec.tabs[+k].cards = v.split('\n').map(function (line) {
-        var parts = line.split('|');
-        return { q: (parts[0] || '').trim(), a: (parts[1] || '').trim() };
+        var at = line.indexOf('|');
+        if (at < 0) return { q: line.trim(), a: '' };
+        return { q: line.slice(0, at).trim(), a: line.slice(at + 1).trim() };
       }).filter(function (c) { return c.q; }); return;
     }
     if ((k = el.getAttribute('data-linklines')) !== null) {
+      var oldLinks = state.spec.tabs[+k].links || [];
       state.spec.tabs[+k].links = v.split('\n').map(function (line) {
         var parts = line.split('|');
-        return { name: (parts[0] || '').trim(), url: (parts[1] || '').trim(), desc: '', emoji: '🔗' };
+        var name = (parts[0] || '').trim(), url = (parts[1] || '').trim();
+        var desc = (parts[2] || '').trim();
+        var old = oldLinks.filter(function (l) { return l.name === name && l.url === url; })[0] ||
+                  oldLinks.filter(function (l) { return l.name === name; })[0];
+        return { name: name, url: url, desc: desc || (old ? old.desc || '' : ''), emoji: old ? old.emoji || '🔗' : '🔗' };
       }).filter(function (l) { return l.name && l.url; }); return;
     }
     if ((k = el.getAttribute('data-unit')) !== null) { state.spec.tabs[+k].unit = v; return; }
-    if ((k = el.getAttribute('data-goal')) !== null) { state.spec.tabs[+k].goal = Number(v) || 0; return; }
+    if ((k = el.getAttribute('data-goal')) !== null) { state.spec.tabs[+k].goal = v; return; }
   });
   $('tabsEditor').addEventListener('change', function (e) {
     var el = e.target;
     var k;
     if ((k = el.getAttribute('data-fieldtype')) !== null) {
-      var p = k.split(':'); state.spec.tabs[+p[0]].fields[+p[1]].type = el.value; return;
+      var p = k.split(':');
+      var tab = state.spec.tabs[+p[0]];
+      tab.fields[+p[1]].type = el.value;
+      if (tab.sumField && !tab.fields.some(function (f) { return f.key === tab.sumField && f.type === 'number'; })) tab.sumField = undefined;
+      renderTabs(); saveWork(); return;
     }
     if ((k = el.getAttribute('data-sum')) !== null) {
       var t = state.spec.tabs[+k];
       t.sumField = el.value || undefined;
-      t.sumLabel = el.value ? 'الإجمالي' : undefined;
-      return;
+      if (el.value && !t.sumLabel) t.sumLabel = 'الإجمالي';
+      renderTabs(); saveWork(); return;
     }
   });
   $('tabsEditor').addEventListener('click', function (e) {
@@ -1404,40 +1637,48 @@ render();
     var tabs = state.spec.tabs, i;
     if ((i = b.getAttribute('data-up')) !== null) {
       i = +i; if (i > 0) { var tmp = tabs[i - 1]; tabs[i - 1] = tabs[i]; tabs[i] = tmp; }
-      renderTabs(); return;
+      state.dirty = true; renderTabs(); saveWork(); return;
     }
     if ((i = b.getAttribute('data-down')) !== null) {
       i = +i; if (i < tabs.length - 1) { var t2 = tabs[i + 1]; tabs[i + 1] = tabs[i]; tabs[i] = t2; }
-      renderTabs(); return;
+      state.dirty = true; renderTabs(); saveWork(); return;
     }
     if ((i = b.getAttribute('data-deltab')) !== null) {
       if (tabs.length <= 1) return;
-      tabs.splice(+i, 1); renderTabs(); return;
+      if (!confirm('تمسح شاشة «' + tabs[+i].name + '»؟')) return;
+      tabs.splice(+i, 1); state.dirty = true; renderTabs(); saveWork(); return;
     }
     if ((i = b.getAttribute('data-addfield')) !== null) {
       var t3 = tabs[+i];
-      if (t3.fields.length >= 6) { toast('٦ حقول كفاية'); return; }
-      t3.fields.push({ key: 'f' + (t3.fields.length + 1), label: 'حقل جديد', type: 'text' });
-      renderTabs(); return;
+      if (t3.fields.length >= 6) { toast('٦ حقول أقصى حاجة للشاشة الواحدة'); return; }
+      var newKey = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      t3.fields.push({ key: newKey, label: 'حقل جديد', type: 'text' });
+      state.dirty = true; renderTabs(); saveWork(); return;
     }
     var df = b.getAttribute('data-delfield');
     if (df !== null) {
       var pp = df.split(':');
       var tt = tabs[+pp[0]];
       if (tt.fields.length <= 1) return;
+      if (!confirm('تمسح حقل «' + tt.fields[+pp[1]].label + '»؟')) return;
       tt.fields.splice(+pp[1], 1);
       if (tt.sumField && !tt.fields.some(function (f) { return f.key === tt.sumField; })) tt.sumField = undefined;
-      renderTabs(); return;
+      state.dirty = true; renderTabs(); saveWork(); return;
     }
   });
 
   $('addTabBtn').addEventListener('click', function () {
     if (state.spec.tabs.length >= 5) { toast('٥ شاشات أقصى حاجة'); return; }
     var order = ['list', 'checklist', 'cards', 'counter', 'notes', 'links'];
-    var pick = prompt('اكتب رقم نوع الشاشة:\n1 قائمة  2 شيك ليست  3 كروت  4 عداد  5 ملاحظات  6 روابط', '1');
-    var idx = Number(pick) - 1;
-    if (!(idx >= 0 && idx < order.length)) return;
-    var type = order[idx];
+    $('tabPick').innerHTML = order.map(function (type) {
+      return '<button type="button" data-newtab="' + type + '">' + E.TAB_TYPES[type].icon + ' ' + esc(E.TAB_TYPES[type].label) + '</button>';
+    }).join('');
+    $('tabDlg').showModal();
+  });
+  $('tabCancel').addEventListener('click', function () { $('tabDlg').close(); });
+  $('tabPick').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-newtab]'); if (!b) return;
+    var type = b.getAttribute('data-newtab');
     var tab = { type: type, name: E.TAB_TYPES[type].label, icon: E.TAB_TYPES[type].icon };
     if (type === 'list') tab.fields = [{ key: 'title', label: 'الاسم', type: 'text', required: true }, { key: 'note', label: 'ملاحظة', type: 'text' }];
     if (type === 'checklist') tab.items = [];
@@ -1445,20 +1686,89 @@ render();
     if (type === 'counter') { tab.unit = 'مرة'; tab.step = 1; tab.goal = 0; }
     if (type === 'links') tab.links = [];
     state.spec.tabs.push(tab);
-    renderTabs();
+    state.dirty = true;
+    $('tabDlg').close();
+    renderTabs(); saveWork();
+    toast('اتضافت شاشة ' + E.TAB_TYPES[type].label);
   });
 
+  /* ---------- تحقق قبل المعاينة ---------- */
+  function parseNum(v) {
+    var t = String(v == null ? '' : v)
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/٫/g, '.').replace(/[^0-9.\-]/g, '');
+    var n = parseFloat(t); return isFinite(n) ? n : NaN;
+  }
+  function validateTabs() {
+    var tabs = state.spec.tabs;
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      if (!String(t.name || '').trim()) return 'الشاشة رقم ' + (i + 1) + ' من غير اسم، اكتب لها اسم';
+      if (t.type === 'list') {
+        for (var j = 0; j < t.fields.length; j++) {
+          if (!String(t.fields[j].label || '').trim()) return 'في حقل من غير اسم في شاشة «' + t.name + '»';
+        }
+      }
+      if (t.type === 'checklist' && (t.items || []).length > 30)
+        return 'شاشة «' + t.name + '» فيها ' + t.items.length + ' عنصر، والأقصى ٣٠. قلّلهم شوية';
+      if (t.type === 'cards') {
+        if ((t.cards || []).length > 80) return 'شاشة «' + t.name + '» فيها كروت أكتر من ٨٠، قلّلهم شوية';
+        var noAns = (t.cards || []).filter(function (c) { return !c.a; }).length;
+        if (noAns) return 'في ' + noAns + ' كارت من غير جواب في شاشة «' + t.name + '». اكتب الجواب بعد علامة |';
+      }
+      if (t.type === 'links') {
+        if ((t.links || []).length > 40) return 'شاشة «' + t.name + '» فيها روابط أكتر من ٤٠، قلّلهم شوية';
+        for (var l = 0; l < (t.links || []).length; l++) {
+          var host = String(t.links[l].url).replace(/^https?:\/\//i, '').split(/[/?#]/)[0];
+          if (host.indexOf('.') <= 0) return 'رابط «' + t.links[l].name + '» شكله ناقص، اكتبه كامل زي example.com';
+        }
+      }
+      if (t.type === 'counter') {
+        var goal = parseNum(t.goal), step = parseNum(t.step);
+        if (isNaN(goal) || goal < 0) return 'هدف العداد في شاشة «' + t.name + '» لازم يكون رقم صفر أو أكتر';
+        if (isNaN(step) || step <= 0) return 'قيمة كل دوسة في شاشة «' + t.name + '» لازم تكون رقم أكبر من صفر';
+        t.goal = goal; t.step = step;
+      }
+    }
+    return '';
+  }
+
   /* ---------- الخطوة ٤ ---------- */
-  function currentHtml() {
+  function syncName() {
     state.spec.name = $('appName').value.trim() || state.spec.name || 'تطبيقي';
     state.spec.tagline = $('appTag').value.trim();
+  }
+  function currentHtml() {
+    syncName();
     return E.buildApp(state.spec);
+  }
+  function fileSlug() {
+    syncName();
+    // اسم الملف بحروف لاتينية: بعض المتصفحات بتمسح الاسم العربي خالص
+    // وبتنزّل الملف باسم download من غير امتداد، فما بيفتحش على الموبايل.
+    var map = { 'ا':'a','أ':'a','إ':'e','آ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh',
+      'د':'d','ذ':'z','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'3',
+      'غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y','ة':'a',
+      'ى':'a','ؤ':'w','ئ':'y','ء':'','ـ':'','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5',
+      '٦':'6','٧':'7','٨':'8','٩':'9' };
+    var n = String(state.spec.name || 'تطبيقي').split('').map(function (ch) {
+      if (map[ch] !== undefined) return map[ch];
+      if (/[a-zA-Z0-9]/.test(ch)) return ch.toLowerCase();
+      if (/\s/.test(ch)) return '-';
+      return '';
+    }).join('').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    return n.slice(0, 50) || 'app';
   }
 
   function buildPreview() {
-    state.html = currentHtml();
+    syncName();
+    // معاينة بمعرّف منفصل مربوط بمحتوى الشاشات: تعديل عناصر الشيك ليست يبان فورًا،
+    // وبيانات التجربة ما تلخبطش بيانات التطبيق المنزّل.
+    var previewSpec = JSON.parse(JSON.stringify(state.spec));
+    previewSpec.id = state.spec.id + '-preview-' + E.hashStr(JSON.stringify(state.spec.tabs));
+    state.html = E.buildApp(state.spec);
     var fr = $('preview');
-    fr.srcdoc = state.html;
+    fr.srcdoc = E.buildApp(previewSpec);
     var bytes = new Blob([state.html]).size;
     $('sizeTxt').textContent = Math.round(bytes / 1024) + ' كيلوبايت';
     $('tabsTxt').textContent = state.spec.tabs.length + ' شاشة';
@@ -1475,11 +1785,11 @@ render();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000);
   }
 
-  function iconPng(size, cb) {
+  function iconPng(size, cb, fullBleed) {
     var cv = document.createElement('canvas');
     cv.width = cv.height = size;
     var ctx = cv.getContext('2d');
-    var r = size * 0.22;
+    var r = fullBleed ? 0 : size * 0.22;
     ctx.fillStyle = state.spec.color;
     ctx.beginPath();
     ctx.moveTo(r, 0); ctx.lineTo(size - r, 0); ctx.quadraticCurveTo(size, 0, size, r);
@@ -1502,62 +1812,90 @@ render();
 
   $('dlBtn').addEventListener('click', function () {
     state.html = currentHtml();
-    var name = E.safeId(state.spec.name) + '.html';
+    var name = fileSlug() + '.html';
     download(name, state.html);
     toast('اتنزّل: ' + name);
   });
 
   $('zipBtn').addEventListener('click', function () {
-    state.html = currentHtml();
-    var slug = E.safeId(state.spec.name);
+    syncName();
+    var publishHtml = E.buildApp(state.spec, { publish: true });
+    var slug = fileSlug();
     iconPng(192, function (u192) {
       iconPng(512, function (u512) {
-        var files = [
-          { name: 'index.html', data: state.html },
-          { name: 'manifest.webmanifest', data: E.buildManifest(state.spec) },
-          { name: 'sw.js', data: E.buildSW(state.spec) },
-          { name: 'icon-192.png', data: dataUrlBytes(u192) },
-          { name: 'icon-512.png', data: dataUrlBytes(u512) },
-          { name: 'README.txt', data: 'تطبيق ' + state.spec.name + '\n\nالملفات دي جاهزة ترفعها على Netlify Drop (app.netlify.com/drop) أو GitHub Pages.\nبعد الرفع، افتح اللينك من الموبايل واختار "إضافة للشاشة الرئيسية".\n\nكل بيانات المستخدم بتتحفظ على جهازه هو، مش على أي سيرفر.\n' }
-        ];
-        var zip = E.makeZip(files);
-        download(slug + '.zip', new Blob([zip], { type: 'application/zip' }));
-        toast('حزمة النشر اتنزّلت');
+        iconPng(512, function (uMask) {
+          var files = [
+            { name: 'index.html', data: publishHtml },
+            { name: 'manifest.webmanifest', data: E.buildManifest(state.spec) },
+            { name: 'sw.js', data: E.buildSW(state.spec, E.hashStr(publishHtml)) },
+            { name: 'icon-192.png', data: dataUrlBytes(u192) },
+            { name: 'icon-512.png', data: dataUrlBytes(u512) },
+            { name: 'icon-maskable-512.png', data: dataUrlBytes(uMask) },
+            { name: 'README.txt', data: 'تطبيق ' + state.spec.name + '\n\nالملفات دي جاهزة ترفعها على Netlify Drop (app.netlify.com/drop — هيطلب حساب مجاني) أو GitHub Pages.\nارفع الملفات دي زي ما هي في مكان واحد، وبعدين افتح اللينك من الموبايل واختار "إضافة للشاشة الرئيسية".\n\nكل بيانات المستخدم بتتحفظ على جهازه هو، مش على أي سيرفر.\nلو حدّثت التطبيق ورفعته تاني على نفس اللينك، البيانات المحفوظة هتفضل زي ما هي.\n' }
+          ];
+          var zip = E.makeZip(files);
+          download(slug + '.zip', new Blob([zip], { type: 'application/zip' }));
+          toast('حزمة النشر اتنزّلت');
+        }, true);
       });
     });
   });
 
   $('copyBtn').addEventListener('click', function () {
     state.html = currentHtml();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(state.html).then(function () { toast('الكود اتنسخ'); },
-        function () { toast('المتصفح منع النسخ. نزّل الملف بدل منه.'); });
-    } else {
-      toast('المتصفح مش سامح بالنسخ. نزّل الملف بدل منه.');
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = state.html;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      toast(ok ? 'الكود اتنسخ' : 'المتصفح منع النسخ. نزّل الملف بدل منه.');
     }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(state.html).then(function () { toast('الكود اتنسخ'); }, fallback);
+    } else fallback();
   });
 
   $('openBtn').addEventListener('click', function () {
     state.html = currentHtml();
-    var w = window.open('', '_blank');
-    if (!w) { toast('المتصفح منع التاب الجديد'); return; }
-    w.document.open(); w.document.write(state.html); w.document.close();
+    var url = URL.createObjectURL(new Blob([state.html], { type: 'text/html;charset=utf-8' }));
+    var w = window.open(url, '_blank');
+    if (!w) { URL.revokeObjectURL(url); toast('المتصفح منع التاب الجديد، نزّل الملف وافتحه'); return; }
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   });
 
   $('saveDraftBtn').addEventListener('click', function () {
     var drafts = loadDrafts();
-    state.spec.name = $('appName').value.trim() || state.spec.name;
+    syncName();
     var entry = { id: state.spec.id, at: Date.now(), spec: state.spec };
     var found = false;
     drafts = drafts.map(function (d) { if (d.id === entry.id) { found = true; return entry; } return d; });
     if (!found) drafts.unshift(entry);
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts.slice(0, 30))); toast('اتحفظ في تطبيقاتي'); }
-    catch (e) { toast('المتصفح رافض يحفظ'); }
+    var dropped = drafts.length > 30;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts.slice(0, 30)));
+      state.dirty = false; saveWork();
+      toast(dropped ? 'اتحفظ في تطبيقاتي (وأقدم مشروع اتشال عشان الحد ٣٠)' : 'اتحفظ في تطبيقاتي');
+    }
+    catch (e) { toast('المتصفح رافض يحفظ هنا'); }
   });
 
   /* ---------- تطبيقاتي ---------- */
   function loadDrafts() {
-    try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || []; } catch (e) { return []; }
+    try {
+      var d = JSON.parse(localStorage.getItem(DRAFT_KEY));
+      if (!Array.isArray(d)) return [];
+      return d.filter(function (x) {
+        return x && typeof x === 'object' && x.spec && typeof x.spec === 'object' && Array.isArray(x.spec.tabs);
+      }).map(function (x) {
+        x.spec = E.normalizeSpec(x.spec);
+        x.id = x.spec.id;
+        return x;
+      });
+    } catch (e) { return []; }
   }
   function renderDrafts() {
     var drafts = loadDrafts();
@@ -1583,10 +1921,16 @@ render();
     if ((id = b.getAttribute('data-open')) !== null) {
       var d = loadDrafts().filter(function (x) { return x.id === id; })[0];
       if (!d) return;
-      state.spec = d.spec; fillStep2(); renderTabs(); go(4);
+      if (!confirmReplace()) return;
+      state.spec = JSON.parse(JSON.stringify(d.spec));
+      state.dirty = false;
+      fillStep2(); renderTabs(); go(4);
+      toast('فتحت «' + state.spec.name + '» — دوس رجوع لو عايز تعدّل');
       return;
     }
     if ((id = b.getAttribute('data-drop')) !== null) {
+      var victim = loadDrafts().filter(function (x) { return x.id === id; })[0];
+      if (!confirm('تمسح مشروع «' + (victim ? victim.spec.name : '') + '» من تطبيقاتي؟')) return;
       var rest = loadDrafts().filter(function (x) { return x.id !== id; });
       try { localStorage.setItem(DRAFT_KEY, JSON.stringify(rest)); } catch (e2) {}
       renderDrafts();
@@ -1597,33 +1941,60 @@ render();
   function aiKey() { try { return localStorage.getItem(KEY_KEY) || ''; } catch (e) { return ''; } }
   var AI_SCHEMA = 'أرجع JSON فقط بالشكل ده: {"name":"اسم قصير بالعربي","tagline":"سطر وصف","emoji":"إيموجي واحد","color":"#0f766e","tabs":[{"type":"list|checklist|cards|counter|notes|links","name":"اسم الشاشة","icon":"إيموجي","fields":[{"key":"title","label":"الاسم","type":"text|number|date|longtext"}],"sumField":"amount","items":["نص"],"cards":[{"q":"سؤال","a":"جواب"}],"unit":"مرة","goal":10,"links":[{"name":"اسم","url":"https://..."}]}]}';
 
+  function refreshAiHint() {
+    var has = !!aiKey();
+    $('aiKeyBtn').hidden = !has;
+    if (has) $('aiHint').textContent = 'جيميني متظبط على الجهاز ده. فكرتك بتتبعت لجوجل لما تدوس «جيميني يظبطها» بس.';
+  }
+  function openAiDlg() {
+    $('aiKey').value = '';
+    $('aiDelete').hidden = !aiKey();
+    $('aiDlg').showModal();
+  }
   function callGemini(text) {
     var key = aiKey();
-    if (!key) { $('aiDlg').showModal(); return; }
+    if (!key) { openAiDlg(); return; }
+    if (!confirmReplace()) return;
     var btn = $('aiBtn');
     btn.disabled = true; btn.textContent = 'بيفكر…';
     var body = {
       contents: [{ role: 'user', parts: [{ text: 'صمّم مواصفات تطبيق موبايل بسيط من الفكرة دي. استخدم شاشة واحدة أو اتنين على الأكثر، وخليها عربية مصرية بسيطة.\n\nالفكرة: ' + text + '\n\n' + AI_SCHEMA }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: 1200 }
     };
-    fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
+    fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (timer) clearTimeout(timer);
+      if (r.status === 400 || r.status === 401 || r.status === 403)
+        throw new Error('المفتاح شكله غلط أو مش مفعّل. راجعه من زرار «غيّر أو امسح مفتاح جيميني»');
+      if (r.status === 429)
+        throw new Error('وصلت لحد الاستخدام المجاني دلوقتي، استنى شوية وجرّب تاني');
+      if (!r.ok) throw new Error('جيميني رد بخطأ (' + r.status + ')');
       return r.json();
     }).then(function (j) {
       var raw = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts
         ? j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : '';
       var cleaned = raw.replace(/```json|```/g, '').trim();
       var spec = JSON.parse(cleaned);
+      if (!spec || typeof spec !== 'object' || !Array.isArray(spec.tabs) || !spec.tabs.length)
+        throw new Error('جيميني رجّع شكل مش مفهوم');
       spec.id = E.newId();
       state.spec = E.normalizeSpec(spec);
+      state.dirty = false;
       fillStep2(); renderTabs(); go(2);
-      toast('جيميني جهّز الشكل');
+      toast('جيميني جهّز الشكل — راجعه وعدّل براحتك');
     }).catch(function (err) {
-      toast('جيميني ماردّش (' + err.message + '). جرّب «اقترح لي شكل».');
+      if (timer) clearTimeout(timer);
+      var msg = err && err.name === 'AbortError' ? 'جيميني أخد وقت طويل وماردّش'
+        : (err && err.message) || 'حصلت مشكلة';
+      if (/Failed to fetch|NetworkError|Load failed/i.test(msg))
+        msg = 'مفيش نت أو الاتصال اتقطع، وجيميني بيحتاج نت';
+      toast(msg + '. جرّب «اقترح لي شكل» اللي بيشتغل أوفلاين.');
     }).then(function () {
       btn.disabled = false; btn.textContent = 'جيميني يظبطها';
     });
@@ -1642,11 +2013,22 @@ render();
   });
   $('aiSave').addEventListener('click', function () {
     var v = $('aiKey').value.trim();
-    try { localStorage.setItem(KEY_KEY, v); } catch (e) {}
+    if (!v) { toast('الصق المفتاح الأول، أو دوس إلغاء'); return; }
+    try { localStorage.setItem(KEY_KEY, v); } catch (e) { toast('المتصفح رافض يحفظ المفتاح هنا'); return; }
+    $('aiKey').value = '';
     $('aiDlg').close();
-    toast(v ? 'المفتاح اتحفظ' : 'مفيش مفتاح');
-    if (v && $('idea').value.trim()) callGemini($('idea').value.trim());
+    refreshAiHint();
+    toast('المفتاح اتحفظ على جهازك');
+    if ($('idea').value.trim()) callGemini($('idea').value.trim());
   });
+  $('aiDelete').addEventListener('click', function () {
+    try { localStorage.removeItem(KEY_KEY); } catch (e) {}
+    $('aiDlg').close();
+    refreshAiHint();
+    $('aiHint').textContent = 'اتمسح المفتاح. زرار جيميني اختياري وبيحتاج نت ومفتاح مجاني من aistudio.google.com.';
+    toast('المفتاح اتمسح من الجهاز');
+  });
+  $('aiKeyBtn').addEventListener('click', openAiDlg);
   $('aiCancel').addEventListener('click', function () { $('aiDlg').close(); });
   $('helpBtn').addEventListener('click', function () { $('helpDlg').showModal(); });
   $('helpClose').addEventListener('click', function () { $('helpDlg').close(); });
@@ -1660,21 +2042,27 @@ render();
   });
   $('nextBtn').addEventListener('click', function () {
     if (state.step === 1) {
-      if (!state.spec) state.spec = JSON.parse(JSON.stringify(E.PRESETS[0].spec)), state.spec.id = E.newId(), fillStep2(), renderTabs();
-      if (!$('appName').value.trim()) { go(2); toast('اكتب اسم التطبيق'); return; }
+      if ($('idea').value.trim() && !state.spec) { applyIdea(); return; }
+      if (!state.spec) { toast('اختار نوع من اللي فوق، أو اكتب فكرتك ودوس «اقترح لي شكل»'); return; }
       go(2); return;
     }
     if (state.step === 2) {
-      if (!$('appName').value.trim()) { toast('اكتب اسم التطبيق الأول'); return; }
-      state.spec.name = $('appName').value.trim();
-      state.spec.tagline = $('appTag').value.trim();
+      if (!$('appName').value.trim()) { toast('اكتب اسم التطبيق الأول'); $('appName').focus(); return; }
+      syncName();
+      renderTabs();
       go(3); return;
     }
-    if (state.step === 3) { go(4); return; }
+    if (state.step === 3) {
+      var err = validateTabs();
+      if (err) { toast(err); return; }
+      go(4); return;
+    }
     if (state.step === 4) {
-      state.spec = null; state.html = '';
-      $('idea').value = ''; $('appName').value = ''; $('appTag').value = '';
+      if (state.dirty && !confirm('عندك تعديلات لسه ما حفظتهاش في «تطبيقاتي». تبدأ تطبيق جديد وتمسحها؟')) return;
+      state.spec = null; state.html = ''; state.dirty = false;
+      $('idea').value = ''; $('appName').value = ''; $('appTag').value = ''; $('customEmoji').value = '';
       $('tabsEditor').innerHTML = '';
+      clearWork();
       go(1);
       return;
     }
@@ -1682,8 +2070,30 @@ render();
 
   /* ---------- بداية ---------- */
   renderPresets();
-  if (aiKey()) $('aiHint').textContent = 'جيميني متظبط على الجهاز ده. لو حبيت تغيّر المفتاح، اضغط «جيميني يظبطها» وهيسألك.';
-  go(1);
+  refreshAiHint();
+  (function restoreWork() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(WORK_KEY)); } catch (e) {}
+    if (saved && saved.spec && Array.isArray(saved.spec.tabs) && saved.spec.tabs.length &&
+        saved.spec.tabs.every(function (t) { return t && E.TAB_TYPES[t.type]; })) {
+      // استرجع النصوص زي ما كتبها المستخدم بالظبط، من غير قصّ أو تنضيف يضيّع شغل
+      state.spec = saved.spec;
+      if (!/^#[0-9a-fA-F]{6}$/.test(state.spec.color || '')) state.spec.color = '#0f766e';
+      state.spec.tabs.forEach(function (t) {
+        if (t.type === 'list' && (!Array.isArray(t.fields) || !t.fields.length))
+          t.fields = [{ key: 'title', label: 'الاسم', type: 'text', required: true }];
+      });
+      $('idea').value = String(saved.idea || '');
+      state.dirty = true;
+      fillStep2(); renderTabs();
+      var step = Math.min(4, Math.max(1, Number(saved.step) || 1));
+      if (step === 4 && validateTabs()) step = 3;
+      go(step);
+      toast('رجّعنا مسودتك زي ما سبتها');
+      return;
+    }
+    go(1);
+  })();
 })();
 </script>
 </body>
